@@ -59,6 +59,15 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // lectra.canvascope.org is a short link to the App Store listing. It must
+      // stay first so no path-based rule below catches that host. Temporary so
+      // the destination can change without browsers caching the old one.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "lectra.canvascope.org" }],
+        destination: "https://apps.apple.com/us/app/lectra-notes-pdf-annotator/id6759754531",
+        permanent: false,
+      },
       // The standalone blog (blog.canvascope.org) was merged into the newsroom.
       { source: "/blog", destination: "/newsroom", permanent: true },
       { source: "/blog/:path*", destination: "/newsroom", permanent: true },
