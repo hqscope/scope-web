@@ -31,7 +31,7 @@
 
 ## What this site has to say
 
-Scope is building the course workspace: the place students actually do the work, rather than the place assignments get posted. The site's job is to make that legible and route visitors to the right surface: Lectra Notes for iPad, the extension for the browser, and Polya for tutoring. Company direction lives in `../scope-docs/ROADMAP.md`.
+Scope is building the course workspace: the place students actually do the work, rather than the place assignments get posted. The site's job is to make that legible and route visitors to the right surface: Lectra Notes for iPad, the extension for the browser, and Polya for tutoring. Company direction lives in `../internal-docs/ROADMAP.md`.
 
 > [!NOTE]
 > **Naming.** Page copy and metadata are renamed to Scope. The remaining "Canvascope" strings in `src/app/layout.tsx` and in the `src/app/products/extension/page.tsx` keywords are **intentional** SEO keyword retention, so the former name still resolves. Leave them. The domain is still `canvascope.org`; changing it is a sequenced decision, not a find-and-replace.

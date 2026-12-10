@@ -29,7 +29,7 @@ RLS change to reverse.
 | `activity_installs`, `activity_hours` tables + `activity_summary()` / `activity_summary_total()` / `activity_timeseries()` | `lectra-ios/backend/migrations/20260819120000_product_activity.sql` |
 | `track-activity` edge function (unauthenticated by design) | `lectra-ios/backend/functions/track-activity/` |
 | Dashboard | `/app/admin/metrics` in this repo |
-| Text snapshot for the YC record | `scope-docs/yc/metrics/pull_metrics.py` → `METRICS.md` |
+| Text snapshot for the YC record | `internal-docs/yc/metrics/pull_metrics.py` → `METRICS.md` |
 
 Clients ping only on real interaction. Idle time does not count — see the
 comment at the top of `scope-platform/apps/extension/src/background/activity.js`
