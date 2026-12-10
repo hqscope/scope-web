@@ -164,7 +164,7 @@ const namingRules: NamingRule[] = [
   },
   {
     name: "Lectra for Mac",
-    rule: "The free Mac app that pairs with Lectra Notes. It replaced an earlier companion app called Lectra Receiver. The old name still resolves but should not appear in new writing.",
+    rule: "The free Mac companion app that lets Lectra Notes on iPad see and control a Mac. On the Mac it appears as Lectra Receiver. Write “Lectra for Mac” in new writing.",
   },
   {
     name: "Scope (formerly Canvascope)",

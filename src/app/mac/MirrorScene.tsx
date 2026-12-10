@@ -24,7 +24,7 @@ function Screen() {
       <rect width={SCREEN_W} height={SCREEN_H} className="fill-[#3a322a]" />
       <rect width={SCREEN_W} height={14} className="fill-[#2b2520]" />
 
-      {/* The Lectra window. */}
+      {/* An app window. */}
       <rect x={36} y={26} width={344} height={222} rx={8} className="fill-wash" />
       <circle cx={50} cy={38} r={3.5} className="fill-[#d9d3ca]" />
       <circle cx={62} cy={38} r={3.5} className="fill-[#d9d3ca]" />

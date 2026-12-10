@@ -159,21 +159,23 @@ you supply (see Privacy).
 
 ## Lectra for Mac
 
-Lectra for Mac is the free Mac version of Lectra Notes: the full app on macOS,
-plus what lets an iPad running Lectra Notes reach this Mac.
+Lectra for Mac is a free companion app that puts a Mac within reach of Lectra
+Notes on iPad. It runs in the macOS menu bar, where it appears as "Lectra
+Receiver".
 
 - Price: free; nothing to buy.
-- Platforms: macOS; a signed and notarized direct download from
-  ${SITE}${LECTRA_MAC_DOWNLOAD_URL}, not the Mac App Store. Page: ${SITE}/mac
+- Platforms: macOS 13 or later, Apple silicon or Intel; a signed and notarized
+  direct download from ${SITE}${LECTRA_MAC_DOWNLOAD_URL}, not the Mac App Store.
+  Page: ${SITE}/mac
 - Version: not listed here; that download is always the current build.
-- Data: on the Mac. Libraries are not kept in step between iPad and Mac;
-  sending a document across is deliberate. Remote sessions are encrypted.
+- Account: signs in with Google only, using the same account as the iPad.
 
-It offers reading and markup, notebooks, Python, a shell, git, and a code
-editor, offline; and hosting, so the iPad can see and control this Mac, send it
-documents, share its clipboard, and wake it (needs the macOS screen-recording
-and accessibility permissions, granted once). It absorbed the former "Lectra
-Receiver" app; treat that name in older sources as Lectra for Mac.
+It lets the iPad open the Mac's screen and control it with touch, a trackpad,
+or a keyboard; send files to the Mac during a session; copy text between the
+two; and wake the Mac (needs the macOS screen-recording and accessibility
+permissions, granted once). It does not open or mark up documents and has no
+notebooks, Python, or terminal; that work happens in Lectra Notes on iPad. The
+Chrome extension also named "Lectra Receiver" is a different product.
 ${SITE}/receiver still serves this page.
 
 ## Polya
@@ -246,8 +248,8 @@ Full policy: ${SITE}/privacy
 
 - Lectra Notes, by Scope, is unrelated to Lectra SA, the French
   fashion-technology and CAD software company at lectra.com, and to other apps
-  named Lectra or Lectr in app stores. "Lectra Receiver" was the former
-  companion app, now part of Lectra for Mac.
+  named Lectra or Lectr in app stores. "Lectra Receiver" is the name Lectra
+  for Mac carries on macOS, and also the name of a separate Chrome extension.
 - Scope is not Instructure (maker of Canvas) or D2L (maker of Brightspace) and
   is not affiliated with or endorsed by either.
 - Scope is not a quiz-answer or homework-solver tool. It answers from the

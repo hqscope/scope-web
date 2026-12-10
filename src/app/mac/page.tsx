@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 import LectraForMac from "./LectraForMac";
 
 const description =
-  "Lectra for Mac is the free Mac app: read and mark up documents, run notebooks, Python, and a terminal, and let Lectra on your iPad see and control this Mac, receive documents you send, and share its clipboard.";
+  "Lectra for Mac is a free menu bar app that puts your Mac within reach of Lectra on your iPad. Open your Mac's screen on your iPad, control it, send it files, and copy text between the two.";
+
+const shareDescription =
+  "Your Mac's screen in Lectra on your iPad. Control it, send it files, and copy text between the two. Free.";
 
 export const metadata: Metadata = {
   title: "Lectra for Mac",
@@ -19,13 +22,10 @@ export const metadata: Metadata = {
     "Lectra remote desktop",
     "control Mac from iPad",
     "iPad remote desktop",
-    "macOS PDF annotation",
-    "Mac note-taking app",
   ],
   openGraph: {
     title: "Lectra for Mac",
-    description:
-      "The whole of Lectra on macOS, with readings, markup, notebooks, Python, and a terminal, plus your Mac on your iPad whenever you want it.",
+    description: shareDescription,
     type: "website",
     url: "/mac",
     images: [
@@ -40,8 +40,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Lectra for Mac",
-    description:
-      "The whole of Lectra on macOS, with readings, markup, notebooks, Python, and a terminal, plus your Mac on your iPad whenever you want it.",
+    description: shareDescription,
     images: ["/brand/lectra-canvascope-lockup.png"],
   },
 };

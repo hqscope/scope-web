@@ -19,39 +19,34 @@ import MirrorScene from "./MirrorScene";
 
 const capabilities = [
   {
-    title: "Read and mark up",
+    title: "See and control your Mac",
     copy:
-      "Open a reading and write straight on it with handwritten markup from your mouse or trackpad, typed text boxes, and images placed where you want them.",
+      "Open your Mac's screen in Lectra on your iPad. Click, type, and scroll with touch, a trackpad, or a keyboard connected to your iPad.",
   },
   {
-    title: "Your library, in one place",
+    title: "Move between displays",
     copy:
-      "Folders, favorites, and search across everything you have imported. Notebooks sit right next to your readings.",
+      "If your Mac has more than one display, switch between them from your iPad. You see one display at a time.",
   },
   {
-    title: "A real computing environment",
+    title: "Send files to your Mac",
     copy:
-      "Python, a shell, Git, a code editor, and notebooks you can actually run, all on this Mac and all offline.",
+      "During a session, send files from your iPad to your Mac. They land in a Lectra folder in Downloads, or in a folder you choose.",
   },
   {
-    title: "Your Mac, on your iPad",
+    title: "Copy text across",
     copy:
-      "Pick up your iPad and this Mac's screen is right there, with keyboard, trackpad, and Pencil, across every display you have connected, over an encrypted connection.",
+      "Copy text on your Mac and paste it on your iPad, or send what you copied on your iPad to the Mac. Only text comes across, not images or files.",
   },
   {
-    title: "Documents from your iPad",
+    title: "Wake it from your iPad",
     copy:
-      "Send a document from Lectra on your iPad and it lands here. You choose what comes over, and nothing moves on its own.",
+      "Left your Mac asleep? Your iPad can wake it so you can connect. A Mac that's shut down still needs you to turn it on.",
   },
   {
-    title: "One clipboard",
+    title: "Stays out of your way",
     copy:
-      "Copy on your iPad during a session and paste on the Mac. It works the other way too.",
-  },
-  {
-    title: "Wake it from across the room",
-    copy:
-      "Left this Mac asleep? Your iPad can wake it and start the session anyway.",
+      "It lives in the menu bar with no window or Dock icon. Turn off sharing whenever you want your Mac to yourself.",
   },
 ];
 
@@ -59,60 +54,64 @@ const steps = [
   {
     title: "Install and open",
     copy:
-      "Drag Lectra into your Applications folder and open it. It is signed and notarized by Apple, so it installs cleanly and opens without a security scare.",
+      "Drag Lectra Receiver into your Applications folder and open it. Its icon appears in the menu bar at the top of your screen.",
   },
   {
-    title: "Sign in",
+    title: "Sign in with Google",
     copy:
-      "Use the same Lectra account you use on your iPad. That is how your iPad knows which Mac is yours.",
+      "Use the same Google account you use for Lectra on your iPad. That's how your iPad finds this Mac.",
   },
   {
     title: "Allow access, once",
     copy:
-      "The first time you open this Mac from your iPad, macOS asks whether Lectra may show and control the screen. Say yes once and it is ready whenever you are.",
+      "macOS asks before any app can show or control your screen. Grant both permissions from the menu. When it says Ready, open the Mac section in Lectra on your iPad.",
   },
 ];
 
 const faqs: FaqEntry[] = [
   {
-    question: "What happened to Lectra Receiver?",
+    question: "Is this the full Lectra app for Mac?",
     answer:
-      "It is part of Lectra for Mac now. Opening this Mac from your iPad, catching documents your iPad sends, and the shared clipboard all moved into the full Lectra app, so there is one thing to download instead of two.",
+      "No. Lectra for Mac is a companion that connects your Mac to Lectra on your iPad. It doesn't open, mark up, or store documents, and it doesn't include notebooks, Python, or the terminal. You do that work in Lectra on your iPad.",
   },
   {
-    question: "Do I still need the old Receiver app?",
+    question: "Why is it called Lectra Receiver on my Mac?",
     answer:
-      "No. Lectra for Mac does everything it did, and more. Download Lectra for Mac and you can put the old app away.",
+      "That's the app's name on macOS. Lectra on your iPad calls it Lectra for Mac, and they're the same app. The Chrome extension named Lectra Receiver is a different app.",
   },
   {
-    question: "How do I open this Mac from my iPad?",
+    question: "Do I need an iPad?",
     answer:
-      "Open Lectra on your iPad, go to Remote Desktop, and choose this Mac. You get the screen, the keyboard, the trackpad, and Pencil input, across every display connected to it.",
+      "Yes. The Mac app has nothing to show on its own. It's there so Lectra on your iPad can reach your Mac.",
   },
   {
-    question: "Why does it ask for screen recording and accessibility?",
+    question: "How do I open my Mac from my iPad?",
     answer:
-      "macOS will not let any app show or control your screen without your say-so. Lectra asks the first time you open this Mac from your iPad, and only for that. Reading, markup, and notebooks work without it.",
+      "In Lectra on your iPad, open the Mac section in the sidebar, find your Mac, and tap Connect.",
+  },
+  {
+    question: "Which account do I sign in with?",
+    answer:
+      "The same Google account you use for Lectra on your iPad. The Mac app signs in with Google only, so if you signed in on your iPad with Apple, it can't reach that account yet.",
+  },
+  {
+    question: "Why does it ask for Screen Recording and Accessibility?",
+    answer:
+      "macOS doesn't let any app show or control your screen without your say-so. Screen Recording lets your iPad see the Mac, and Accessibility lets it click and type. Your iPad can't control the Mac until both are on.",
   },
   {
     question: "Do my documents sync between my iPad and my Mac?",
     answer:
-      "No. Lectra does not keep the two libraries in step. Sending a document from your iPad to this Mac is something you do deliberately, when you want it here.",
-  },
-  {
-    question: "Do I need an iPad to use Lectra for Mac?",
-    answer:
-      "No. It is the full Lectra app on its own, with readings, markup, notebooks, Python, and the terminal. The iPad features are there when you want them.",
+      "No. Your Lectra library stays in Lectra on your iPad. To put a file on your Mac, send it during a session.",
   },
   {
     question: "Is Lectra for Mac free?",
-    answer:
-      "Yes. Lectra is free on every device. There are no tiers, no subscription, and nothing to buy anywhere in the app.",
+    answer: "Yes. It's free, with nothing to buy.",
   },
   {
-    question: "Where does it come from?",
+    question: "What do I need to run it?",
     answer:
-      "This page. It is a direct download, signed and notarized by Apple, and it is not listed on the Mac App Store.",
+      "A Mac with macOS 13 Ventura or later, on Apple silicon or Intel. It's a direct download from this page, signed and notarized by Apple, and it isn't on the Mac App Store.",
   },
 ];
 
@@ -134,7 +133,8 @@ const sectionTitle =
   "text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.03] tracking-[-0.04em]";
 
 /**
- * The Lectra for Mac page body.
+ * The Lectra for Mac page body. The download is the menu-bar companion that
+ * appears on macOS as Lectra Receiver, so the copy describes only that app.
  *
  * Rendered at /mac (canonical) and at /receiver, which shipped Receiver builds
  * and the iPad app link to and therefore has to keep returning a page.
@@ -177,12 +177,12 @@ export default function LectraForMac() {
               id="mac-title"
               className="mt-4 max-w-[14ch] text-[clamp(2.6rem,6vw,4.75rem)] font-semibold leading-[0.97] tracking-[-0.046em]"
             >
-              Lectra, on your Mac.
+              Your Mac, on your iPad.
             </h1>
             <p className="mt-6 max-w-[48ch] text-[18px] leading-[1.55] text-ink-soft">
-              The whole app runs here now, with readings and markup, notebooks, Python,
-              and a terminal. When you want it, your iPad can open this Mac and work on
-              it from anywhere.
+              Lectra for Mac is a small companion app for Lectra on your iPad. Install it
+              on your Mac, and your iPad can open the Mac&apos;s screen, control it, send
+              it files, and copy text to it.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <DownloadButton />
@@ -191,36 +191,36 @@ export default function LectraForMac() {
               </ButtonLink>
             </div>
             <p className="mt-4 text-[14px] text-stone">
-              Free, signed and notarized by Apple, and nothing to buy, ever.
+              Free. Signed and notarized by Apple. Needs macOS 13 or later and Lectra on
+              your iPad.
             </p>
             <MacPlatformNotice />
           </header>
           <div className="min-w-0">
-            <MirrorScene caption="Your Mac on your iPad, with the keyboard, trackpad, and Pencil across every display connected to it." />
+            <MirrorScene caption="Your Mac's screen in Lectra on your iPad, with touch, a trackpad, or a keyboard." />
           </div>
         </div>
       </section>
 
-      {/* For people who came here looking for Receiver. */}
+      {/* What the download is, and what it is not. */}
       <section id="receiver" aria-labelledby="receiver-title" className="bg-wash">
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-2 lg:gap-20">
           <div>
-            <p className="text-[15px] font-medium text-stone">If you came here for Receiver</p>
+            <p className="text-[15px] font-medium text-stone">What you&apos;re downloading</p>
             <h2 id="receiver-title" className={`mt-4 max-w-[18ch] ${sectionTitle}`}>
-              Receiver is now part of Lectra for Mac.
+              A companion for Lectra on your iPad.
             </h2>
             <p className="mt-5 max-w-[50ch] text-[17px] leading-[1.65] text-stone">
-              There is no separate app to install anymore. Everything Receiver did is
-              built into Lectra for Mac, from letting your iPad see and control this
-              Mac to catching documents you send over and sharing a clipboard between
-              them, and the rest of Lectra comes with it.
+              Lectra for Mac sits in your menu bar, where it shows up as Lectra
+              Receiver. It has no window of its own. Its job is to keep your Mac within
+              reach of your iPad.
             </p>
           </div>
           <div className="rounded-[22px] bg-paper p-7 ring-1 ring-line sm:p-8 lg:mt-10">
-            <h3 className="text-[20px] font-semibold tracking-[-0.02em]">One app instead of two</h3>
+            <h3 className="text-[20px] font-semibold tracking-[-0.02em]">What it doesn&apos;t do</h3>
             <p className="mt-2 text-[16px] leading-[1.6] text-stone">
-              Download Lectra for Mac and you can put the old app away. Setup is the
-              same short run it always was: open it, sign in, allow access.
+              It doesn&apos;t open or mark up documents, and it doesn&apos;t include
+              notebooks, Python, or the terminal. Those live in Lectra on your iPad.
             </p>
           </div>
         </div>
@@ -234,7 +234,7 @@ export default function LectraForMac() {
       >
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
           <h2 id="capabilities-title" className={`max-w-[16ch] ${sectionTitle}`}>
-            A workspace and a way back to your desk.
+            Your Mac, a tap away.
           </h2>
           <dl className="divide-y divide-line border-y border-line">
             {capabilities.map((item) => (
@@ -255,8 +255,8 @@ export default function LectraForMac() {
               A couple of minutes, and you&apos;re connected.
             </h2>
             <p className="mt-5 max-w-[46ch] text-[17px] leading-[1.65] text-stone">
-              Install it on the Mac you want to reach. It waits quietly for your iPad,
-              and the rest of Lectra is there the moment you open it.
+              Install it on the Mac you want to reach. After that, it waits quietly in the
+              menu bar until your iPad connects.
             </p>
           </div>
           <ol className="divide-y divide-line border-y border-line">
@@ -296,7 +296,7 @@ export default function LectraForMac() {
       <div id="download">
         <ClosingCta
           title="Put your Mac in reach."
-          body="One download: the full Lectra app on macOS, with everything the Receiver used to do built in."
+          body="One small download for the Mac you want to reach. Then open it from Lectra on your iPad."
           actions={<DownloadButton onDark />}
         />
       </div>

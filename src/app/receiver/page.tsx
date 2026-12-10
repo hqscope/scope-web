@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 
 import LectraForMac from "../mac/LectraForMac";
 
-// Lectra Receiver was absorbed into Lectra for Mac. /mac is the canonical URL,
-// but this one is compiled into shipped Receiver builds and the iPad app, so it
-// renders the same page rather than redirecting. A 200 here can never be a
+// The Mac download appears on macOS as Lectra Receiver. /mac is the canonical
+// URL, but this one is compiled into shipped Receiver builds and the iPad app,
+// so it renders the same page rather than redirecting. A 200 here can never be a
 // dead end for an app that cannot be updated to point somewhere else.
 export const metadata: Metadata = {
   title: "Lectra for Mac",
   description:
-    "Lectra Receiver is now part of Lectra for Mac. It is one free download with the whole Lectra app, plus your Mac on your iPad, documents sent from iPad, and a shared clipboard.",
+    "Lectra Receiver is the free Mac app that Lectra on your iPad calls Lectra for Mac. It lets your iPad open your Mac's screen, control it, send it files, and copy text between the two.",
   alternates: {
     canonical: "/mac",
   },
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Lectra for Mac",
     description:
-      "Lectra Receiver is now part of Lectra for Mac. One download: the whole Lectra app, and your Mac on your iPad whenever you want it.",
+      "Your Mac's screen in Lectra on your iPad. Control it, send it files, and copy text between the two. Free.",
     type: "website",
     url: "/mac",
     images: [
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Lectra for Mac",
     description:
-      "Lectra Receiver is now part of Lectra for Mac. One download: the whole Lectra app, and your Mac on your iPad whenever you want it.",
+      "Your Mac's screen in Lectra on your iPad. Control it, send it files, and copy text between the two. Free.",
     images: ["/brand/lectra-canvascope-lockup.png"],
   },
 };
