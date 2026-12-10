@@ -131,14 +131,16 @@ not take quizzes, write submissions, or interact with Canvas quiz logs.
 ${LECTRA_DEFINITION}
 
 - Price: free; no tiers, subscriptions, or in-app purchases.
-- Platforms: iPad and iPhone from the App Store; macOS as Lectra for Mac.
+- Platforms: iPad and iPhone from the App Store. Lectra for Mac is a separate
+  free companion that lets the iPad reach a Mac (see below); it is not a Mac
+  version of Lectra Notes.
 - Version: ${LECTRA_APP_VERSION} on the App Store, checked ${storeFactsDate};
   the listing showed a 5.0 rating from 7 ratings that day.
 - Store: ${LECTRA_APP_STORE_URL}
 - Data: documents, ink, notebooks, and project files are stored on the device;
   the app works offline. Signed in with sync on, that content is stored under
-  your account for your other devices. Optional backups go to your own iCloud
-  or a Google Drive folder Lectra Notes creates. Study tools run on the device
+  your account for your other devices. Optional backups go to your own
+  iCloud. Study tools run on the device
   with Apple's on-device models or are unavailable; they are not routed off
   the device.
 
@@ -151,11 +153,10 @@ moment — with transcription that runs on the device;
 Jupyter-compatible .ipynb notebooks with numpy, pandas, and matplotlib,
 offline; a code editor and a terminal with a shell, git, python, and pip;
 GitHub clone, pull, and push; SSH; remote desktop to a Mac running Lectra for
-Mac over an encrypted connection; Lectra Studio, a drawing canvas; two people
-annotating one document live; flattened PDF export that stays searchable, and
-the .lectra package for handing someone a whole document; Shortcuts and Siri
-actions; and Lectra Agent, an optional coding assistant that uses an API key
-you supply (see Privacy).
+Mac over an encrypted connection; flattened PDF export that stays searchable,
+and the .lectra package for handing someone a whole document; and Shortcuts
+and Siri actions. It has no live co-editing, shared workspaces, drawing
+canvas, or built-in AI coding assistant.
 
 ## Lectra for Mac
 
@@ -231,12 +232,9 @@ A summary of ${SITE}/privacy (last updated September 17, 2026); the policy gover
   app version; nothing else). The policy states it does not access location,
   contacts, photos, camera, microphone, health, financial, or browsing data.
 - Signed-in sync (Sign in with Apple or Google) stores your PDFs, ink,
-  notebooks, and project files under your account; iCloud and Google Drive
-  backups are optional and go to your own accounts. Study tools run on the
-  device with Apple's on-device models; document text is not sent anywhere for
-  them. Lectra Agent sends requests straight from your device to a third-party
-  model provider with an API key you supply; Scope does not relay, store, or
-  see them. Project files, terminal history, and notebooks stay in the app
+  notebooks, and project files under your account; iCloud backups are optional
+  and go to your own account. Study tools run on the device with Apple's
+  on-device models; document text is not sent anywhere for them. Project files, terminal history, and notebooks stay in the app
   unless you sync, export, or push them; GitHub tokens live in the device
   keychain and SSH passwords are not stored.
 - Delete your account inside Lectra Notes, or email ${SUPPORT_EMAIL} to
