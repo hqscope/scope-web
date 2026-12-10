@@ -138,11 +138,12 @@ ${LECTRA_DEFINITION}
   the listing showed a 5.0 rating from 7 ratings that day.
 - Store: ${LECTRA_APP_STORE_URL}
 - Data: documents, ink, notebooks, and project files are stored on the device;
-  the app works offline. Signed in with sync on, that content is stored under
-  your account for your other devices. Optional backups go to your own
-  iCloud. Study tools run on the device
-  with Apple's on-device models or are unavailable; they are not routed off
-  the device.
+  the app works offline. Signed in, "Back up pages" keeps a PDF of each
+  document's pages with the account; on accounts with library sync, documents
+  and everything written on them are kept with the account for the person's
+  other devices. Code projects and lecture recordings stay on the device.
+  Study tools run on the device with Apple's on-device models or are
+  unavailable; they are not routed off the device.
 
 It offers Apple Pencil notes and PDF markup (pen, highlighter, lasso, shapes,
 sticky notes, typed text, saved signatures; lined, grid, dotted, and Cornell
@@ -152,7 +153,8 @@ the lecture while you write — tap a stroke to hear what was said at that
 moment — with transcription that runs on the device;
 Jupyter-compatible .ipynb notebooks with numpy, pandas, and matplotlib,
 offline; a code editor and a terminal with a shell, git, python, and pip;
-GitHub clone, pull, and push; SSH; remote desktop to a Mac running Lectra for
+GitHub clone, pull, and push; SSH; Polya Notebooks, where Polya checks
+handwritten work using the person's own Anthropic API key; remote desktop to a Mac running Lectra for
 Mac over an encrypted connection; flattened PDF export that stays searchable,
 and the .lectra package for handing someone a whole document; and Shortcuts
 and Siri actions. It has no live co-editing, shared workspaces, drawing
@@ -227,21 +229,36 @@ A summary of ${SITE}/privacy (last updated September 17, 2026); the policy gover
   context is sent through Scope's servers to a third-party model provider
   solely to generate that answer; the local search index is unchanged.
 - Lectra Notes has no third-party advertising, analytics, or tracking SDKs and
-  shows no App Tracking Transparency prompt. It sends one first-party "someone
-  is using this" ping on open (a random per-install identifier, platform, and
-  app version; nothing else). The policy states it does not access location,
-  contacts, photos, camera, health, financial, or browsing data.
+  shows no App Tracking Transparency prompt. It sends a first-party "someone
+  is using this" count (a random per-install identifier, platform, and app
+  version; nothing else), linked to the account when signed in; Settings >
+  Privacy > Share Usage Counts turns it off. It does not access location,
+  contacts, health, financial, or browsing data. The camera is used only to
+  scan documents and to read a Mac's pairing code; photos come in only
+  through the system picker; and it asks to add to the photo library only
+  when the person saves exported pages there.
 - Lectra Notes uses the microphone only to record a lecture the person
   starts. Recordings stay on that device: they are not uploaded, synced,
   backed up, or included in shares or exports. Transcription is optional and
   runs on the device with Apple's speech recognition; audio is not sent off
   the device for it.
-- Signed-in sync (Sign in with Apple or Google) stores your PDFs, ink,
-  notebooks, and project files under your account; iCloud backups are optional
-  and go to your own account. Study tools run on the device with Apple's
-  on-device models; document text is not sent anywhere for them. Project files, terminal history, and notebooks stay in the app
-  unless you sync, export, or push them; GitHub tokens live in the device
-  keychain and SSH passwords are not stored.
+- Signed in (Sign in with Apple or Google), backed-up pages and, on accounts
+  with library sync, documents and their ink are stored under the account.
+  Lectra does not keep documents in iCloud. Study tools run on the device with
+  Apple's on-device models; document text is not sent anywhere for them.
+  Project files and terminal history stay in the app unless exported or
+  pushed; GitHub tokens live in the device keychain and SSH passwords are not
+  stored.
+- Polya, in a Polya Notebook, uses the person's own Anthropic API key. After
+  they add the key and agree to a disclosure, checking a page or asking Polya
+  sends a picture of that notebook page and their messages from the device
+  directly to Anthropic, not through Scope's servers. The key stays in the
+  device Keychain and is never synced.
+- Remote desktop: the Mac app keeps the Mac's name, a device identifier, its
+  network hardware and local addresses, and a notification token in the
+  account so the iPad can find and wake it. The session (screen, input,
+  shared clipboard text, files) is encrypted between iPad and Mac; Scope's
+  servers help the devices connect.
 - Delete your account inside Lectra Notes, or email ${SUPPORT_EMAIL} to
   access, correct, or delete your data.
 

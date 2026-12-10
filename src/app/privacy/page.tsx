@@ -93,16 +93,24 @@ const outline: OutlineItem[] = [
     label: "Lecture recording and the microphone",
   },
   {
-    id: "lectra-agent-and-anthropic-claude",
-    label: "Lectra Agent and Anthropic Claude",
+    id: "camera-and-photos",
+    label: "Camera and Photos",
+  },
+  {
+    id: "polya-and-anthropic-claude",
+    label: "Polya and Anthropic Claude",
+  },
+  {
+    id: "remote-desktop",
+    label: "Remote Desktop",
   },
   {
     id: "lectra-projects-github-terminal-and-ssh",
     label: "Lectra Projects, GitHub, terminal, and SSH",
   },
   {
-    id: "sign-in-with-apple-icloud-google-drive-and-notifications",
-    label: "Sign in with Apple, iCloud, Google Drive, and notifications",
+    id: "sign-in-with-apple-icloud-and-notifications",
+    label: "Sign in with Apple, iCloud, and notifications",
   },
   {
     id: "tracking-and-app-tracking-transparency",
@@ -226,9 +234,7 @@ export default function PrivacyPage() {
             We do <strong>not</strong> request or access your Gmail
             messages, Google Classroom data, contacts, or broad calendar
             read/write scopes beyond the event-level access described
-            above. The optional Lectra Google Drive backup can only see
-            the folder it creates (described in the Lectra sections
-            below). We only receive data you explicitly authorize during
+            above. We only receive data you explicitly authorize during
             the Google consent flow.
           </p>
 
@@ -468,12 +474,16 @@ export default function PrivacyPage() {
               <strong>
                 User Content - Files and handwritten annotations:
               </strong>{" "}
-              The course PDFs you send to Lectra, the highlights,
-              underlines, ink strokes, and handwritten notes you add with
-              Apple Pencil, and the notebooks, project files, code files,
-              and GitHub repository content you choose to open or clone
-              are stored so your work stays available inside the product
-              and across your devices when sync is enabled.
+              Your documents and everything you write on them are saved
+              on your device. When you&rsquo;re signed in and turn on{" "}
+              <strong>Back up pages</strong>, a copy of each
+              document&rsquo;s pages, a PDF with your marks drawn in, is
+              kept with your account. On accounts with library sync, your
+              documents, folders, and everything written on their pages,
+              Python notebooks included, are kept with your account so
+              every device you sign in on shows the same library. Code
+              projects stay on your device unless you push them to GitHub,
+              and lecture recordings always stay on your device.
             </li>
             <li>
               <strong>Identifiers - User ID and Device ID:</strong> We
@@ -484,24 +494,25 @@ export default function PrivacyPage() {
               scoped to the right account.
             </li>
           </ul>
-          <p>
-            Lectra also collects one data type that is{" "}
-            <strong>not linked to your identity</strong>:
-          </p>
+          <p>Lectra also counts active use:</p>
           <ul>
             <li>
               <strong>
                 Usage &amp; Diagnostics - Product Interaction:
               </strong>{" "}
               So we can tell how many people actually use Lectra, the app
-              sends a short &ldquo;someone is using this&rdquo; ping when
-              you open it. The ping carries the random per-install
+              sends a short &ldquo;someone is using this&rdquo; count while
+              you use it. The count carries the random per-install
               identifier above, the platform, and the app version -
-              nothing else. It works whether or not you have an account,
-              so people using Lectra entirely offline are still counted.
-              It never includes document names, document contents,
-              annotations, or anything you wrote, and it is never combined
-              with data from other companies or used for advertising.
+              nothing else. It works whether or not you have an account.
+              When you&rsquo;re signed in, the count is linked to your
+              account. It never includes document names, document
+              contents, annotations, or anything you wrote, and it is
+              never combined with data from other companies or used for
+              advertising. To stop it, turn off{" "}
+              <strong>Share Usage Counts</strong> in Lectra&rsquo;s{" "}
+              <strong>Settings &gt; Privacy</strong>; everything else works
+              the same.
             </li>
           </ul>
           <p>
@@ -514,17 +525,16 @@ export default function PrivacyPage() {
           </p>
           <p>
             Lectra does <strong>not</strong> request or collect your
-            precise or coarse location, contacts, photo library, camera,
-            health or fitness data, financial information,
-            Safari/browser browsing history, or advertising data. Lectra
-            does not include in-app purchases or collect purchase history.
-            Lectra uses the microphone only to record a lecture when you
-            ask it to, and those recordings stay on your device, as
+            precise or coarse location, contacts, health or fitness data,
+            financial information, Safari/browser browsing history, or
+            advertising data. Lectra does not include in-app purchases or
+            collect purchase history. Lectra uses the microphone, the
+            camera, and your photo library only for features you start, as
             described in{" "}
             <a href="#lecture-recording-and-the-microphone">
               Lecture recording and the microphone
-            </a>
-            .
+            </a>{" "}
+            and <a href="#camera-and-photos">Camera and Photos</a>.
           </p>
 
           <h2 id="how-lectra-uses-your-data">
@@ -564,6 +574,8 @@ export default function PrivacyPage() {
             or improve any generalized AI or machine-learning models. If a
             device or OS does not support Apple Intelligence, these
             features are simply unavailable rather than routed off device.
+            They&rsquo;re off until you turn them on in Lectra&rsquo;s{" "}
+            <strong>Settings &gt; Intelligence</strong>.
           </p>
 
           <h2 id="lecture-recording-and-the-microphone">
@@ -609,27 +621,52 @@ export default function PrivacyPage() {
             </li>
           </ul>
 
-          <h2 id="lectra-agent-and-anthropic-claude">
-            Lectra Agent and Anthropic Claude
+          <h2 id="camera-and-photos">Camera and Photos</h2>
+          <p>
+            Lectra asks to use the camera the first time you do one of two
+            things:
+          </p>
+          <ul>
+            <li>
+              <strong>Scan a document.</strong> The pages you scan become a
+              PDF in your library and are treated like any other document.
+              Lectra reads the text on scanned pages on your device so you
+              can search it; the scan isn&rsquo;t sent anywhere to do that.
+            </li>
+            <li>
+              <strong>Pair a Mac by its code.</strong> When you pair a Mac
+              for Remote Desktop, the camera looks only for the code your
+              Mac shows. Lectra doesn&rsquo;t save the camera image.
+            </li>
+          </ul>
+          <p>
+            To add photos to a scan or a new document, you pick them in
+            Apple&rsquo;s photo picker. Lectra receives only the photos you
+            pick, not your library. Lectra asks to add to your photo
+            library only when you save exported pages to Photos. You can
+            change camera and photo access at any time in{" "}
+            <strong>Settings &gt; Privacy &amp; Security</strong>.
+          </p>
+
+          <h2 id="polya-and-anthropic-claude">
+            Polya and Anthropic Claude
           </h2>
           <p>
-            Lectra Agent is an optional coding feature branded
-            <strong> Lectra Agent &mdash; Powered by Claude</strong>. It
-            is separate from the on-device study intelligence described
-            above. To use it, you provide your own Anthropic API key.
-            Anthropic bills your Anthropic account for those requests
-            under its own terms.
+            In a Polya Notebook, Polya checks your handwritten work and
+            answers questions about it. Polya runs on Anthropic&rsquo;s
+            Claude with your own Anthropic API key, and Anthropic bills your
+            Anthropic account for those requests under its own terms. Polya
+            is separate from the on-device study tools described above.
           </p>
           <p>
-            When you ask Lectra Agent to work, Lectra sends the prompt and
-            the code or notebook context needed for that task directly
-            from your device to Anthropic. Depending on the mode and tools
-            you choose, this may include selected text, file contents,
-            diffs, diagnostics, tool results, commands, and command
-            output. Anthropic processes that data to return the requested
-            response. Scope does not route these requests through its own
-            servers and does not collect prompts, code, paths, commands,
-            diffs, or agent responses as analytics or telemetry.
+            Before Polya can send anything, you add your key and agree to a
+            short statement of what leaves your device. After that, when you
+            check a page or ask Polya something, a picture of that notebook
+            page and your messages go from your device directly to
+            Anthropic. They don&rsquo;t pass through Scope&rsquo;s servers,
+            and Scope doesn&rsquo;t store or log them. Nothing else in your
+            library is sent, and nothing is sent until you ask. Lectra saves
+            your conversation with Polya alongside the notebook.
             Anthropic&rsquo;s processing is governed by its own{" "}
             <a
               href="https://www.anthropic.com/legal/privacy"
@@ -641,26 +678,30 @@ export default function PrivacyPage() {
             and the terms for your Anthropic account.
           </p>
           <p>
-            Your Anthropic API key is stored in the Apple Keychain on the
-            current device, scoped to your signed-in Lectra account.
-            Lectra displays only the provider and final four characters
-            after setup. The key is never stored in a project, included in
-            diagnostics, or synced through iCloud. Lectra blocks common
-            credential files, private keys, Git internals, and detected
-            secrets from automatic context. If you explicitly unlock one
-            protected file for one task, that conversation remains
-            device-local.
+            Lectra checks your key with Anthropic, then keeps it in the
+            Apple Keychain on your device for your Lectra account. The key
+            is never synced, and Lectra shows only its last four characters.
+          </p>
+
+          <h2 id="remote-desktop">Remote Desktop</h2>
+          <p>
+            Remote Desktop lets Lectra on your iPad show and control a Mac
+            that runs the free Lectra for Mac app, signed in to the same
+            account. To let your iPad find and wake the Mac, the Mac app
+            keeps its details up to date in your account while sharing is
+            on: the Mac&rsquo;s name, a device identifier, its network
+            hardware address and local network addresses, and a
+            notification token.
           </p>
           <p>
-            Coding-agent conversations are stored locally under your
-            Lectra account. If you enable Lectra Cloud Sync and your plan
-            includes it, Lectra can sync structured conversation history
-            through your private iCloud container so the conversation list
-            is available on your devices. Raw terminal output, local undo
-            data, and the Anthropic API key are not included in that sync.
-            You can delete agent conversations in Lectra, and account
-            deletion removes local and synced agent history associated
-            with that account.
+            When you connect, our servers help the two devices find each
+            other. The session itself, including the Mac&rsquo;s screen,
+            your taps and typing, text you share between the
+            clipboards, and files you send, is encrypted between your iPad
+            and your Mac. When the devices can&rsquo;t reach each other
+            directly, the encrypted session can pass through a relay server
+            that forwards it without being able to read it. Scope
+            doesn&rsquo;t record or store your sessions.
           </p>
 
           <h2 id="lectra-projects-github-terminal-and-ssh">
@@ -668,9 +709,12 @@ export default function PrivacyPage() {
           </h2>
           <p>
             Lectra Projects is an optional local developer workspace
-            inside the app. Project files, terminal history, Git metadata,
-            and notebooks stay inside Lectra&rsquo;s app sandbox unless
-            you explicitly sync, export, or push them somewhere else.
+            inside the app. Project files, terminal history, and Git
+            metadata stay inside Lectra&rsquo;s app sandbox unless you
+            export them or push them somewhere else. The one exception is
+            your terminal startup file (<code>~/.zshrc</code>), which
+            follows your iCloud account so it&rsquo;s the same on your
+            devices.
           </p>
           <p>
             If you connect GitHub, Lectra uses GitHub OAuth through the
@@ -691,8 +735,8 @@ export default function PrivacyPage() {
             user-entered development host or local service.
           </p>
 
-          <h2 id="sign-in-with-apple-icloud-google-drive-and-notifications">
-            Sign in with Apple, iCloud, Google Drive, and notifications
+          <h2 id="sign-in-with-apple-icloud-and-notifications">
+            Sign in with Apple, iCloud, and notifications
           </h2>
           <p>
             <strong>Sign in with Apple.</strong> Lectra offers Sign in
@@ -702,27 +746,13 @@ export default function PrivacyPage() {
             sign-in flow.
           </p>
           <p>
-            <strong>iCloud.</strong> If you enable cloud sync or backup,
-            Lectra can store recovery snapshots of your documents in your
-            own private iCloud storage and can sync structured Lectra
-            Agent conversation history. This data lives in your personal
-            iCloud account under Apple&rsquo;s control; we do not
-            separately collect or read your iCloud backups. Anthropic API
-            keys and raw agent tool output are never included in iCloud
-            sync.
-          </p>
-          <p>
-            <strong>Google Drive backup.</strong> If you connect Google
-            Drive backup in Lectra, Lectra creates a folder in your own
-            Google Drive and uploads copies of your documents, notebooks,
-            and project files to it. Lectra uses Google&rsquo;s{" "}
-            <code className="wrap-anywhere">https://www.googleapis.com/auth/drive.file</code>{" "}
-            permission, which only allows access to files Lectra itself
-            creates — it cannot see, read, or change anything else in your
-            Drive. Uploads happen only while backup is connected;
-            disconnecting it stops them, and the folder and its contents
-            remain yours in your Drive. Google Drive backup is optional
-            and never required to use Lectra.
+            <strong>iCloud.</strong> Lectra doesn&rsquo;t keep your documents
+            in iCloud. It uses your iCloud account only to keep a few
+            settings the same on your devices, such as editor preferences
+            and your terminal startup file. If you use iCloud Backup for
+            your device, Apple&rsquo;s backup can include Lectra&rsquo;s
+            documents; lecture recordings are left out. We don&rsquo;t
+            collect or read your iCloud data or backups.
           </p>
           <p>
             <strong>Push notifications.</strong> Lectra uses Apple Push
@@ -757,15 +787,13 @@ export default function PrivacyPage() {
           <p>
             In line with Apple&rsquo;s account-deletion requirement,
             Lectra lets you permanently delete your account directly in
-            the app from Account Settings. Account deletion removes your
-            account and the associated server-side data, then signs you
-            out and clears Lectra&rsquo;s on-device data for that account,
-            including its Anthropic key and local coding-agent history.
-            Synced coding-agent history in Lectra&rsquo;s private iCloud
-            container is also removed through the app&rsquo;s
-            account-deletion cleanup. You can also sign out to clear the
-            active session, or email us to request deletion, as described
-            next.
+            the app, in <strong>Settings &gt; Account</strong>. Account
+            deletion removes your account and the data stored with it on
+            our servers, including backed-up pages and synced documents.
+            You choose whether the documents on your device are removed
+            too or kept on the device as your own. Lectra then signs you
+            out. You can also sign out to clear the active session, or
+            email us to request deletion, as described next.
           </p>
 
           <h2 id="data-retention-and-deletion">
