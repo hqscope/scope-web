@@ -16,7 +16,7 @@ export const metadata = publicPageMetadata({
   path: "/privacy",
 });
 
-const LAST_UPDATED = "September 17, 2026";
+const LAST_UPDATED = "December 9, 2026";
 
 // The legal text below is carried over from the previous page byte for byte.
 // Only the page structure around it is new.
@@ -87,6 +87,10 @@ const outline: OutlineItem[] = [
   {
     id: "on-device-study-intelligence-on-apple-devices",
     label: "On-device study intelligence on Apple devices",
+  },
+  {
+    id: "lecture-recording-and-the-microphone",
+    label: "Lecture recording and the microphone",
   },
   {
     id: "lectra-agent-and-anthropic-claude",
@@ -511,9 +515,16 @@ export default function PrivacyPage() {
           <p>
             Lectra does <strong>not</strong> request or collect your
             precise or coarse location, contacts, photo library, camera,
-            microphone, health or fitness data, financial information,
+            health or fitness data, financial information,
             Safari/browser browsing history, or advertising data. Lectra
             does not include in-app purchases or collect purchase history.
+            Lectra uses the microphone only to record a lecture when you
+            ask it to, and those recordings stay on your device, as
+            described in{" "}
+            <a href="#lecture-recording-and-the-microphone">
+              Lecture recording and the microphone
+            </a>
+            .
           </p>
 
           <h2 id="how-lectra-uses-your-data">
@@ -554,6 +565,49 @@ export default function PrivacyPage() {
             device or OS does not support Apple Intelligence, these
             features are simply unavailable rather than routed off device.
           </p>
+
+          <h2 id="lecture-recording-and-the-microphone">
+            Lecture recording and the microphone
+          </h2>
+          <p>
+            Lectra can record a lecture while you take notes, so you can
+            tap your handwriting later and hear what was said at that
+            moment. Lectra uses the microphone only for this, and only
+            after you start a recording. The first time you start one,
+            your device asks whether Lectra may use the microphone. You
+            can turn that off at any time in{" "}
+            <strong>Settings &gt; Privacy &amp; Security &gt; Microphone</strong>.
+          </p>
+          <ul>
+            <li>
+              <strong>Recordings stay on your device.</strong> Lectra keeps
+              each recording on the device you made it on. Recordings are
+              not uploaded to Scope or anyone else, they don&rsquo;t sync
+              to your other devices, they aren&rsquo;t included in iCloud
+              or device backups, and they aren&rsquo;t included when you
+              share or export a document. We never receive your
+              recordings.
+            </li>
+            <li>
+              <strong>Transcripts are optional and made on your
+              device.</strong> Lectra transcribes a recording only when you
+              ask it to. The first time, your device asks whether Lectra may
+              use speech recognition. Transcription runs on your device with
+              Apple&rsquo;s speech recognition, and your audio is not sent
+              anywhere to be transcribed. If your device can&rsquo;t
+              transcribe a language on the device, Lectra doesn&rsquo;t
+              offer a transcript in that language. Some devices first need a
+              language file from Apple; Lectra asks before downloading it,
+              and no audio is sent.
+            </li>
+            <li>
+              <strong>You can delete recordings.</strong> Delete a
+              recording in Lectra at any time. Deleting Lectra from your
+              device deletes its recordings too. Because recordings
+              aren&rsquo;t backed up, a deleted recording can&rsquo;t be
+              restored.
+            </li>
+          </ul>
 
           <h2 id="lectra-agent-and-anthropic-claude">
             Lectra Agent and Anthropic Claude

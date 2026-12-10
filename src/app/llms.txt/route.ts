@@ -230,7 +230,12 @@ A summary of ${SITE}/privacy (last updated September 17, 2026); the policy gover
   shows no App Tracking Transparency prompt. It sends one first-party "someone
   is using this" ping on open (a random per-install identifier, platform, and
   app version; nothing else). The policy states it does not access location,
-  contacts, photos, camera, microphone, health, financial, or browsing data.
+  contacts, photos, camera, health, financial, or browsing data.
+- Lectra Notes uses the microphone only to record a lecture the person
+  starts. Recordings stay on that device: they are not uploaded, synced,
+  backed up, or included in shares or exports. Transcription is optional and
+  runs on the device with Apple's speech recognition; audio is not sent off
+  the device for it.
 - Signed-in sync (Sign in with Apple or Google) stores your PDFs, ink,
   notebooks, and project files under your account; iCloud backups are optional
   and go to your own account. Study tools run on the device with Apple's
