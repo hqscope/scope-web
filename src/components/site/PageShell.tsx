@@ -4,16 +4,25 @@ import Footer from "./Footer";
 import Header from "./Header";
 import type { HeaderCta, NavSection } from "./nav";
 
-/** Every public page: skip link, header, main, footer. */
 export default function PageShell({
   children,
   active = null,
   cta,
+  standalone = false,
 }: {
   children: ReactNode;
   active?: NavSection;
   cta?: HeaderCta;
+  standalone?: boolean;
 }) {
+  const main = (
+    <main id="main" className="flex-1">
+      {children}
+    </main>
+  );
+
+  if (standalone) return main;
+
   return (
     <>
       <a
@@ -23,9 +32,7 @@ export default function PageShell({
         Skip to content
       </a>
       <Header active={active} cta={cta} />
-      <main id="main" className="flex-1">
-        {children}
-      </main>
+      {main}
       <Footer />
     </>
   );
