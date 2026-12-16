@@ -57,7 +57,7 @@ const staticPages: { path: string; label: string }[] = [
   { path: "/about", label: "About Scope" },
   { path: "/careers", label: "Careers" },
   { path: "/direction", label: "Mission" },
-  { path: "/research", label: "Scope Research" },
+  { path: "/research", label: "Scope Neuro" },
   { path: "/support", label: "Support" },
   { path: "/support/lectra", label: "Lectra Notes support" },
   { path: "/privacy", label: "Privacy policy" },

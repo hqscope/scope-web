@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { createLake } from "./lake";
-import range from "./range.webp";
 import waves from "./waves.webp";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -51,17 +56,14 @@ function Flight() {
     let renderer: ReturnType<typeof createLake> | undefined;
     const load = async () => {
       try {
-        const [hills, water] = await Promise.all([
-          loadTexture(range.src),
-          loadTexture(waves.src),
-        ]);
+        const water = await loadTexture(waves.src);
         if (!active || gl.isContextLost()) return;
-        renderer = createLake(gl, hills, water);
+        renderer = createLake(gl, water);
         setLake(renderer);
       } catch (error) {
         console.warn("Lake animation unavailable", error);
       }
-    }
+    };
 
     function onLoss(event: Event) {
       event.preventDefault();
@@ -79,7 +81,7 @@ function Flight() {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = canvas.current;
     if (!lake || !element) return;
     let frame = 0;
@@ -87,9 +89,17 @@ function Flight() {
 
     const resize = () => {
       const { clientWidth: width, clientHeight: height } = element;
-      const scale = Math.min(devicePixelRatio, 2, Math.sqrt(2_200_000 / (width * height)));
-      element.width = Math.round(width * scale);
-      element.height = Math.round(height * scale);
+      const scale = Math.min(
+        devicePixelRatio,
+        2,
+        Math.sqrt(2_200_000 / (width * height)),
+      );
+      const w = Math.round(width * scale);
+      const h = Math.round(height * scale);
+      if (element.width !== w || element.height !== h) {
+        element.width = w;
+        element.height = h;
+      }
       lake.draw(elapsed.current);
     };
 
@@ -106,6 +116,7 @@ function Flight() {
       if (!paused && !document.hidden) frame = requestAnimationFrame(animate);
     };
 
+    resize();
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     document.addEventListener("visibilitychange", update);
@@ -122,7 +133,7 @@ function Flight() {
       <canvas
         ref={canvas}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 size-full"
+        className="pointer-events-none absolute inset-0 -z-10 size-full"
         style={{ visibility: lake ? "visible" : "hidden" }}
       />
       {lake && (
@@ -132,8 +143,16 @@ function Flight() {
           onClick={() => setPaused(!paused)}
           className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full text-white/80 transition-colors hover:bg-black/15 hover:text-white focus-visible:outline-white sm:right-5 sm:bottom-5"
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d={paused ? "M4 2 14 8 4 14Z" : "M4 2h2v12H4zM10 2h2v12h-2z"} />
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d={paused ? "M4 2 14 8 4 14Z" : "M4 2h2v12H4zM10 2h2v12h-2z"}
+            />
           </svg>
         </button>
       )}

@@ -1,8 +1,7 @@
-import { fragment, vertex } from "./lake-shader.ts";
+import { fragment, vertex } from "./lake-shader";
 
 export function createLake(
   gl: WebGL2RenderingContext,
-  ranges: HTMLImageElement,
   waves: HTMLImageElement,
 ) {
   const program = gl.createProgram();
@@ -26,21 +25,20 @@ export function createLake(
     throw new Error(`Lake shader failed to link: ${message}`);
   }
 
+  const texture = gl.createTexture();
+  if (!texture) {
+    gl.deleteProgram(program);
+    throw new Error("Could not allocate the water texture");
+  }
   gl.useProgram(program);
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  const textures = [ranges, waves].map((image, unit) => {
-    const texture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    const wrap = unit === 0 ? gl.CLAMP_TO_EDGE : gl.REPEAT;
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.uniform1i(gl.getUniformLocation(program, unit === 0 ? "ranges" : "waves"), unit);
-    return texture;
-  });
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(
+    gl.TEXTURE_2D,
+    gl.TEXTURE_MIN_FILTER,
+    gl.LINEAR_MIPMAP_LINEAR,
+  );
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, waves);
+  gl.generateMipmap(gl.TEXTURE_2D);
 
   const resolution = gl.getUniformLocation(program, "resolution");
   const time = gl.getUniformLocation(program, "time");
@@ -52,7 +50,7 @@ export function createLake(
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose() {
-      textures.forEach((texture) => gl.deleteTexture(texture));
+      gl.deleteTexture(texture);
       gl.useProgram(null);
       gl.deleteProgram(program);
     },

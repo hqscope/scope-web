@@ -129,7 +129,7 @@ const publicRoutes: {
     path: "/research",
     priority: 0.7,
     changeFrequency: "monthly",
-    lastModified: MARKETING_LAST_MODIFIED,
+    lastModified: "2026-12-15",
   },
   {
     path: "/privacy",
