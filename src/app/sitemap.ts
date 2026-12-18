@@ -20,7 +20,12 @@ const publicRoutes: {
   changeFrequency: ChangeFrequency;
   lastModified: string;
 }[] = [
-  { path: "/", priority: 1, changeFrequency: "weekly", lastModified: "2026-10-20" },
+  {
+    path: "/",
+    priority: 1,
+    changeFrequency: "weekly",
+    lastModified: "2026-10-20",
+  },
   {
     path: "/products/extension",
     priority: 0.95,
@@ -129,7 +134,7 @@ const publicRoutes: {
     path: "/research",
     priority: 0.7,
     changeFrequency: "monthly",
-    lastModified: "2026-12-15",
+    lastModified: "2026-12-18",
   },
   {
     path: "/privacy",

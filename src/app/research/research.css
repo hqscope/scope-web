@@ -1,0 +1,315 @@
+.neuro-scene {
+  --edge: clamp(24px, 3.25vw, 48px);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: #dce3e6 center/cover;
+  font:
+    15px/1.45 "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.015em;
+  color: #20292c;
+}
+
+.neuro-canvas,
+.neuro-aerial {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.neuro-aerial {
+  z-index: -3;
+  background: #0b3336 no-repeat center / cover;
+  display: none;
+}
+
+.neuro-scene:target .neuro-aerial {
+  display: block;
+}
+
+.neuro-scene:target {
+  color: white;
+}
+
+.neuro-header {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: var(--edge);
+  transition:
+    color 0.4s,
+    text-shadow 0.4s;
+}
+
+.neuro-header p {
+  opacity: 0.82;
+}
+
+.neuro-header a {
+  flex: none;
+  margin: -12px -8px;
+  padding: 12px 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  transition: text-decoration-color 0.3s;
+}
+
+.neuro-header a:hover {
+  text-decoration-color: currentColor;
+}
+
+.neuro-scene :focus-visible {
+  outline-color: currentColor;
+}
+
+.neuro-back,
+.neuro-scene:target .neuro-join {
+  display: none;
+}
+
+.neuro-scene:target .neuro-back {
+  display: block;
+}
+
+.neuro-pause {
+  position: fixed;
+  z-index: 2;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  color: #fffe;
+  border-radius: 50%;
+  filter: drop-shadow(0 1px 3px #10252680);
+  transition: background 0.3s;
+}
+
+.neuro-pause:hover {
+  background: #10252638;
+}
+
+.neuro-application {
+  display: none;
+  min-height: 100dvh;
+  justify-content: flex-end;
+  align-items: center;
+  padding: max(100px, calc(var(--edge) + 64px)) 10vw 76px;
+}
+
+.neuro-scene:target .neuro-application {
+  display: flex;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 28%, rgb(1 16 20 / 28%) 86%);
+}
+
+.neuro-scene:target .neuro-header,
+.neuro-canvas:not([hidden], [data-sky]) ~ .neuro-header {
+  color: white;
+  text-shadow: 0 1px 5px #021e21a8;
+}
+
+.neuro-scene .neuro-canvas[data-sky]:not([hidden]) ~ .neuro-header {
+  color: #20292c;
+  text-shadow: none;
+}
+
+.neuro-form {
+  pointer-events: auto;
+  width: min(100%, 390px);
+  display: grid;
+  gap: 10px;
+}
+
+.neuro-glider,
+.neuro-confirmation {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+.neuro-confirmation {
+  display: none;
+  background: #02050b url("./orbit.webp") center / cover;
+  text-align: center;
+  padding: var(--edge);
+}
+
+.neuro-scene:target .neuro-confirmation {
+  display: grid;
+  place-items: center;
+}
+
+.neuro-canvas:not([hidden]) ~ .neuro-confirmation {
+  background: none;
+}
+
+.neuro-confirmation div {
+  margin-bottom: 12vh;
+  transition: opacity 0.7s;
+}
+
+.neuro-canvas[data-playing="true"]:not([data-arrived])
+  ~ .neuro-confirmation
+  div {
+  opacity: 0;
+}
+
+.neuro-canvas[data-arrived] ~ .neuro-pause {
+  display: none;
+}
+
+.neuro-application h2,
+.neuro-confirmation h2 {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin-bottom: 10px;
+}
+
+.neuro-form label {
+  display: grid;
+  gap: 3px;
+  background: rgb(15 37 39 / 42%);
+  border: 1px solid rgb(244 255 252 / 32%);
+  backdrop-filter: blur(16px);
+  border-radius: 9px;
+  padding: 9px 13px;
+  min-width: 0;
+  transition:
+    border-color 0.28s,
+    background 0.28s;
+}
+
+.neuro-form label:focus-within {
+  border-color: white;
+  background: rgb(16 39 40 / 65%);
+}
+
+.neuro-form span {
+  font-size: 13px;
+}
+
+.neuro-form small {
+  font-size: inherit;
+  opacity: 0.8;
+}
+
+.neuro-form label input,
+.neuro-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  font: inherit;
+  color: inherit;
+  line-height: 1.35;
+  resize: vertical;
+  color-scheme: dark;
+}
+
+.neuro-form ::placeholder {
+  color: rgb(245 255 254 / 70%);
+}
+
+.neuro-form .neuro-link {
+  width: fit-content;
+  cursor: pointer;
+  padding-block: 6px;
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: #ffffff70;
+  text-underline-offset: 4px;
+}
+
+.neuro-form details[open] summary span:first-child,
+.neuro-form details:not([open]) summary span:last-child {
+  display: none;
+}
+
+.neuro-form button[type="submit"] {
+  margin-top: 6px;
+  background-color: #f2f5f2;
+  padding: 12px 22px;
+  border-radius: 9px;
+  color: #112629;
+  font-weight: 500;
+}
+
+.neuro-form button[type="submit"]:hover {
+  background-color: white;
+}
+
+.neuro-form button:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.neuro-form p {
+  text-align: center;
+  font-size: 12px;
+  color: #dae7e6;
+}
+
+.neuro-form .neuro-error {
+  font-size: 14px;
+  color: white;
+}
+
+@media (max-width: 1000px) {
+  .neuro-application {
+    padding-inline: 6vw;
+  }
+}
+
+@media (max-width: 740px) {
+  .neuro-application {
+    justify-content: center;
+    padding-inline: var(--edge);
+  }
+  .neuro-aerial {
+    background-position: 27% center;
+  }
+  .neuro-scene:target .neuro-application {
+    background: #02191958;
+  }
+  .neuro-form label input,
+  .neuro-form textarea {
+    font-size: 16px;
+  }
+  .neuro-pause {
+    bottom: 8px;
+    right: 9px;
+  }
+  .neuro-scene:target .neuro-pause {
+    position: absolute;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neuro-application {
+    transition:
+      opacity 0.85s,
+      transform 0.85s;
+  }
+  .neuro-canvas[data-playing="true"][data-flying] ~ .neuro-application {
+    opacity: 0;
+    transform: translateY(16px);
+    visibility: hidden;
+  }
+}
