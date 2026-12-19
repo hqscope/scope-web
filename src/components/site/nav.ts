@@ -1,5 +1,4 @@
 import {
-  CHROME_WEB_STORE_URL,
   DOCS_URL,
   LINKEDIN_COMPANY_URL,
   SUPPORT_EMAIL,
@@ -7,6 +6,7 @@ import {
 } from "@/lib/site";
 
 export type NavSection =
+  | "home"
   | "extension"
   | "lectra"
   | "polya"
@@ -22,12 +22,15 @@ export type NavSection =
 
 export type NavLink = { href: string; label: string; section?: NavSection };
 
-/** The header's links, left to right. */
+export const appLinks = [
+  { ...products.extension, section: "extension", platform: "Chrome" },
+  { ...products.lectra, section: "lectra", platform: "iPad & iPhone" },
+  { ...products.polya, section: "polya", platform: "Web" },
+  { ...products.mac, section: "mac", platform: "macOS" },
+] as const;
+
 export const headerLinks: NavLink[] = [
-  { href: products.extension.href, label: "Extension", section: "extension" },
-  { href: products.lectra.href, label: "Lectra Notes", section: "lectra" },
-  { href: products.polya.href, label: "Polya", section: "polya" },
-  { href: products.mac.href, label: "Mac", section: "mac" },
+  { href: "/research", label: "Research" },
   { href: "/newsroom", label: "Newsroom", section: "newsroom" },
   { href: "/support", label: "Support", section: "support" },
 ];
@@ -37,10 +40,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: "Apps",
     links: [
-      { href: products.extension.href, label: products.extension.name },
-      { href: products.lectra.href, label: products.lectra.name },
-      { href: products.polya.href, label: products.polya.name },
-      { href: products.mac.href, label: products.mac.name },
+      ...appLinks.map(({ href, name }) => ({ href, label: name })),
       { href: products.agentWorkspace.href, label: products.agentWorkspace.name },
       { href: "/mcp", label: "AI assistants" },
     ],
@@ -81,10 +81,4 @@ export type HeaderCta = {
   href: string;
   /** Store links open in a new tab and record a store_click event. */
   store?: "chrome-web-store" | "app-store";
-};
-
-export const defaultCta: HeaderCta = {
-  label: "Add to Chrome",
-  href: CHROME_WEB_STORE_URL,
-  store: "chrome-web-store",
 };

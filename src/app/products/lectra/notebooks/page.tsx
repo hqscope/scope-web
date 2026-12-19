@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ButtonLink, buttonClasses } from "@/components/buttons";
-import { AppleIcon } from "@/components/icons";
-import { ClosingCta, FeatureGrid } from "@/components/page-parts";
+import { AppStoreButton } from "@/components/buttons";
+import { DeskPage, DeskSection, DetailsList, ProductQuestions } from "@/components/desk/DeskPage";
+import notebook from "@/components/desk/notebook.webp";
 import JsonLd from "@/components/seo/JsonLd";
-import StoreLink from "@/components/seo/StoreLink";
-import FaqList, { type FaqItem } from "@/components/site/FaqList";
-import PageShell from "@/components/site/PageShell";
+import type { FaqItem } from "@/components/site/FaqList";
 import {
   breadcrumbSchema,
   faqSchema,
   howToSchema,
   lectraFeaturePageSchema,
 } from "@/lib/structured-data";
-import { LECTRA_APP_STORE_URL } from "@/lib/site";
+import { products } from "@/lib/site";
 
-import NotebookSheet, { Kw, NotebookBars, Str } from "../_visuals/NotebookSheet";
+import NotebookExample from "./NotebookExample";
 
 const title = "Lectra Notes: Jupyter Notebooks on iPad, Offline";
 
@@ -54,24 +52,24 @@ export const metadata: Metadata = {
 
 const features = [
   {
-    title: "Real .ipynb files",
-    body: "Notebooks are genuine Jupyter documents. Import one from class and work it, and it round-trips with its cells, outputs, and metadata preserved.",
+    title: ".ipynb files",
+    body: "Import a notebook from class and export it with its cells, outputs, and metadata intact.",
   },
   {
-    title: "A live kernel, on the iPad",
+    title: "Python kernel",
     body: "Code cells run real CPython on the device, and state persists across cells, so a variable you define in one cell is there in the next.",
   },
   {
-    title: "Charts where you made them",
+    title: "Inline charts",
     body: "numpy, pandas, matplotlib, and Pillow ship built in. Plots render inline in the notebook and are computed entirely on the iPad.",
   },
   {
-    title: "More packages when you need them",
+    title: "Extra packages",
     body: "Install many pure-Python packages from PyPI in a cell. Installs are kept locally, so the notebook still runs next time, offline.",
   },
   {
-    title: "No cloud kernel and no account",
-    body: "Nothing executes on a server. Airplane mode in lecture, a basement lab, or a flight home makes no difference to the notebook.",
+    title: "Offline work",
+    body: "Run your notebook in airplane mode, even if you’ve never signed in.",
   },
   {
     title: "Beside your handwriting",
@@ -126,43 +124,14 @@ const howToSteps = [
   },
 ];
 
-/** A secondary button for the dark closing band. */
-const onDarkSecondary =
-  "inline-flex h-12 items-center justify-center gap-2.5 rounded-full px-5 text-[15.5px] font-semibold tracking-[-0.01em] text-white ring-1 ring-inset ring-white/25 transition-colors hover:bg-white/10";
-
-function StoreActions({ onDark = false }: { onDark?: boolean }) {
-  return (
-    <>
-      <StoreLink
-        store="app-store"
-        href={LECTRA_APP_STORE_URL}
-        className={buttonClasses(onDark ? "inverted" : "primary", "lg")}
-      >
-        <AppleIcon className="size-[18px] -translate-y-px" />
-        Download on the App Store
-      </StoreLink>
-      {onDark ? (
-        <Link href="/products/lectra" className={onDarkSecondary}>
-          All of Lectra Notes
-        </Link>
-      ) : (
-        <ButtonLink href="/products/lectra" variant="secondary" size="lg">
-          All of Lectra Notes
-        </ButtonLink>
-      )}
-    </>
-  );
-}
-
 export default function LectraNotebooksPage() {
   return (
-    <PageShell
-      active="lectra"
-      cta={{
-        label: "Get Lectra Notes",
-        href: LECTRA_APP_STORE_URL,
-        store: "app-store",
-      }}
+    <DeskPage active="lectra" id="hero" title="Jupyter on iPad" image={notebook}
+      description="Open a class notebook in Lectra Notes and run Python right on your iPad. Your code, plots, and notes travel in the same file."
+      actions={<>
+        <span id="download"><AppStoreButton variant="ink"/></span>
+        <Link href={products.lectra.href} className="link text-[15px]">Lectra Notes</Link>
+      </>}
     >
       <JsonLd
         data={[
@@ -185,158 +154,17 @@ export default function LectraNotebooksPage() {
           ),
         ]}
       />
-
-      <header
-        id="hero"
-        className="mx-auto max-w-[1200px] px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16"
-      >
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
-          <div className="min-w-0">
-            <nav aria-label="Breadcrumb">
-              <ol className="flex flex-wrap items-center gap-x-2 text-[14px] text-stone">
-                <li>
-                  <Link href="/" className="hover:text-ink">
-                    Home
-                  </Link>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span aria-hidden="true">/</span>
-                  <Link href="/products/lectra" className="hover:text-ink">
-                    Lectra Notes
-                  </Link>
-                </li>
-              </ol>
-            </nav>
-            <h1 className="mt-6 max-w-[18ch] text-[clamp(2.4rem,5vw,3.9rem)] font-semibold leading-[1] tracking-[-0.045em] text-balance">
-              Jupyter notebooks that run on your iPad. Offline.
-            </h1>
-            <p className="mt-6 max-w-[52ch] text-[18px] leading-[1.6] text-ink-soft">
-              Lectra Notes gives you real .ipynb files, a real Python kernel,
-              and inline charts, in the same library as your readings and
-              handwritten notes. There is no cloud kernel and no account, and
-              you don&rsquo;t need a connection.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <StoreActions />
-            </div>
-            <p className="mt-4 text-[14px] text-stone">Free, for iPadOS 18 and later.</p>
-          </div>
-          <div className="min-w-0">
-            <NotebookSheet
-              label="A Lectra Notes notebook called growth.ipynb, running Python on the iPad. One cell loads a CSV with pandas, the next plots the mean for each treatment as a bar chart, and a red pen note points at the tallest bar."
-              file="growth.ipynb"
-              kernel="Python 3.11, local"
-              cells={[
-                {
-                  n: 1,
-                  code: (
-                    <>
-                      <Kw>import</Kw> pandas <Kw>as</Kw> pd
-                      {"\n"}df = pd.read_csv(<Str>&quot;growth.csv&quot;</Str>)
-                    </>
-                  ),
-                },
-                {
-                  n: 2,
-                  code: (
-                    <>
-                      df.groupby(<Str>&quot;treatment&quot;</Str>).od.mean().plot.bar()
-                    </>
-                  ),
-                  out: (
-                    <NotebookBars
-                      label="Bar chart of mean growth by treatment: control, low, mid, and high, with mid the tallest."
-                      bars={[
-                        { name: "control", value: 0.42 },
-                        { name: "low", value: 0.61 },
-                        { name: "mid", value: 0.93 },
-                        { name: "high", value: 0.74 },
-                      ]}
-                    />
-                  ),
-                },
-              ]}
-              note="plotted on the iPad, in airplane mode"
-            />
-          </div>
-        </div>
-      </header>
-
-      <FeatureGrid
-        id="features"
-        title="A real notebook, with nothing running somewhere else."
-        features={features}
-      />
-
-      <section id="how" aria-labelledby="how-title" className="bg-wash">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <h2
-              id="how-title"
-              className="max-w-[18ch] text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.03] tracking-[-0.04em]"
-            >
-              Import, run, hand back.
-            </h2>
-            <p className="mt-5 max-w-[48ch] text-[17px] leading-[1.65] text-stone">
-              Import an .ipynb through the Files app or the share sheet, or
-              start a fresh notebook, and run the cells against on-device
-              Python. When you&rsquo;re done, export a standard notebook that
-              opens in Jupyter anywhere. For scripts, a shell, and version
-              control, see{" "}
-              <Link href="/products/lectra/code" className="link">
-                the coding workspace
-              </Link>
-              . For handwritten work on paper styles, that is what{" "}
-              <Link href="/products/lectra" className="link">
-                the rest of Lectra Notes
-              </Link>{" "}
-              is for.
-            </p>
-          </div>
-          <ol
-            aria-label="How to run a Jupyter notebook on an iPad"
-            className="divide-y divide-line border-y border-line"
-          >
-            {howToSteps.map((step, index) => (
-              <li key={step.name} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3 py-5">
-                <span aria-hidden="true" className="text-[17px] font-semibold tabular-nums text-stone">
-                  {index + 1}
-                </span>
-                <div>
-                  <strong className="block text-[17px] font-semibold tracking-[-0.015em] text-ink">
-                    {step.name}
-                  </strong>
-                  <span className="mt-1.5 block text-[15.5px] leading-[1.6] text-stone">{step.text}</span>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section
-        id="faq"
-        aria-labelledby="faq-title"
-        className="mx-auto max-w-[1200px] px-5 py-20 sm:px-8 sm:py-24"
-      >
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-          <h2
-            id="faq-title"
-            className="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.035em]"
-          >
-            Notebooks on iPad, answered.
-          </h2>
-          <FaqList items={faqs} />
-        </div>
-      </section>
-
-      <div id="download">
-        <ClosingCta
-          title="Run your first cell today."
-          body="Lectra Notes is on the App Store. It is free, it works offline, and it is ready for the problem set."
-          actions={<StoreActions onDark />}
-        />
+      <NotebookExample />
+      <DeskSection id="features" title="Inside a notebook">
+        <DetailsList items={features} />
+      </DeskSection>
+      <div id="how">
+        <DeskSection id="how-title" title="Run your first notebook">
+          <DetailsList items={howToSteps.map(({name,text})=>({title:name,body:text}))} />
+          <p className="mt-7 text-stone">For Python scripts and Git, open the <Link href="/products/lectra/code" className="link">editor and terminal</Link>.</p>
+        </DeskSection>
       </div>
-    </PageShell>
+      <div id="faq"><ProductQuestions id="faq-title" items={faqs}/></div>
+    </DeskPage>
   );
 }

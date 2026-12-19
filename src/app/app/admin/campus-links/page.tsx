@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import PageShell from "@/components/site/PageShell";
 import { getAdminUser } from "@/lib/auth/admin";
 import { CAMPUS_LINKS, campusGoPath, findCampusLink } from "@/lib/campus-links";
 import { getCampusLinkReport, type ScanDevice } from "@/lib/data/campusLinkScans";
@@ -71,26 +72,23 @@ export default async function CampusLinksAdminPage({
   const nameBySlug = new Map(CAMPUS_LINKS.map((campus) => [campus.slug, campus.name]));
 
   return (
-    <main className="mx-auto w-full max-w-[1000px] px-5 py-10 sm:px-8 sm:py-14">
-      <div className="flex items-center justify-between gap-4">
-        <Link href="/" className="text-[15px] font-semibold text-ink">
-          Scope
-        </Link>
-        <form action="/auth/signout" method="post">
-          <button type="submit" className="text-[14px] font-medium text-stone hover:text-ink">
-            Sign out
-          </button>
-        </form>
-      </div>
-
-      <h1 className="mt-10 text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.02] tracking-[-0.04em]">
-        Campus links
-      </h1>
-      <p className="mt-3 max-w-[60ch] text-[16px] leading-[1.55] text-stone">
-        {allScans.toLocaleString("en-US")} scans across {CAMPUS_LINKS.length} campuses. A scan is
-        one visit to a printed link. Link previews and crawlers aren&apos;t counted, but the same
-        person opening a link twice counts twice. Times are Pacific.
-      </p>
+    <PageShell>
+      <div className="mx-auto w-full max-w-[980px] px-5 pt-8 pb-20 sm:px-10 sm:pt-14">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-[clamp(2.1rem,5vw,3.25rem)] font-[550] tracking-[-0.05em]">Campus links</h1>
+          <form action="/auth/signout" method="post">
+            <button type="submit" className="min-h-10 cursor-pointer rounded-full bg-wash px-4 text-[15px] font-medium hover:bg-ink hover:text-white">
+              Sign out
+            </button>
+          </form>
+        </header>
+        <p className="mt-4 text-lg font-medium tracking-[-0.025em]">
+          {allScans.toLocaleString("en-US")} scans across {CAMPUS_LINKS.length} campuses
+        </p>
+        <p className="mt-2 max-w-[60ch] leading-relaxed text-stone">
+          Each visit to a printed link counts, including repeat visits. Link previews and crawlers
+          are excluded. All times are Pacific.
+        </p>
 
       {report.error && (
         <p role="alert" className="mt-6 rounded-[14px] bg-red-tint px-4 py-3 text-[14.5px] text-red-deep">
@@ -98,13 +96,13 @@ export default async function CampusLinksAdminPage({
         </p>
       )}
 
-      <div className="mt-8 overflow-x-auto rounded-[18px] ring-1 ring-line">
-        <table className="w-full min-w-[560px] text-left text-[15px]">
-          <thead className="bg-wash text-[13.5px] text-stone">
+      <div className="mt-10 overflow-x-auto border-y border-line">
+        <table className="w-full text-left text-[15px]"><caption className="sr-only">Scan totals by campus</caption>
+          <thead className="text-[14px] text-stone">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">Campus</th>
-              <th scope="col" className="px-4 py-3 font-medium">Link</th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">Scans</th>
+              <th scope="col" className="py-4 pr-2 font-medium">Campus</th>
+              <th scope="col" className="hidden px-3 py-4 font-medium md:table-cell">Link</th>
+              <th scope="col" className="py-4 pl-2 text-right font-medium">Scans</th>
               <th scope="col" className="px-4 py-3 font-medium">Last scan</th>
             </tr>
           </thead>
@@ -113,19 +111,20 @@ export default async function CampusLinksAdminPage({
               const isSelected = selected?.slug === campus.slug;
               return (
                 <tr key={campus.slug} className={isSelected ? "bg-red-tint/50" : undefined}>
-                  <th scope="row" className="px-4 py-3 font-semibold text-ink">
+                  <th scope="row" className="py-4 pr-2 font-medium text-ink">
                     <Link
                       href={isSelected ? "/app/admin/campus-links" : `/app/admin/campus-links?campus=${campus.slug}`}
                       className="underline decoration-line decoration-2 underline-offset-4 hover:decoration-red"
                     >
                       {campus.name}
                     </Link>
+                    <span className="mt-1 block text-xs font-normal wrap-anywhere text-stone md:hidden">{PRINTED_HOST}{campusGoPath(campus)}</span>
                   </th>
-                  <td className="px-4 py-3 text-stone">
+                  <td className="hidden px-3 py-4 text-stone md:table-cell">
                     {PRINTED_HOST}
                     {campusGoPath(campus)}
                   </td>
-                  <td className="px-4 py-3 text-right tabular-nums font-semibold text-ink">
+                  <td className="py-4 pl-2 text-right tabular-nums font-semibold text-ink">
                     {scans.toLocaleString("en-US")}
                   </td>
                   <td className="px-4 py-3 text-stone">{lastScan ? formatTime(lastScan) : "Never"}</td>
@@ -137,7 +136,7 @@ export default async function CampusLinksAdminPage({
       </div>
 
       <div className="mt-12 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-[22px] font-semibold tracking-[-0.025em]">
+        <h2 className="text-[26px] font-[550] tracking-[-0.04em]">
           {selected ? `Scans from ${selected.name}` : "Recent scans"}
         </h2>
         {selected && (
@@ -151,11 +150,11 @@ export default async function CampusLinksAdminPage({
       {report.recent.length === 0 ? (
         <p className="mt-6 text-[15px] text-stone">No scans yet.</p>
       ) : (
-        <ol className="mt-5 divide-y divide-line rounded-[18px] ring-1 ring-line">
+        <ol className="mt-5 divide-y divide-line border-y border-line">
           {report.recent.map((scan, index) => (
             <li
               key={`${scan.scanned_at}-${index}`}
-              className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 px-4 py-3 text-[15px] sm:grid-cols-[12rem_minmax(0,1fr)_auto]"
+              className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-4 text-[15px] sm:grid-cols-[12rem_minmax(0,1fr)_auto]"
             >
               <span className="tabular-nums text-ink">{formatTime(scan.scanned_at)}</span>
               <span className="order-3 col-span-2 text-stone sm:order-none sm:col-span-1">
@@ -166,6 +165,7 @@ export default async function CampusLinksAdminPage({
           ))}
         </ol>
       )}
-    </main>
+    </div>
+    </PageShell>
   );
 }

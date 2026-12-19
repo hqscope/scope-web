@@ -25,10 +25,9 @@ export default function MacPlatformNotice() {
   return (
     <p
       role="note"
-      className="mt-6 max-w-[52ch] rounded-[14px] bg-wash px-5 py-4 text-[15px] leading-[1.55] text-ink-soft ring-1 ring-inset ring-line"
+      className="basis-full text-sm leading-relaxed text-stone"
     >
-      This one runs on your Mac. Open this page on the Mac you want to reach to set
-      it up there.
+      Open this page on the Mac you want to connect to.
     </p>
   );
 }

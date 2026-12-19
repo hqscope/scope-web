@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Caveat } from "next/font/google";
 
 import JsonLd from "@/components/seo/JsonLd";
 import SiteAnalytics from "@/components/seo/SiteAnalytics";
@@ -8,14 +7,6 @@ import { SCOPE_DEFINITION } from "@/lib/site";
 import { organizationSchema, websiteSchema } from "@/lib/structured-data";
 import { schibsted } from "@/styles/fonts";
 import "./globals.css";
-
-// Only used for the handwriting drawn inside product illustrations.
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  weight: ["500"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -109,7 +100,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${caveat.variable}`}>
+    <html lang="en" className={schibsted.variable}>
       <body className="flex min-h-dvh flex-col">
         <JsonLd data={[organizationSchema(), websiteSchema()]} />
         {children}

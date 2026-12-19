@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -9,7 +10,9 @@ import {
 } from "react";
 
 import Application from "./Application";
-import { drawGlider } from "./glider";
+import type { Sheet } from "./glider";
+import { launchDuration } from "./campus-camera";
+import { smooth } from "./camera";
 import { createLake, loadTextures } from "./lake";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -21,63 +24,97 @@ function subscribeToMotion(onChange: () => void) {
 }
 
 export default function LakeFlight() {
-  const [sent, setSent] = useState<DOMRect | null>(null);
+  const [receipt, setReceipt] = useState<Sheet | "done" | null>(null);
   const reducedMotion = useSyncExternalStore(
     subscribeToMotion,
     () => window.matchMedia(motionQuery).matches,
     () => true,
   );
+  const complete = receipt === "done";
+  const sheet = complete ? null : receipt;
+
+  const finish = useCallback(() => {
+    if (location.hash === "#join")
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    setReceipt("done");
+  }, []);
 
   useEffect(() => {
     function leave(event: KeyboardEvent) {
       if (event.key === "Escape" && location.hash === "#join")
         location.hash = "main";
     }
-    function reset() {
-      if (location.hash !== "#join") setSent(null);
+    function checkMotion() {
+      if (sheet && window.matchMedia(motionQuery).matches) finish();
     }
+    const motion = window.matchMedia(motionQuery);
     document.addEventListener("keydown", leave);
-    window.addEventListener("hashchange", reset);
+    motion.addEventListener("change", checkMotion);
     return () => {
       document.removeEventListener("keydown", leave);
-      window.removeEventListener("hashchange", reset);
+      motion.removeEventListener("change", checkMotion);
     };
-  }, []);
+  }, [sheet, finish]);
+
+  function submitted(page: Sheet | null) {
+    if (
+      page &&
+      location.hash === "#join" &&
+      !window.matchMedia(motionQuery).matches &&
+      document.querySelector('.neuro-canvas[data-playing="true"]')
+    )
+      setReceipt(page);
+    else finish();
+  }
 
   return (
     <>
-      {!reducedMotion && <Flight origin={sent} />}
-      {sent ? (
-        <div role="status" className="neuro-confirmation">
-          <div>
-            <h2>Application received.</h2>
-            <p>Thanks for your interest in Scope Neuro.</p>
-          </div>
+      {!reducedMotion && (
+        <Flight sheet={sheet} complete={complete} onFinish={finish} />
+      )}
+      {receipt ? (
+        <div
+          key="receipt"
+          role="status"
+          className="neuro-confirmation"
+          data-complete={complete}
+        >
+          <h2>Application submitted.</h2>
+          <p>Thank you for sharing your work with us.</p>
         </div>
       ) : (
         <div className="neuro-application">
-          <Application onSent={setSent} />
+          <Application onSent={submitted} />
         </div>
       )}
     </>
   );
 }
 
-function Flight({ origin }: { origin: DOMRect | null }) {
-  const glider = useRef<HTMLCanvasElement>(null);
-  const launch = useRef(0);
+function Flight({
+  sheet,
+  complete,
+  onFinish,
+}: {
+  sheet: Sheet | null;
+  complete: boolean;
+  onFinish: () => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
   const progress = useRef(0);
   const [lake, setLake] = useState<ReturnType<typeof createLake> | null>(null);
   const [paused, setPaused] = useState(false);
-
   useEffect(() => {
     const element = canvas.current;
     const gl = element?.getContext("webgl2", {
       alpha: false,
-      depth: false,
-      antialias: false,
+      depth: true,
+      antialias: true,
       powerPreference: "low-power",
     });
     if (!element || !gl) return;
@@ -98,6 +135,8 @@ function Flight({ origin }: { origin: DOMRect | null }) {
 
     function onLoss(event: Event) {
       event.preventDefault();
+      renderer?.dispose();
+      renderer=undefined;
       setLake(null);
     }
 
@@ -115,20 +154,33 @@ function Flight({ origin }: { origin: DOMRect | null }) {
   useLayoutEffect(() => {
     const element = canvas.current;
     if (!lake || !element) return;
+    if (complete) {progress.current = 0; lake.release();}
+    const lost = () => {
+      if (sheet) onFinish();
+    };
+    element.addEventListener("webglcontextlost", lost);
     let frame = 0;
     let previous = 0;
     let destination = 0;
-    const paper = glider.current?.getContext("2d");
-    if (!origin) launch.current = 0;
+    let journey = sheet ? lake.begin() : undefined;
+    let returnTime=0;
+    let turnAt=0;
+    let launch = 0;
+    let returning = false;
     const draw = () => {
-      lake.draw(elapsed.current, progress.current, launch.current);
-      if (origin && paper) drawGlider(paper, launch.current, origin);
-      element.toggleAttribute("data-arrived", launch.current >= 5.45);
+      lake.draw(
+        elapsed.current,
+        progress.current,
+        launch,
+        returning ? null : sheet,
+      );
+      element.toggleAttribute("data-arrived", !!sheet && (returning || launch>=launchDuration-.07));
+      element.toggleAttribute("data-city", !!journey && launch > 5.65);
+      element.toggleAttribute("data-route",!!journey);
       element.toggleAttribute("data-flying", progress.current < 0.745);
       element.toggleAttribute(
         "data-sky",
-        progress.current < 0.59 ||
-          (launch.current > 1.47 && launch.current < 2.57),
+        progress.current < 0.59 || (launch > 3.18 && launch < 6.9),
       );
     };
 
@@ -136,9 +188,9 @@ function Flight({ origin }: { origin: DOMRect | null }) {
       const { clientWidth: width, clientHeight: height } = element;
       if (!width || !height) return;
       const scale = Math.min(
-        Math.max(1.4, devicePixelRatio),
-        2,
-        Math.sqrt(3_600_000 / (width * height)),
+        Math.max(1.5,devicePixelRatio),
+        3,
+        Math.sqrt(8_300_000 / (width * height)),
       );
       const w = Math.round(width * scale);
       const h = Math.round(height * scale);
@@ -146,34 +198,46 @@ function Flight({ origin }: { origin: DOMRect | null }) {
         element.width = w;
         element.height = h;
       }
-      if (paper) {
-        paper.canvas.width = w;
-        paper.canvas.height = h;
-        paper.setTransform(scale, 0, 0, scale, 0, 0);
-      }
       draw();
     };
 
     const animate = (now: number) => {
-      const dt = previous ? (now - previous) / 1000 : 0;
-      elapsed.current += dt;
-      progress.current =
-        destination === 1
-          ? Math.min(1, progress.current + dt / 3.45)
-          : Math.max(0, progress.current - dt / 2.35);
+      const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 0;
       previous = now;
-      if (origin) launch.current += dt;
+      elapsed.current += dt;
+      if (sheet) {
+        if (!journey && !returning && launch < 2.45) journey=lake.begin();
+        if (!returning && (destination===0 || launch>=launchDuration+1.56 || (!journey && launch>=2.45))) {
+          returning=true;
+          turnAt=Math.min(launch,launchDuration);
+        }
+        if(returning) {
+          returnTime+=dt;
+          const duration=turnAt*.55;
+          launch=turnAt*(1-smooth(0,Math.max(.01,duration),returnTime));
+          progress.current=1-Math.min(1,Math.max(0,(returnTime-.69*duration)/2.72));
+        }else launch+=dt;
+      } else {
+        progress.current =
+          destination === 1
+            ? Math.min(1, progress.current + dt / 3.85)
+            : Math.max(0, progress.current - dt / 2.72);
+      }
       draw();
-      if (launch.current < 5.45) frame = requestAnimationFrame(animate);
+      if (returning && progress.current === 0) {
+        onFinish();
+        return;
+      }
+      frame = requestAnimationFrame(animate);
     };
 
     const update = () => {
       cancelAnimationFrame(frame);
-      destination = location.hash === "#join" ? 1 : 0;
+      destination = !complete && location.hash === "#join" ? 1 : 0;
+      if (destination && !sheet && !paused) lake.prepare();
       previous = 0;
       if (paused) {
         progress.current = destination;
-        if (origin) launch.current = 5.5;
         draw();
       }
       if (!paused && !document.hidden) frame = requestAnimationFrame(animate);
@@ -188,10 +252,11 @@ function Flight({ origin }: { origin: DOMRect | null }) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      element.removeEventListener("webglcontextlost", lost);
       window.removeEventListener("hashchange", update);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [lake, paused, origin]);
+  }, [lake, paused, sheet, complete, onFinish]);
 
   return (
     <>
@@ -202,14 +267,30 @@ function Flight({ origin }: { origin: DOMRect | null }) {
         hidden={!lake}
         data-playing={!!lake && !paused}
       />
-      {origin && (
-        <canvas className="neuro-glider" ref={glider} aria-hidden="true" />
+      {sheet && (
+        <aside className="neuro-place">
+          <span>UC Berkeley</span>
+          <small>
+            <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a>
+            {" · "}
+            <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a>
+            {" · "}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
+            <br/>USGS The National Map / USDA
+          </small>
+        </aside>
       )}
       {lake && (
         <button
           type="button"
-          aria-label={paused ? "Play animation" : "Pause animation"}
-          onClick={() => setPaused(!paused)}
+          aria-label={
+            sheet
+              ? "Skip animation"
+              : paused
+                ? "Play animation"
+                : "Pause animation"
+          }
+          onClick={sheet ? onFinish : () => setPaused(!paused)}
           className="neuro-pause"
         >
           <svg
@@ -220,7 +301,13 @@ function Flight({ origin }: { origin: DOMRect | null }) {
             aria-hidden="true"
           >
             <path
-              d={paused ? "M4 2 14 8 4 14Z" : "M4 2h2v12H4zM10 2h2v12h-2z"}
+              d={
+                sheet
+                  ? "M2 3 10 8 2 13Z M11 3h2v10h-2z"
+                  : paused
+                    ? "M4 2 14 8 4 14Z"
+                    : "M4 2h2v12H4zM10 2h2v12h-2z"
+              }
             />
           </svg>
         </button>

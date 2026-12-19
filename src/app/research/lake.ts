@@ -1,69 +1,57 @@
-import { camera } from "./camera";
+import { link, decode } from "./program";
+import { launchDuration, lakeRange, type CampusCamera } from "./campus-camera";
+import type { createJourney } from "./journey";
+import { camera, smooth } from "./camera";
+import {
+  createPaper,
+  paperVertex,
+  paperFragment,
+  type Sheet,
+} from "./glider";
 import { islandFragment, islandVertex } from "./island-shader";
 import { fragment, vertex } from "./lake-shader";
-import island from "./island.webp";
-import relief from "./relief.webp";
 import skyMap from "./sky.webp";
-import branches from "./branches.webp";
-import cloudscape from "./clouds.webp";
-import orbit from "./orbit.webp";
 import waves from "./waves.webp";
+import grove from "./grove.webp";
+import canopy from "./canopy.webp";
 
-const textures = { waves, skyMap, island, relief, branches, cloudscape, orbit };
+const textures = {
+  waves,
+  skyMap,
+  grove,
+  canopy,
+};
 
 export async function loadTextures() {
   return Promise.all(
-    Object.entries(textures).map(async ([name, asset]) => {
-      const image = new Image();
-      image.src = asset.src;
-      await image.decode();
-      return { name, image };
-    }),
+    Object.entries(textures).map(async ([name, asset]) => ({name,image:await decode(asset)})),
   );
 }
 
 function compile(gl: WebGL2RenderingContext, vert: string, frag: string) {
-  const program = gl.createProgram();
-  function attach(type: number, source: string) {
-    const shader = gl.createShader(type);
-    if (!shader) throw new Error("Could not allocate a scene shader");
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  attach(gl.VERTEX_SHADER, vert);
-  attach(gl.FRAGMENT_SHADER, frag);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    const message = gl.getProgramInfoLog(program);
-    gl.deleteProgram(program);
-    throw new Error(`Scene shader failed to link: ${message}`);
-  }
+  const program = link(gl, vert, frag);
   gl.useProgram(program);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   Object.keys(textures).forEach((name, index) =>
     gl.uniform1i(uniform(name), index),
   );
   gl.uniform1i(uniform("landscape"), Object.keys(textures).length);
-  gl.uniform1i(uniform("shade"), Object.keys(textures).length + 1);
   const resolution = uniform("resolution");
   const eye = uniform("eye");
   const basis = uniform("basis");
   const lens = uniform("lens");
-  const ascent = uniform("ascent");
+  const overpass = uniform("overpass");
   const time = uniform("time");
   return {
-    forest: uniform("forest"),
-    shadowPass: uniform("shadowPass"),
-    use(seconds: number, shot: ReturnType<typeof camera>, launch = 0) {
+    reflection: uniform("reflection"),
+    use(seconds: number, shot: ReturnType<typeof camera>, clearing=0) {
       gl.useProgram(program);
       gl.uniform2f(resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform3fv(eye, shot.eye);
       gl.uniformMatrix3fv(basis, false, shot.basis);
       gl.uniform1f(lens, shot.lens);
       gl.uniform1f(time, seconds);
-      gl.uniform1f(ascent, launch);
+      gl.uniform1f(overpass,clearing);
     },
     dispose() {
       gl.deleteProgram(program);
@@ -77,6 +65,8 @@ export function createLake(
 ) {
   const land = compile(gl, islandVertex, islandFragment);
   const water = compile(gl, vertex, fragment);
+  const paper = link(gl, paperVertex, paperFragment);
+  const glider = createPaper(gl, paper, assets.length + 1);
 
   const maps = assets.map(({ name, image }, index) => {
     const texture = gl.createTexture();
@@ -101,58 +91,25 @@ export function createLake(
     );
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(gl.TEXTURE_2D);
+    if ("close" in image) image.close();
     return texture;
   });
 
-  function drawIsland() {
-    gl.uniform1i(land.forest, 0);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 514, 256);
-    gl.uniform1i(land.forest, 1);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 74 * 6, 43 * 43);
+  function drawIsland(reflect: boolean) {
+    gl.uniform1i(land.reflection, reflect ? 1 : 0);
+    gl.enable(gl.DEPTH_TEST);
+    gl.drawArraysInstanced(gl.POINTS, 0, 1024, 624);
+    gl.disable(gl.DEPTH_TEST);
   }
 
-  const shadow = gl.createTexture();
-  const sun = gl.createFramebuffer();
-  gl.activeTexture(gl.TEXTURE0 + maps.length + 1);
-  gl.bindTexture(gl.TEXTURE_2D, shadow);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 2048, 2048);
-  gl.texParameteri(
-    gl.TEXTURE_2D,
-    gl.TEXTURE_COMPARE_MODE,
-    gl.COMPARE_REF_TO_TEXTURE,
-  );
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, sun);
-  gl.framebufferTexture2D(
-    gl.FRAMEBUFFER,
-    gl.DEPTH_ATTACHMENT,
-    gl.TEXTURE_2D,
-    shadow,
-    0,
-  );
-  gl.bindTexture(gl.TEXTURE_2D, null);
-  gl.drawBuffers([gl.NONE]);
-  gl.readBuffer(gl.NONE);
-  gl.viewport(0, 0, 2048, 2048);
-  gl.enable(gl.DEPTH_TEST);
-  gl.clear(gl.DEPTH_BUFFER_BIT);
-  land.use(0, camera(0, 0, 1));
-  gl.uniform1i(land.shadowPass, 1);
-  drawIsland();
-  gl.uniform1i(land.shadowPass, 0);
-  gl.deleteFramebuffer(sun);
-  gl.bindTexture(gl.TEXTURE_2D, shadow);
-
-  // The first pass stores the island and its distance from the camera.
-  // The water pass also samples it along reflected rays.
+  // Mirror the same point cloud in the water before applying the wave normals.
   const target = gl.createFramebuffer();
   const depth = gl.createRenderbuffer();
   const landscape = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0 + maps.length);
   gl.bindTexture(gl.TEXTURE_2D, landscape);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, target);
@@ -172,9 +129,38 @@ export function createLake(
   );
   let width = 0;
   let height = 0;
-
+  let journey: Awaited<ReturnType<typeof createJourney>> | undefined;
+  let loading: AbortController | undefined;
+  let routeActive = false;
   return {
-    draw(seconds: number, progress: number, launch = 0) {
+    prepare() {
+      if (loading || gl.isContextLost()) return;
+      loading = new AbortController();
+      const {signal}=loading;
+      void import("./journey").then(({createJourney}) =>
+        createJourney(gl,signal)
+      ).then(scene=>{
+        if(signal.aborted)scene.dispose();
+        else journey=scene;
+      }).catch(error=>{
+        if(!signal.aborted) {
+          loading=undefined;
+          console.warn("Berkeley flight unavailable",error);
+        }
+      });
+    },
+    release() {
+      loading?.abort();
+      loading=undefined;
+      journey?.dispose();
+      journey=undefined;
+      routeActive=false;
+    },
+    begin(){
+      routeActive=!!journey;
+      return journey;
+    },
+    draw(seconds: number, progress: number, launch = 0, sheet?: Sheet | null) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
       if (
         width !== gl.drawingBufferWidth ||
@@ -183,6 +169,7 @@ export function createLake(
         width = gl.drawingBufferWidth;
         height = gl.drawingBufferHeight;
         gl.viewport(0, 0, width, height);
+        gl.activeTexture(gl.TEXTURE0 + maps.length);
         gl.texImage2D(
           gl.TEXTURE_2D,
           0,
@@ -201,23 +188,64 @@ export function createLake(
           height,
         );
       }
-      const shot = camera(seconds, progress, width / height, launch);
-      gl.enable(gl.DEPTH_TEST);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      land.use(seconds, shot);
-      if (launch < 2.2) drawIsland();
-      gl.disable(gl.DEPTH_TEST);
+      const background = (phase:number,opacity=1,view?:CampusCamera,mirror?:()=>void) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+      const lift=smooth(2.12,2.4,phase);
+      const shot=camera(seconds,progress,width/height,lift,view,view?lakeRange-view.range:0);
+      if (mirror){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);mirror();}
+      else if (shot.eye[1] < 135 && phase < 3.16) {
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        land.use(seconds, shot);
+        drawIsland(true);
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      water.use(seconds, shot, launch);
+      water.use(seconds,shot,view?smooth(2.22,2.68,phase):0);
+      if (opacity < 1) {
+        gl.enable(gl.BLEND);
+        gl.blendColor(0,0,0,opacity);
+        gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);
+      }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.BLEND);
+      if (phase < 2.89 && opacity === 1) {
+        land.use(seconds, shot);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        drawIsland(false);
+        gl.disable(gl.BLEND);
+      }
+      };
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      const flight = routeActive ? journey : null;
+      if (flight && launch > 2.4 && launch <=3.35) gl.clear(gl.DEPTH_BUFFER_BIT);
+      const opening = flight && launch > 0 ? flight.draw(launch,seconds,background) : undefined;
+      if (!flight || launch <= 0) background(0);
+      const duration = flight?.duration ?? launchDuration;
+      if (
+        sheet &&
+        launch < duration &&
+        gl.canvas instanceof HTMLCanvasElement
+      ) {
+        glider.draw(
+          launch,
+          sheet,
+          gl.canvas.clientWidth,
+          gl.canvas.clientHeight,
+          duration,
+          opening,
+        );
+      } else glider.clear();
     },
     dispose() {
+      this.release();
       gl.deleteFramebuffer(target);
       gl.deleteRenderbuffer(depth);
       gl.deleteTexture(landscape);
-      gl.deleteTexture(shadow);
       maps.forEach((texture) => gl.deleteTexture(texture));
       gl.useProgram(null);
+      glider.clear();
+      gl.deleteProgram(paper);
       water.dispose();
       land.dispose();
     },

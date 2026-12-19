@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import JsonLd from "@/components/seo/JsonLd";
-import PageShell from "@/components/site/PageShell";
+import { DeskPage, DeskSection, DetailsList, ProductQuestions } from "@/components/desk/DeskPage";
+import links from "@/components/desk/links.webp";
 import { ButtonLink } from "@/components/buttons";
-import { ClosingCta, FeatureGrid, PageHero, Questions, Requirements, SectionHeading } from "@/components/page-parts";
 import { publicPageMetadata } from "@/lib/seo";
 import { products, SCOPE_CONNECTOR_GOOGLE_LIVE, SCOPE_CONNECTOR_URL, SUPPORT_EMAIL } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, type FaqEntry } from "@/lib/structured-data";
@@ -94,7 +94,7 @@ function Steps({ items }: { items: ReactNode[] }) {
   return (
     <ol className="mt-5 space-y-3 text-[16px] leading-[1.6] text-ink-soft">
       {items.map((item, index) => (
-        <li key={index} className="grid grid-cols-[1.75rem_1fr] gap-2">
+        <li key={index} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-2">
           <span className="font-semibold text-stone">{index + 1}.</span>
           <span>{item}</span>
         </li>
@@ -103,11 +103,17 @@ function Steps({ items }: { items: ReactNode[] }) {
   );
 }
 
-const address = <code className="rounded-md border border-line bg-wash px-1.5 py-0.5 text-[14px] text-ink [overflow-wrap:anywhere]">{SCOPE_CONNECTOR_URL}</code>;
+const address = <code className="inline-block max-w-full select-all rounded-lg bg-wash px-3 py-2 text-[15px] text-ink wrap-anywhere">{SCOPE_CONNECTOR_URL}</code>;
 
 export default function ConnectorPage() {
   return (
-    <PageShell>
+    <DeskPage active={null} title="Scope for AI assistants" image={links}
+      description="Ask Claude or ChatGPT what’s due, where to find a reading, or what your syllabus says about an exam."
+      actions={<>
+        <ButtonLink href="#setup" variant="ink" size="lg">Connect Scope</ButtonLink>
+        <a className="link" href={`${CONNECTOR_HOME}/account`}>Manage connections</a>
+      </>}
+    >
       <JsonLd
         data={[
           breadcrumbSchema([
@@ -117,36 +123,14 @@ export default function ConnectorPage() {
           faqSchema(faqs),
         ]}
       />
-      <PageHero
-        kicker="Scope for AI assistants"
-        title="Your courses, in the assistant you already use."
-        lede="Connect Scope to Claude, ChatGPT, or another assistant. Ask what's due, find the right reading, and check your syllabus without leaving the chat."
-        actions={
-          <>
-            <ButtonLink href="#setup" variant="primary" size="lg">
-              Set it up
-            </ButtonLink>
-            <ButtonLink href={`${CONNECTOR_HOME}/account`} variant="secondary" size="lg">
-              Manage connections
-            </ButtonLink>
-          </>
-        }
-      />
-
-      <section aria-labelledby="setup" className="border-y border-line bg-wash">
-        <div className="mx-auto max-w-[1200px] px-5 py-20 sm:px-8 sm:py-24">
-          <SectionHeading
-            id="setup"
-            title="Add one address."
-            intro="Every assistant that supports custom connectors uses the same address. You sign in with your Scope account the first time."
-          />
-          <div className="mt-8 rounded-[18px] border border-line bg-paper p-6">
-            <p className="text-[15px] font-semibold text-ink">Connector address</p>
-            <p className="mt-2 text-[16px]">{address}</p>
-          </div>
-          <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <DeskSection id="setup" title="Set up the connector">
+        <p className="max-w-[58ch] leading-relaxed text-stone">
+          Use this address in your assistant’s settings. It will ask you to sign in to Scope the first time you connect.
+        </p>
+        <div className="mt-4">{address}</div>
+        <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>
-              <h3 className="text-[20px] font-semibold tracking-[-0.02em]">Claude</h3>
+              <h3 className="text-[19px] font-[550] tracking-[-0.025em]">Claude</h3>
               <Steps
                 items={[
                   "On claude.ai or the Claude desktop app, open Customize, then Connectors.",
@@ -156,7 +140,7 @@ export default function ConnectorPage() {
               />
             </div>
             <div>
-              <h3 className="text-[20px] font-semibold tracking-[-0.02em]">ChatGPT</h3>
+              <h3 className="text-[19px] font-[550] tracking-[-0.025em]">ChatGPT</h3>
               <Steps
                 items={[
                   "In ChatGPT, open Settings, then Security and login, and turn on Developer mode.",
@@ -166,12 +150,12 @@ export default function ConnectorPage() {
               />
             </div>
             <div>
-              <h3 className="text-[20px] font-semibold tracking-[-0.02em]">Claude Code</h3>
+              <h3 className="text-[19px] font-[550] tracking-[-0.025em]">Claude Code</h3>
               <Steps
                 items={[
                   <>
                     Run{" "}
-                    <code className="rounded-md border border-line bg-paper px-1.5 py-0.5 text-[13px] text-ink [overflow-wrap:anywhere]">
+                    <code className="select-all rounded-md bg-wash px-1.5 py-0.5 text-[13px] text-ink wrap-anywhere">
                       claude mcp add --transport http scope {SCOPE_CONNECTOR_URL}
                     </code>
                   </>,
@@ -184,39 +168,18 @@ export default function ConnectorPage() {
             To bring in Canvas, ask your assistant to connect Canvas. It gives you a link to a Scope page where you paste a
             Canvas access token.
           </p>
-        </div>
-      </section>
-
-      <FeatureGrid
-        id="what-it-does"
-        title="What you can ask."
-        intro="The assistant reads only your own accounts, with your sign-in."
-        features={features}
-      />
-
-      <Requirements
-        items={[
-          { label: "Assistant", value: "Claude, ChatGPT, Claude Code, or another assistant that supports custom connectors." },
-          { label: "Account", value: "A Scope account. Sign in with Google or GitHub." },
-          {
-            label: "Canvas",
-            value: "A Canvas access token, made in Canvas under Account, then Settings. Some schools don't allow them.",
-          },
-          { label: "Price", value: "Free." },
-        ]}
-      />
-
-      <Questions items={faqs} />
-
-      <ClosingCta
-        title="Bring your courses into the chat."
-        body={`Add ${SCOPE_CONNECTOR_URL.replace("https://", "")} to your assistant and sign in with Scope.`}
-        actions={
-          <ButtonLink href="#setup" variant="inverted" size="lg">
-            Set it up
-          </ButtonLink>
-        }
-      />
-    </PageShell>
+      </DeskSection>
+      <DeskSection id="what-it-does" title="What you can ask">
+        <DetailsList items={features} />
+      </DeskSection>
+      <DeskSection id="requirements" title="What you need">
+        <DetailsList items={[
+          { title: "Assistant", body: "Claude, ChatGPT, Claude Code, or another assistant that supports custom connectors." },
+          { title: "Account", body: "A free Scope account. Sign in with Google or GitHub." },
+          { title: "Canvas", body: "A Canvas access token, made in Canvas under Account, then Settings. Some schools don’t allow them." },
+        ]} />
+      </DeskSection>
+      <ProductQuestions items={faqs} />
+    </DeskPage>
   );
 }

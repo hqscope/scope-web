@@ -1,25 +1,19 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
-import PageShell from "@/components/site/PageShell";
-import { AppStoreButton, ButtonLink } from "@/components/buttons";
-import { HandInScene, SendScene } from "@/components/mocks/flow-mocks";
-import { LectraMock } from "@/components/mocks/lectra-mock";
-import {
-  ClosingCta,
-  FeatureGrid,
-  PageHero,
-  Questions,
-  Requirements,
-  SplitSection,
-} from "@/components/page-parts";
+import Link from "next/link";
+import { AppStoreButton } from "@/components/buttons";
+import { DeskPage, DeskSection, DetailsList, GuideLink, ProductQuestions } from "@/components/desk/DeskPage";
+import notebook from "@/components/desk/notebook.webp";
 import { publicPageMetadata } from "@/lib/seo";
-import { LECTRA_APP_STORE_CAMPAIGN_URL, site } from "@/lib/site";
+import { products, site } from "@/lib/site";
 import {
   breadcrumbSchema,
   faqSchema,
   lectraSoftwareSchema,
   type FaqEntry,
 } from "@/lib/structured-data";
+
+import LectraPreview from "./LectraPreview";
 
 const PAGE_PATH = "/products/lectra";
 
@@ -63,28 +57,27 @@ export const metadata: Metadata = {
 
 const features = [
   {
-    title: "Write on any page",
-    body: "Write, highlight, erase, select, and draw shapes with Apple Pencil. Double-tap, squeeze, and hover work the way you'd expect.",
+    id: "from-chrome",
+    title: "Start with a reading",
+    body: <>Scan a handout, import a PDF, or send one straight to your iPad from <Link className="link" href={products.extension.href}>Scope for Canvas</Link>. It lands in your Scope Inbox.</>,
   },
   {
-    title: "Record the lecture",
-    body: "Record while you write, then tap your notes to hear that moment.",
+    title: "Take notes",
+    body: "Choose blank, lined, grid, dotted, or Cornell paper. Record a lecture while you write, then tap a note to hear that moment again.",
   },
   {
-    title: "Search your handwriting",
-    body: "Find words in your PDFs, your typed notes, and your handwriting.",
+    title: "Work through a lab",
+    body: <>Run a <Link className="link" href="/products/lectra/notebooks">Jupyter notebook</Link> offline or open the <Link className="link" href="/products/lectra/code">editor and terminal</Link>. For work on your computer, connect with <Link className="link" href={products.mac.href}>Lectra for Mac</Link>.</>,
   },
   {
-    title: "Notebooks and scans",
-    body: "Start from blank, lined, grid, dotted, or Cornell paper. Scan worksheets and handouts into PDFs you can mark up.",
+    id: "hand-in",
+    title: "Hand it in",
+    body: "Export a PDF with your writing on it. In Chrome, use Select from Lectra to attach your work on Canvas or Gradescope. You decide when to submit.",
   },
   {
-    title: "Ask about a document",
-    body: "Summaries and answers about your documents are written on your iPad with Apple Intelligence, on supported devices. They're off until you turn them on.",
-  },
-  {
-    title: "Python, on your iPad",
-    body: "Run Python and open Jupyter notebooks with charts, with no internet connection. A terminal, Git, and a code editor are there when a course needs them.",
+    id: "requirements",
+    title: "What you need",
+    body: "An iPad with iPadOS 18 or later, or an iPhone with iOS 18 or later. Use an Apple Pencil on a compatible iPad, or write with your finger.",
   },
 ];
 
@@ -112,13 +105,12 @@ const faqs: FaqEntry[] = [
 
 export default function LectraPage() {
   return (
-    <PageShell
+    <DeskPage
       active="lectra"
-      cta={{
-        label: "Get Lectra Notes",
-        href: LECTRA_APP_STORE_CAMPAIGN_URL,
-        store: "app-store",
-      }}
+      title={products.lectra.name}
+      image={notebook}
+      description="A free notebook for your iPad. Write on lecture slides, record as you take notes, and run Python offline."
+      actions={<><AppStoreButton variant="ink" /><GuideLink href={`${site.docsUrl}/lectra/overview`} /></>}
     >
       <JsonLd
         data={[
@@ -130,78 +122,11 @@ export default function LectraPage() {
           faqSchema(faqs),
         ]}
       />
-      <PageHero
-        kicker="Lectra Notes, a free app for iPad"
-        title="Read it, mark it up, work it out."
-        lede="Lectra Notes is where your course documents turn into work. Write on PDFs with Apple Pencil, record the lecture while you take notes, and when the reading turns into code, run a Python notebook in the same library."
-        actions={
-          <>
-            <AppStoreButton variant="primary" />
-            <ButtonLink href={`${site.docsUrl}/lectra/overview`} variant="secondary" size="lg">
-              Read the guide
-            </ButtonLink>
-          </>
-        }
-        visual={<LectraMock />}
-      />
-
-      <FeatureGrid
-        id="features"
-        title="Everything a reading turns into."
-        intro="Your library lives on your iPad and works without an internet connection. You don't need an account to use it."
-        features={features}
-      />
-
-      <SplitSection
-        id="from-chrome"
-        title="From the course site to your iPad, and back."
-        body={
-          <>
-            <p>
-              With Scope for Canvas in Chrome, send a course PDF to Lectra Notes in one step. It
-              lands in the Scope Inbox in your library.
-            </p>
-            <p>
-              When you&apos;re done, choose Select from Lectra on a Canvas or Gradescope upload page
-              to attach your marked-up PDF. You still press submit.
-            </p>
-          </>
-        }
-        visual={<SendScene />}
-      />
-
-      <SplitSection
-        id="hand-in"
-        title="Hand in what you wrote, not a photo of it."
-        reverse
-        body={
-          <p>
-            Export a clean PDF with your ink on it to hand in or share, or keep a full Lectra copy
-            you can keep editing later.
-          </p>
-        }
-        visual={<HandInScene />}
-      />
-
-      <Requirements
-        items={[
-          { label: "Device", value: "An iPad with iPadOS 18 or later. Lectra Notes also runs on iPhone with iOS 18 or later." },
-          { label: "Apple Pencil", value: "Recommended for handwriting. You can also write with your finger." },
-          {
-            label: "Account",
-            value: "Optional. You need one only to back up your pages and to receive files sent from Scope for Canvas.",
-          },
-          { label: "Price", value: "Free, with no ads and no tracking." },
-        ]}
-      />
-
-      <Questions items={faqs} />
-
-      <ClosingCta
-        title="Get Lectra Notes for iPad."
-        body="Free on the App Store. Open a PDF and start writing."
-        actions={<AppStoreButton variant="inverted" />}
-      />
-    </PageShell>
+      <LectraPreview />
+      <DeskSection id="coursework" title="Using Lectra for class">
+        <DetailsList items={features} />
+      </DeskSection>
+      <ProductQuestions items={faqs} />
+    </DeskPage>
   );
 }

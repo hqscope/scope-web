@@ -1,0 +1,387 @@
+[
+  {
+    "path": "/",
+    "title": "Scope documentation",
+    "description": "Learn how to install and use every Scope app: the Scope extension for Chrome, Lectra for iPad, and Polya."
+  },
+  {
+    "path": "/get-started/overview",
+    "title": "What is Scope?",
+    "description": "Scope is a set of free study apps that work with your Canvas or Brightspace course: an extension for Chrome, Lectra for iPad, and Polya."
+  },
+  {
+    "path": "/get-started/choose-an-app",
+    "title": "Choose the right app",
+    "description": "Find the Scope app that does what you want: search your course, mark up a PDF, get help with a problem, and more."
+  },
+  {
+    "path": "/get-started/quickstart",
+    "title": "Quickstart",
+    "description": "Set up the Scope extension, Lectra, and Polya in your first 10 minutes."
+  },
+  {
+    "path": "/get-started/system-requirements",
+    "title": "System requirements",
+    "description": "The browsers, devices, operating systems, and learning platforms each Scope app supports."
+  },
+  {
+    "path": "/get-started/account",
+    "title": "Your Scope account",
+    "description": "How one Scope account works across the Scope extension, Lectra, and Polya, how to sign in and out of each app, and how to use Lectra without an account."
+  },
+  {
+    "path": "/get-started/delete-your-account",
+    "title": "Delete your account and data",
+    "description": "Delete your Scope account from Lectra or by email, remove data from each app, and see what gets deleted."
+  },
+  {
+    "path": "/get-started/privacy",
+    "title": "Privacy at a glance",
+    "description": "A plain-language summary of what the Scope extension, Lectra, and Polya keep on your device, what they store with your account, and how AI features use your data."
+  },
+  {
+    "path": "/chrome/overview",
+    "title": "Scope extension for Chrome",
+    "description": "Scope is a free Chrome extension that searches all your Canvas and Brightspace courses at once, tracks what's due, answers questions from your course materials, and sends files to Lectra on your iPad."
+  },
+  {
+    "path": "/chrome/install",
+    "title": "Install the Scope extension",
+    "description": "Add Scope to Chrome from the Chrome Web Store, pin it to your toolbar, and understand what Chrome asks you to allow."
+  },
+  {
+    "path": "/chrome/connect-your-courses",
+    "title": "Connect your courses",
+    "description": "Open your Canvas or Brightspace site once so Scope can find your courses, keep them up to date, and add your school's site if Scope doesn't recognize it."
+  },
+  {
+    "path": "/chrome/sign-in",
+    "title": "Sign in to Scope",
+    "description": "Sign in to the Scope extension with Google to use Ask Scope, your calendar, Send to Lectra, and other account features, and learn how to sign out."
+  },
+  {
+    "path": "/chrome/search",
+    "title": "Search your courses",
+    "description": "Pick the courses you want, then find any file, page, assignment, quiz, or video in them from one search bar."
+  },
+  {
+    "path": "/chrome/due-dates",
+    "title": "Track what's due",
+    "description": "See overdue work, today's deadlines, and the week ahead across every course in one list, and get reminders before things are due."
+  },
+  {
+    "path": "/chrome/syllabus-deadlines",
+    "title": "Add syllabus deadlines to your calendar",
+    "description": "Have Scope pull the exams, assignments, and due dates out of a Canvas syllabus, then add the ones you pick to your agenda and Google Calendar."
+  },
+  {
+    "path": "/chrome/ask-scope",
+    "title": "Ask Scope",
+    "description": "Ask questions about your courses in plain words, get answers from your own course materials, and let Scope add study to-dos and calendar blocks that you can undo."
+  },
+  {
+    "path": "/chrome/study-plan",
+    "title": "Make a study plan",
+    "description": "Turn your upcoming deadlines into a study plan, put study blocks on your Google Calendar, and get a daily briefing of what matters today."
+  },
+  {
+    "path": "/chrome/practice",
+    "title": "Practice quizzes and exams",
+    "description": "Generate a practice quiz or a full practice exam with an answer key, drawn from the materials your instructors posted."
+  },
+  {
+    "path": "/chrome/course-tools",
+    "title": "Grades, notes, and focus tools",
+    "description": "Check your grades, try what-if GPA scenarios, run a focus timer with background sound, and keep quick notes, all from the Scope search bar."
+  },
+  {
+    "path": "/chrome/study-in-polya",
+    "title": "Send a course to Polya",
+    "description": "Bring the Canvas course you're looking at into Polya, the course tutor, in one step from the Scope search bar."
+  },
+  {
+    "path": "/chrome/send-to-ipad",
+    "title": "Send files to Lectra on your iPad",
+    "description": "Send PDFs and other course files from Chrome to Lectra on your iPad, bring a whole course across at once, and attach your marked-up work back to Canvas, Gradescope, and Pensive."
+  },
+  {
+    "path": "/chrome/canvas-appearance",
+    "title": "Change how Canvas looks",
+    "description": "Pick a Canvas theme, adjust dashboard card spacing, show your grades on course cards, preview assignments on hover, and hide parts of Canvas you don't use."
+  },
+  {
+    "path": "/chrome/berkeley-schedule-planner",
+    "title": "Plan classes in Berkeley's Schedule Planner",
+    "description": "See instructor ratings, student comments, past grades, building locations, and how a class fits your Google Calendar week, right inside UC Berkeley's Schedule Planner."
+  },
+  {
+    "path": "/chrome/commands",
+    "title": "Commands",
+    "description": "Every command you can run from the Scope search bar on a course page, what it does, and what to type."
+  },
+  {
+    "path": "/chrome/keyboard-shortcuts",
+    "title": "Keyboard shortcuts",
+    "description": "Every key the Scope extension responds to, in the search bar on course pages and in the toolbar popup."
+  },
+  {
+    "path": "/chrome/settings",
+    "title": "Settings",
+    "description": "A reference for every setting in the Scope extension: your account, Canvas appearance, features, course sites, search, suggestions, and your data."
+  },
+  {
+    "path": "/chrome/privacy-and-data",
+    "title": "Privacy and your data",
+    "description": "What the Scope extension keeps in your browser, what it keeps with your account when you sign in, what it sends to answer questions, and how to clear it."
+  },
+  {
+    "path": "/chrome/troubleshooting",
+    "title": "Troubleshoot the Scope extension",
+    "description": "Fix common problems with the Scope extension: the search bar not opening, courses missing, search finding nothing, sign-in, Send to Lectra, reminders, and more."
+  },
+  {
+    "path": "/chrome/uninstall",
+    "title": "Uninstall Scope",
+    "description": "Remove the Scope extension from Chrome, and learn what happens to your data in the browser and in your account."
+  },
+  {
+    "path": "/lectra/overview",
+    "title": "Lectra overview",
+    "description": "Lectra is a free iPad app for reading and marking up PDFs with Apple Pencil, keeping handwritten notebooks, scanning paper, and running Python, all in one place."
+  },
+  {
+    "path": "/lectra/install",
+    "title": "Install Lectra",
+    "description": "Download Lectra from the App Store, decide whether to sign in, and open your first document."
+  },
+  {
+    "path": "/lectra/library",
+    "title": "Organize your library",
+    "description": "Browse, sort, favorite, and file your documents into folders, open two at once, and get back anything you delete."
+  },
+  {
+    "path": "/lectra/import",
+    "title": "Bring documents into Lectra",
+    "description": "Add PDFs, images, notebooks, and Lectra documents to your library from Files, other apps, the share sheet, drag and drop, and Scope."
+  },
+  {
+    "path": "/lectra/annotate",
+    "title": "Mark up a document",
+    "description": "Write, highlight, erase, select, draw shapes, add sticky notes and photos, and manage pages in any PDF or notebook."
+  },
+  {
+    "path": "/lectra/apple-pencil",
+    "title": "Use Apple Pencil",
+    "description": "Set what double-tap and squeeze do, choose whether your finger draws, and snap shapes as you write."
+  },
+  {
+    "path": "/lectra/text",
+    "title": "Add typed text",
+    "description": "Type on any page with text boxes, format them, and keep the text selectable when you export."
+  },
+  {
+    "path": "/lectra/notebooks",
+    "title": "Create notebooks",
+    "description": "Start a handwritten notebook on blank, ruled, grid, dot, Cornell, or music paper, add pages as you go, and check your work with a Polya Notebook."
+  },
+  {
+    "path": "/lectra/scan",
+    "title": "Scan paper documents",
+    "description": "Use your iPad's camera to turn worksheets, handouts, and notes into a searchable PDF you can mark up, or add scanned pages to a document you already have."
+  },
+  {
+    "path": "/lectra/search",
+    "title": "Search your library",
+    "description": "Find documents by title or by the words inside them, including your handwriting, typed notes, and scanned pages, and jump to any place or action in Lectra."
+  },
+  {
+    "path": "/lectra/record-lectures",
+    "title": "Record lectures",
+    "description": "Record audio beside your notes, tap your handwriting to hear that moment, replay how a page was written, and get a transcript made on your device."
+  },
+  {
+    "path": "/lectra/apple-intelligence",
+    "title": "Use Apple Intelligence in Lectra",
+    "description": "Summarize a document, ask questions with page citations, make flashcards and quizzes, and ask across your documents, all on your device."
+  },
+  {
+    "path": "/lectra/python",
+    "title": "Run Python",
+    "description": "Run Python 3.12 on your iPad in notebooks, projects, and the terminal, with NumPy, pandas, Matplotlib, and Pillow included."
+  },
+  {
+    "path": "/lectra/jupyter-notebooks",
+    "title": "Use Jupyter notebooks",
+    "description": "Create, open, and run .ipynb notebooks on your iPad, with code, notes, charts, tables, and data files."
+  },
+  {
+    "path": "/lectra/terminal",
+    "title": "Use the terminal",
+    "description": "Open a shell on your iPad to manage files, run Python, use Git, and connect to a remote computer over SSH."
+  },
+  {
+    "path": "/lectra/code-editor",
+    "title": "Use the code editor",
+    "description": "Create projects, edit code with syntax highlighting, run Python files, search across files, and keep a terminal next to your code."
+  },
+  {
+    "path": "/lectra/git",
+    "title": "Use Git",
+    "description": "Connect GitHub, clone repositories, commit changes, and push and pull from your iPad."
+  },
+  {
+    "path": "/lectra/send-between-devices",
+    "title": "Send files between devices",
+    "description": "Move PDFs between Chrome, Lectra on your iPad, another iPad, and your Mac, and share a clipboard with your Mac."
+  },
+  {
+    "path": "/lectra/mac",
+    "title": "Lectra for Mac",
+    "description": "Install the free Mac app that lets Lectra on your iPad see and control your Mac, send files to it, and share a clipboard with it."
+  },
+  {
+    "path": "/lectra/receiver",
+    "title": "Lectra Receiver for Chrome",
+    "description": "Send PDFs from Chrome to Lectra on your iPad, receive pages back from your iPad, and attach Lectra PDFs on Gradescope."
+  },
+  {
+    "path": "/lectra/remote-desktop",
+    "title": "Use Remote Desktop",
+    "description": "Open your Mac's screen in Lectra, control it with touch and a keyboard, send it files, and copy text between the two."
+  },
+  {
+    "path": "/lectra/export-and-share",
+    "title": "Export and share",
+    "description": "Export a marked-up PDF that opens anywhere, a Hybrid PDF or Lectra Document that stays editable in Lectra, or the original file. Print, export pages, and export several documents at once."
+  },
+  {
+    "path": "/lectra/backups",
+    "title": "Backups",
+    "description": "Learn what Lectra backs up when you sign in, what stays only on your iPad, and how to get your documents back."
+  },
+  {
+    "path": "/lectra/version-history",
+    "title": "Go back to an earlier version",
+    "description": "Use Version History to see earlier versions of a document and restore one."
+  },
+  {
+    "path": "/lectra/settings",
+    "title": "Settings",
+    "description": "What every Lectra setting does, from your account and backups to appearance, Apple Pencil, study tools, your Mac, and privacy."
+  },
+  {
+    "path": "/lectra/keyboard-shortcuts",
+    "title": "Keyboard shortcuts",
+    "description": "Use a hardware keyboard with Lectra to create documents, search, turn pages, undo, and record lectures."
+  },
+  {
+    "path": "/lectra/troubleshooting",
+    "title": "Troubleshooting Lectra",
+    "description": "Fixes for common Lectra problems with saving, backups, files from Scope, Apple Pencil, importing, exporting, and accounts."
+  },
+  {
+    "path": "/polya/overview",
+    "title": "Polya overview",
+    "description": "Polya is an AI tutor at askpolya.com that teaches from your own course materials and shows the source behind every answer."
+  },
+  {
+    "path": "/polya/get-started",
+    "title": "Get started with Polya",
+    "description": "Sign in to Polya, add your first course, choose a study mode, and ask your first question."
+  },
+  {
+    "path": "/polya/add-a-course",
+    "title": "Add a course",
+    "description": "Bring a course into Polya from Canvas, from the class website, or both, so the tutor answers from your materials."
+  },
+  {
+    "path": "/polya/chat",
+    "title": "Ask questions and read cited answers",
+    "description": "Chat with Polya about a course, open the source behind each answer, and get help one step at a time."
+  },
+  {
+    "path": "/polya/study-modes",
+    "title": "Study modes",
+    "description": "Choose how much help Polya gives in each course: Open, Guided, Practice, or Review."
+  },
+  {
+    "path": "/polya/study",
+    "title": "Prepare for an exam",
+    "description": "Use the Study tab to work with an exam coach that teaches each topic from your course, gives you practice questions, keeps a study plan, and sets up timed mock exams."
+  },
+  {
+    "path": "/polya/materials",
+    "title": "Manage course materials",
+    "description": "See everything Polya is studying for a course, upload your own files and photos, add a course website, check for updates, and remove a course."
+  },
+  {
+    "path": "/polya/chatgpt",
+    "title": "Use Polya in ChatGPT",
+    "description": "Connect Polya to ChatGPT so it can search your course materials and follow the study mode you chose for each course."
+  },
+  {
+    "path": "/polya/claude",
+    "title": "Use Polya in Claude",
+    "description": "Connect Polya to Claude so it can search your course materials and follow the study mode you chose for each course."
+  },
+  {
+    "path": "/polya/privacy-and-data",
+    "title": "Privacy and data in Polya",
+    "description": "What Polya stores, how it uses your course materials, what ChatGPT and Claude can see, and how to remove your data."
+  },
+  {
+    "path": "/polya/troubleshooting",
+    "title": "Troubleshoot Polya",
+    "description": "Fix common problems with signing in, importing courses, chat and photos, the Study tab and exam coach, and the ChatGPT and Claude connectors."
+  },
+  {
+    "path": "/mesh/overview",
+    "title": "Scope Mesh overview",
+    "description": "Scope Mesh is an early preview of how personal AI agents could plan things together without sharing everyone's private information."
+  },
+  {
+    "path": "/mesh/try-the-demo",
+    "title": "Try the Scope Mesh demo",
+    "description": "Watch four assistants plan a trip on mesh.canvascope.org, approve the plan, and see what the mesh learned about each person."
+  },
+  {
+    "path": "/mesh/use-in-claude-or-chatgpt",
+    "title": "Use the Scope Mesh demo in Claude or ChatGPT",
+    "description": "Connect the Scope Mesh demo to Claude, ChatGPT, or Claude Code, then let your assistant join the trip as a fifth traveler."
+  },
+  {
+    "path": "/mesh/privacy",
+    "title": "Privacy in Scope Mesh",
+    "description": "How Scope Mesh asks for answers instead of your data, what it learns, and why every approval comes from a person."
+  },
+  {
+    "path": "/resources/get-help",
+    "title": "Get help",
+    "description": "Contact Scope support by email, report a problem, and learn what to include so you get a faster answer."
+  },
+  {
+    "path": "/resources/troubleshooting",
+    "title": "Troubleshooting",
+    "description": "Find fixes for common problems with the Scope extension, Lectra, Polya, and signing in."
+  },
+  {
+    "path": "/resources/faq",
+    "title": "Frequently asked questions",
+    "description": "Answers to common questions about Scope, the Scope extension, Lectra, Polya, your account, and your privacy."
+  },
+  {
+    "path": "/resources/glossary",
+    "title": "Glossary",
+    "description": "Definitions of the terms you see in the Scope extension, Lectra, and Polya."
+  },
+  {
+    "path": "/resources/release-notes",
+    "title": "Release notes",
+    "description": "What's new in the Scope extension, Lectra, and Polya, newest first."
+  },
+  {
+    "path": "/resources/legal",
+    "title": "Legal",
+    "description": "Links to the privacy policies and terms of service for the Scope extension, Lectra, and Polya."
+  }
+]

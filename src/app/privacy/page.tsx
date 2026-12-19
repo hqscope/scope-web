@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import JsonLd from "@/components/seo/JsonLd";
-import ArticleShell, { type OutlineItem } from "@/components/site/ArticleShell";
+import ArticleShell from "@/components/site/ArticleShell";
+import { privacyOutline } from "@/lib/legal-outlines";
 import ComparisonTable from "@/components/site/ComparisonTable";
 import PageHead from "@/components/site/PageHead";
 import PageShell from "@/components/site/PageShell";
@@ -47,92 +48,7 @@ const highlights = [
   },
 ];
 
-const outline: OutlineItem[] = [
-  {
-    id: "who-we-are",
-    label: "Who we are",
-  },
-  {
-    id: "what-google-user-data-we-collect",
-    label: "What Google user data we collect",
-  },
-  {
-    id: "how-we-use-google-user-data",
-    label: "How we use Google user data",
-  },
-  {
-    id: "scope-browser-extension-permissions",
-    label: "Scope browser extension permissions",
-  },
-  {
-    id: "how-we-share-transfer-or-disclose-data",
-    label: "How we share, transfer, or disclose data",
-  },
-  {
-    id: "how-we-protect-your-data",
-    label: "How we protect your data",
-  },
-  {
-    id: "lectra-notes-and-the-apple-app-store",
-    label: "Lectra Notes and the Apple App Store",
-  },
-  {
-    id: "data-lectra-collects-on-apple-devices",
-    label: "Data Lectra collects on Apple devices",
-  },
-  {
-    id: "how-lectra-uses-your-data",
-    label: "How Lectra uses your data",
-  },
-  {
-    id: "on-device-study-intelligence-on-apple-devices",
-    label: "On-device study intelligence on Apple devices",
-  },
-  {
-    id: "lecture-recording-and-the-microphone",
-    label: "Lecture recording and the microphone",
-  },
-  {
-    id: "camera-and-photos",
-    label: "Camera and Photos",
-  },
-  {
-    id: "polya-and-anthropic-claude",
-    label: "Polya and Anthropic Claude",
-  },
-  {
-    id: "remote-desktop",
-    label: "Remote Desktop",
-  },
-  {
-    id: "lectra-projects-github-terminal-and-ssh",
-    label: "Lectra Projects, GitHub, terminal, and SSH",
-  },
-  {
-    id: "sign-in-with-apple-icloud-and-notifications",
-    label: "Sign in with Apple, iCloud, and notifications",
-  },
-  {
-    id: "tracking-and-app-tracking-transparency",
-    label: "Tracking and App Tracking Transparency",
-  },
-  {
-    id: "deleting-your-account-from-within-lectra",
-    label: "Deleting your account from within Lectra",
-  },
-  {
-    id: "data-retention-and-deletion",
-    label: "Data retention and deletion",
-  },
-  {
-    id: "changes-to-this-policy",
-    label: "Changes to this policy",
-  },
-  {
-    id: "contact-us",
-    label: "Contact us",
-  },
-];
+
 
 export default function PrivacyPage() {
   return (
@@ -188,7 +104,7 @@ export default function PrivacyPage() {
           </div>
         </div>
 
-        <ArticleShell outline={outline}>
+        <ArticleShell outline={privacyOutline}>
           <h2 id="who-we-are">Who we are</h2>
           <p>
             Scope is developed and operated by Noel Jubil Sason, an individual

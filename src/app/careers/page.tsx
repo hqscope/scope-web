@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 
 import { buttonClasses } from "@/components/buttons";
 import { ArrowUpRightIcon } from "@/components/site/Icons";
-import PageHead from "@/components/site/PageHead";
-import PageShell from "@/components/site/PageShell";
+import { DeskPage, DeskSection } from "@/components/desk/DeskPage";
+import folder from "@/components/desk/folder.webp";
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = publicPageMetadata({
@@ -44,83 +44,41 @@ const asks = [
 
 export default function CareersPage() {
   return (
-    <PageShell>
-      <PageHead
-        title="Careers"
-        lede={
-          <p>
-            Scope is building the place where students do their coursework: reading, writing,
-            coding, and studying, all inside the course itself. We&apos;re a small, early-stage
-            team, and interns work on real parts of the product from day one.
-          </p>
-        }
-      />
-
-      <section aria-labelledby="roles" className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-8 sm:pb-24">
-        <h2 id="roles" className="text-[15px] font-medium text-stone">
-          Open roles
-        </h2>
-        <ul className="mt-5 max-w-[880px] divide-y divide-line border-y border-line">
+    <DeskPage
+      active={null}
+      title="Careers"
+      image={folder}
+      description="Work on the apps students use for class. Our internships are unpaid, with flexible hours. We review applications as they come in."
+      actions={
+        <a href={APPLY_PATH} className={buttonClasses("ink", "lg")}>
+          Apply for an internship <ArrowUpRightIcon size={17} />
+        </a>
+      }
+    >
+      <DeskSection id="roles" title="Open roles">
+        <ul className="divide-y divide-line border-y border-line">
           {roles.map((role) => (
             <li key={role.title}>
-              <a
-                href={APPLY_PATH}
-                className="group grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-8 py-7"
-              >
-                <span className="min-w-0">
-                  <span className="block text-[clamp(1.4rem,2.6vw,2rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-ink group-hover:text-red">
-                    {role.title}
-                  </span>
-                  <span className="mt-2 block max-w-[60ch] text-[16px] leading-[1.55] text-stone">
-                    {role.body}
-                  </span>
-                </span>
-                <ArrowUpRightIcon
-                  size={26}
-                  className="mt-1.5 text-stone transition-colors group-hover:text-red"
-                />
-                <span className="sr-only">Apply</span>
+              <a href={APPLY_PATH} className="group flex items-center justify-between gap-6 py-6">
+                <div>
+                  <h3 className="text-xl font-[550] tracking-[-0.03em] group-hover:text-red">{role.title}</h3>
+                  <p className="mt-1.5 leading-relaxed text-stone">{role.body}</p>
+                </div>
+                <ArrowUpRightIcon size={20} className="shrink-0 text-stone group-hover:text-red"/>
               </a>
             </li>
           ))}
         </ul>
-      </section>
-
-      <section aria-labelledby="application" className="mx-auto max-w-[1200px] px-5 pb-24 sm:px-8 sm:pb-32">
-        <div className="grid gap-10 border-t border-line pt-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-          <div>
-            <h2
-              id="application"
-              className="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.035em]"
-            >
-              What the application asks for
-            </h2>
-            <p className="mt-4 text-[15.5px] leading-[1.6] text-stone">
-              One application covers every role. It takes about 10 minutes.
-            </p>
-          </div>
-          <div className="max-w-[62ch]">
-            <ul className="space-y-3 text-[17px] leading-[1.6] text-ink-soft">
-              {asks.map((ask) => (
-                <li key={ask} className="flex gap-3">
-                  <span aria-hidden="true" className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-stone" />
-                  <span>{ask}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-8 text-[17px] leading-[1.6] text-ink-soft">
-              These internships are unpaid, with flexible hours. We review applications on a
-              rolling basis, and students of every background and experience level are welcome to
-              apply.
-            </p>
-            <div className="mt-8">
-              <a href={APPLY_PATH} className={buttonClasses("primary", "lg")}>
-                Apply
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </PageShell>
+      </DeskSection>
+      <DeskSection id="application" title="What to have ready">
+        <p className="max-w-[60ch] leading-relaxed text-stone">
+          One application covers all three roles and takes about ten minutes. Students of any background or experience level can apply.
+        </p>
+        <ul className="mt-5 max-w-[62ch] list-disc space-y-2 pl-5 leading-relaxed marker:text-stone">
+          {asks.map((ask) => <li key={ask}>{ask}</li>)}
+        </ul>
+        <a className="link mt-6 inline-flex min-h-11 items-center gap-1" href={APPLY_PATH}>Open the application <ArrowUpRightIcon size={16}/></a>
+      </DeskSection>
+    </DeskPage>
   );
 }

@@ -2,12 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ButtonLink } from "@/components/buttons";
+import { DeskPage, DeskSection, DetailsList } from "@/components/desk/DeskPage";
+import camera from "@/components/desk/camera.webp";
+import { brandAssets } from "@/lib/brand-assets";
 import JsonLd from "@/components/seo/JsonLd";
 import StoreLink from "@/components/seo/StoreLink";
-import PageHead from "@/components/site/PageHead";
-import PageShell from "@/components/site/PageShell";
-import RelatedLinks from "@/components/site/RelatedLinks";
 import { publicPageMetadata } from "@/lib/seo";
 import {
   CHROME_WEB_STORE_URL,
@@ -76,81 +75,6 @@ const lectraBoilerplates: Boilerplate[] = [
   },
 ];
 
-type BrandAsset = {
-  path: string;
-  description: string;
-  width: number;
-  height: number;
-  /** Marks meant for dark grounds are shown on an ink tile. */
-  dark?: boolean;
-};
-
-const brandAssets: BrandAsset[] = [
-  {
-    path: "/brand/scope-icon-512.png",
-    width: 512,
-    height: 512,
-    description:
-      "Scope app icon, 512 × 512 PNG with transparency. The icon used on the Chrome Web Store and the sign-in screen.",
-  },
-  {
-    path: "/brand/scope-mark-plaster-2048.png",
-    width: 2048,
-    height: 2048,
-    description:
-      "Scope mark on its plaster background, 2048 × 2048 PNG. Use this where a square logo with a solid ground is needed.",
-  },
-  {
-    path: "/brand/scope-mark.svg",
-    width: 100,
-    height: 100,
-    description:
-      "Scope mark, vector, for light backgrounds. Three rounded bars, the top one red.",
-  },
-  {
-    path: "/brand/scope-mark-dark.svg",
-    width: 100,
-    height: 100,
-    dark: true,
-    description: "Scope mark, vector, for dark backgrounds. Same shape with light bars.",
-  },
-  {
-    path: "/brand/canvascope-extension-screenshot.png",
-    width: 1919,
-    height: 915,
-    description:
-      "Scope for Canvas search window open over a Canvas dashboard, 1919 × 915 PNG. It was recorded under the previous name, so the footer of the window reads Canvascope.",
-  },
-  {
-    path: "/brand/lectra-library-ipad.png",
-    width: 2064,
-    height: 1548,
-    description:
-      "Lectra Notes document library on iPad, landscape, 2064 × 1548 PNG. Sidebar with Documents, Scope Inbox, Studio, Projects, and Remote Desktop.",
-  },
-  {
-    path: "/brand/lectra-markup-ipad.png",
-    width: 2064,
-    height: 2752,
-    description:
-      "Lectra Notes marking up an organic chemistry review PDF on iPad, portrait, 2064 × 2752 PNG. Highlighter, pen, and the Scope button visible.",
-  },
-  {
-    path: "/brand/lectra-canvascope-lockup.png",
-    width: 1024,
-    height: 1024,
-    description:
-      "The Lectra Notes and Canvascope wordmarks side by side, 1024 × 1024 PNG. It carries the previous company name, so use it only when the older branding is the subject.",
-  },
-  {
-    path: "/brand/lectra-mark.png",
-    width: 1024,
-    height: 1024,
-    description:
-      "Lectra Notes app icon, 1024 × 1024 PNG. Two dark pills and a red one, forming an L, on a paper tile.",
-  },
-];
-
 type NamingRule = { name: string; rule: string };
 
 const namingRules: NamingRule[] = [
@@ -182,18 +106,22 @@ const namingRules: NamingRule[] = [
 
 const mailto = `mailto:${SUPPORT_EMAIL}`;
 
-const container = "mx-auto max-w-[1200px] px-5 sm:px-8";
-const sectionTitle =
-  "text-[clamp(1.6rem,3vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.035em] text-balance";
-const sideNote = "max-w-[46ch] text-[15.5px] leading-[1.6] text-stone";
-
 export default function PressPage() {
   const peopleCount = formatUsers(LIVE_USERS);
   const countedOn = longDate(VERIFIED_ON);
   const storeFactsOn = longDate(STORE_FACTS_VERIFIED_ON);
 
   return (
-    <PageShell>
+    <DeskPage
+      active={null}
+      title="Press kit"
+      image={camera}
+      description="Logos, screenshots, and background for anyone writing about Scope. For questions or an interview, email us."
+      actions={<>
+        <a className="link" href="#assets">Browse assets</a>
+        <a className="link wrap-anywhere" href={mailto}>{SUPPORT_EMAIL}</a>
+      </>}
+    >
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", path: "/" },
@@ -201,27 +129,30 @@ export default function PressPage() {
         ])}
       />
 
-      <PageHead
-        context="For journalists, bloggers, and anyone writing about Scope"
-        title="Press kit"
-        lede={
-          <p>
-            Everything here may be reused to write about {SCOPE_PRODUCT_NAME} and{" "}
-            {LECTRA_PRODUCT_NAME}. A link back is appreciated but not required. Facts are
-            dated so you can tell how fresh they are, and corrections go to{" "}
-            <a href={mailto} className="link break-words">
-              {SUPPORT_EMAIL}
-            </a>
-            .
-          </p>
-        }
-      />
-
-      <section id="facts" aria-labelledby="facts-title" className={`${container} pb-20 sm:pb-28`}>
-        <div className="grid grid-cols-1 gap-8 border-t border-line pt-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-10">
-          <h2 id="facts-title" className={sectionTitle}>
-            The short version.
-          </h2>
+      <div id="assets">
+        <DeskSection id="assets-title" title="Logos and screenshots">
+          <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 md:grid-cols-3">
+            {brandAssets.map((asset) => (
+              <li className="min-w-0" key={asset.path}>
+                <a href={asset.path} download className="group block">
+                  <div className={`flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[18px] p-7 ${asset.dark ? "bg-ink" : "bg-wash"}`}>
+                    <Image src={asset.path} alt="" width={asset.width} height={asset.height}
+                      sizes="(max-width: 640px) 85vw, (max-width: 768px) 45vw, 275px"
+                      unoptimized={asset.path.endsWith(".svg")}
+                      className="h-full w-full object-contain transition-transform group-hover:scale-105"/>
+                  </div>
+                  <span className="mt-3 block text-[15px] font-medium wrap-anywhere group-hover:text-red">
+                    {asset.path.replace("/brand/", "")}
+                  </span>
+                  <span className="mt-1 block text-[14px] leading-relaxed text-stone">{asset.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </DeskSection>
+      </div>
+      <div id="facts">
+        <DeskSection id="facts-title" title="Fact sheet">
           <dl
             className="divide-y divide-line border-y border-line"
             aria-label={`Scope fact sheet, checked ${storeFactsOn}`}
@@ -275,7 +206,6 @@ export default function PressPage() {
               .
             </FactRow>
             <FactRow term="Store listings">
-              {/* verify: Chrome Web Store user and rating counts, App Store rating, as shown on 2026-09-01 */}
               The{" "}
               <StoreLink store="chrome-web-store" href={CHROME_WEB_STORE_URL} className="link">
                 Chrome Web Store
@@ -309,230 +239,42 @@ export default function PressPage() {
               </a>
             </FactRow>
           </dl>
-        </div>
-      </section>
-
-      <div className="bg-wash">
-        <section
-          id="definitions"
-          aria-labelledby="definitions-title"
-          className={`${container} pt-20 sm:pt-28`}
-        >
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-            <h2 id="definitions-title" className={`${sectionTitle} max-w-[22ch]`}>
-              What each product is, in one sentence.
-            </h2>
-            <p className={sideNote}>Use these sentences word for word.</p>
-          </div>
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-            <div className="rounded-[18px] bg-paper p-6 ring-1 ring-line sm:p-8">
-              <h3 className="text-[18px] font-semibold tracking-[-0.015em]">
-                {SCOPE_PRODUCT_NAME}
-              </h3>
-              <p className="mt-3 text-[16.5px] leading-[1.6] text-ink-soft">{SCOPE_DEFINITION}</p>
-            </div>
-            <div className="rounded-[18px] bg-paper p-6 ring-1 ring-line sm:p-8">
-              <h3 className="text-[18px] font-semibold tracking-[-0.015em]">
-                {LECTRA_PRODUCT_NAME}
-              </h3>
-              <p className="mt-3 text-[16.5px] leading-[1.6] text-ink-soft">
-                {LECTRA_DEFINITION}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="boilerplates"
-          aria-labelledby="boilerplates-title"
-          className={`${container} pb-20 pt-20 sm:pb-28 sm:pt-28`}
-        >
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-            <h2 id="boilerplates-title" className={`${sectionTitle} max-w-[22ch]`}>
-              Ready-made paragraphs at three lengths.
-            </h2>
-            <p className={sideNote}>
-              Written to be quoted as is. Every claim in them is true of the versions listed
-              above on {storeFactsOn}. If a later release changes something, the fact sheet
-              is updated first.
-            </p>
-          </div>
-
-          <BoilerplateGroup
-            id="boilerplates-scope"
-            name={SCOPE_PRODUCT_NAME}
-            items={scopeBoilerplates}
-          />
-          <BoilerplateGroup
-            id="boilerplates-lectra"
-            name={LECTRA_PRODUCT_NAME}
-            items={lectraBoilerplates}
-          />
-        </section>
+        </DeskSection>
       </div>
-
-      <section id="assets" aria-labelledby="assets-title" className={`${container} py-20 sm:py-28`}>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-          <h2 id="assets-title" className={sectionTitle}>
-            Files you can use.
-          </h2>
-          <p className={sideNote}>
-            Please do not stretch, recolor, or add effects to the marks. Higher resolutions,
-            the marks on other backgrounds, and screenshots of a specific feature are
-            available on request at{" "}
-            <a href={mailto} className="link break-words">
-              {SUPPORT_EMAIL}
-            </a>
-            .
+      <div id="definitions">
+        <DeskSection id="definitions-title" title="Product descriptions">
+          <DetailsList items={[
+            {title:SCOPE_PRODUCT_NAME, body:SCOPE_DEFINITION},
+            {title:LECTRA_PRODUCT_NAME, body:LECTRA_DEFINITION},
+          ]}/>
+        </DeskSection>
+      </div>
+      <div id="boilerplates">
+        <DeskSection id="boilerplates-title" title="Boilerplates">
+          <BoilerplateGroup id="boilerplates-scope" name={SCOPE_PRODUCT_NAME} items={scopeBoilerplates}/>
+          <BoilerplateGroup id="boilerplates-lectra" name={LECTRA_PRODUCT_NAME} items={lectraBoilerplates}/>
+        </DeskSection>
+      </div>
+      <div id="naming">
+        <DeskSection id="naming-title" title="Names and trademarks">
+          <DetailsList items={namingRules.map(({name,rule}) => ({title:name,body:rule}))}/>
+        </DeskSection>
+      </div>
+      <div id="coverage">
+        <DeskSection id="coverage-title" title="Coverage and corrections">
+          <p className="max-w-[62ch] text-[17px] leading-relaxed text-stone">
+            We don’t pay for coverage, exchange links, or offer review copies in return for a particular verdict.
+            Our <Link href="/compare" className="link">comparisons</Link> include sources and dates.
+            If you spot a mistake, <a href={mailto} className="link">let us know</a> so we can correct it.
           </p>
-        </div>
-        <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {brandAssets.map((asset) => (
-            <li
-              key={asset.path}
-              className="flex min-w-0 flex-col overflow-hidden rounded-[18px] ring-1 ring-line"
-            >
-              <div
-                className={`flex aspect-[4/3] items-center justify-center p-6 ${
-                  asset.dark ? "bg-ink" : "bg-wash"
-                }`}
-              >
-                <Image
-                  src={asset.path}
-                  alt={asset.description}
-                  width={asset.width}
-                  height={asset.height}
-                  sizes="(max-width: 640px) 90vw, (max-width: 1100px) 45vw, 400px"
-                  unoptimized={asset.path.endsWith(".svg")}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-              <div className="flex flex-1 flex-col gap-2 border-t border-line p-5">
-                <a href={asset.path} className="link self-start break-words text-[14.5px]">
-                  {asset.path}
-                </a>
-                <p className="text-[15px] leading-[1.6] text-stone">{asset.description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <div className="bg-wash">
-        <section
-          id="naming"
-          aria-labelledby="naming-title"
-          className={`${container} pt-20 sm:pt-28`}
-        >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-10">
-            <h2 id="naming-title" className={sectionTitle}>
-              How to write the names.
-            </h2>
-            <ul className="divide-y divide-line border-y border-line">
-              {namingRules.map((entry) => (
-                <li
-                  key={entry.name}
-                  className="grid grid-cols-1 gap-1 py-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6"
-                >
-                  <strong className="text-[16px] font-semibold tracking-[-0.01em]">
-                    {entry.name}
-                  </strong>
-                  <span className="text-[15.5px] leading-[1.6] text-stone">{entry.rule}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section
-          id="coverage"
-          aria-labelledby="coverage-title"
-          className={`${container} pb-20 pt-20 sm:pb-28 sm:pt-28`}
-        >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-10">
-            <h2 id="coverage-title" className={sectionTitle}>
-              What we do and don&rsquo;t do for coverage.
-            </h2>
-            <div className="max-w-[62ch] space-y-5 text-[17px] leading-[1.65] text-ink-soft">
-              <p>
-                We do not pay for coverage, offer reciprocal links, or provide review copies in
-                exchange for a particular verdict. Both products are free, so there is nothing
-                to give. Write what you find.
-              </p>
-              <p>
-                If we got something wrong on this page, or you find a claim of ours that does
-                not hold up, tell us at{" "}
-                <a href={mailto} className="link break-words">
-                  {SUPPORT_EMAIL}
-                </a>{" "}
-                and we will correct it and date the correction. Our own{" "}
-                <Link href="/compare" className="link">
-                  comparison pages
-                </Link>{" "}
-                name where other apps are better, and you are welcome to hold us to the same
-                standard.
-              </p>
-              <p>
-                One boundary worth knowing before you write: Scope answers questions from the
-                materials your instructors posted and links every answer to its source. It
-                does not take quizzes, write submissions, or interact with Canvas quiz logs.
-              </p>
-            </div>
-          </div>
-        </section>
+          <p id="contact" className="mt-6 text-[15px]">
+            <a id="contact-title" className="link" href={mailto}>Contact Scope</a>
+            {" · "}
+            <Link href="/newsroom" className="link">Newsroom</Link>
+          </p>
+        </DeskSection>
       </div>
-
-      <RelatedLinks
-        title="Where the details live."
-        links={[
-          {
-            href: "/products/extension",
-            label: SCOPE_PRODUCT_NAME,
-            copy: "The extension page: what it indexes, how answers are cited, and what it will not do.",
-          },
-          {
-            href: "/products/lectra",
-            label: LECTRA_PRODUCT_NAME,
-            copy: "The app page: handwriting, PDF markup, notebooks, terminal, and Git on an iPad.",
-          },
-          {
-            href: "/compare",
-            label: "Comparisons",
-            copy: "Dated, sourced comparisons with the apps students usually consider instead, including where those apps win.",
-          },
-          {
-            href: "/newsroom",
-            label: "Newsroom",
-            copy: "Release notes, company announcements, and the posts that explain how our numbers are counted.",
-          },
-        ]}
-      />
-
-      <section id="contact" aria-labelledby="contact-title" className="bg-ink text-white">
-        <div
-          className={`${container} flex flex-col gap-8 py-20 sm:py-24 md:flex-row md:items-end md:justify-between`}
-        >
-          <div>
-            <h2
-              id="contact-title"
-              className="max-w-[18ch] text-[clamp(2rem,4.4vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.04em]"
-            >
-              Need something that isn&rsquo;t here?
-            </h2>
-            <p className="mt-4 max-w-[52ch] text-[17px] leading-[1.6] text-white/65">
-              Email {SUPPORT_EMAIL} for interviews, more screenshots, or a fact check on a
-              draft. We answer from the same inbox students write to, so replies are quick but
-              not instant.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <ButtonLink href={mailto} variant="inverted" size="lg">
-              Email us
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
-    </PageShell>
+    </DeskPage>
   );
 }
 
@@ -555,16 +297,17 @@ function BoilerplateGroup({
   items: Boilerplate[];
 }) {
   return (
-    <div className="mt-12">
-      <h3 id={id} className="text-[20px] font-semibold tracking-[-0.02em]">
-        {name}
-      </h3>
-      <div className="mt-5 grid grid-cols-1 items-start gap-4 lg:grid-cols-3 lg:gap-5">
+    <div className="mt-8">
+      <h3 id={id} className="mb-3 text-[19px] font-[550] tracking-[-0.02em]">{name}</h3>
+      <div className="divide-y divide-line border-y border-line">
         {items.map((item) => (
-          <div key={`${id}-${item.words}`} className="rounded-[18px] bg-paper p-6 ring-1 ring-line">
-            <h4 className="text-[14px] font-semibold text-stone">{item.words} words</h4>
-            <p className="mt-2 text-[15.5px] leading-[1.65] text-ink-soft">{item.text}</p>
-          </div>
+          <details key={item.words} className="group">
+            <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between text-[15px] font-medium text-stone group-open:text-ink hover:text-ink [&::-webkit-details-marker]:hidden">
+              {item.words} words
+              <span aria-hidden="true" className="text-xl group-open:rotate-45">+</span>
+            </summary>
+            <p className="max-w-[70ch] pb-6 text-[16px] leading-relaxed text-ink-soft">{item.text}</p>
+          </details>
         ))}
       </div>
     </div>

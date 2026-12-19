@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
-import PageShell from "@/components/site/PageShell";
-import { ButtonLink, PolyaButton } from "@/components/buttons";
-import { PolyaMock } from "@/components/mocks/polya-mock";
-import {
-  ClosingCta,
-  FeatureGrid,
-  PageHero,
-  Questions,
-  Requirements,
-  SectionHeading,
-} from "@/components/page-parts";
+import Link from "next/link";
+import { PolyaButton } from "@/components/buttons";
+import { DeskPage, DeskSection, DetailsList, GuideLink, ProductQuestions } from "@/components/desk/DeskPage";
+import problem from "@/components/desk/problem.webp";
 import { publicPageMetadata } from "@/lib/seo";
-import { site } from "@/lib/site";
+import { products, site } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, type FaqEntry } from "@/lib/structured-data";
+
+import StudyModes from "./StudyModes";
 
 export const metadata: Metadata = publicPageMetadata({
   title: "Polya, a tutor that knows the course",
@@ -31,54 +26,31 @@ export const metadata: Metadata = publicPageMetadata({
   ],
 });
 
-const modes = [
-  {
-    name: "Open",
-    does: "Gives full answers and walkthroughs when you ask.",
-    for: "Reading up and reviewing material you already understand.",
-  },
-  {
-    name: "Guided",
-    does: "Starts with hints and one step at a time. Holds the full solution until you've had a go.",
-    for: "Homework and problem sets you're working through.",
-    isDefault: true,
-  },
-  {
-    name: "Practice",
-    does: "You commit to an answer before Polya reveals anything. Answer keys are hidden.",
-    for: "Testing yourself before an exam.",
-  },
-  {
-    name: "Review",
-    does: "Gives full worked solutions, then suggests a related problem to try.",
-    for: "Going over work after the deadline.",
-  },
-];
-
 const features = [
   {
-    title: "Check every answer",
-    body: "Each claim carries a numbered citation. Select it to open the PDF at the cited page, or the passage it came from.",
+    title: "Add a course",
+    body: <>Bring in a Canvas course with <Link className="link" href={products.extension.href}>Scope for Canvas</Link>, link a class website, or upload slides, photos, and lecture transcripts.</>,
   },
   {
-    title: "Get the next step",
-    body: "Use I'm stuck — next step for one more hint, and Check yourself to try a related question on your own.",
+    title: "Choose how to study",
+    body: "Set a mode for each course and tell Polya which methods your instructor wants you to use. You can change the mode at any time.",
   },
   {
-    title: "Prepare for an exam",
-    body: "Add an exam, map its topics, and practice exam-style questions written from your course. Answers are graded the same way every time.",
+    title: "Check the source",
+    body: "Select a citation to open the page or passage behind an answer. Polya can make mistakes, so you can check what the instructor actually said.",
   },
   {
-    title: "Bring in a course",
-    body: "Import a Canvas course with Scope for Canvas, add a public class website, or upload your own PDFs and lecture transcripts.",
+    title: "Study for an exam",
+    body: "Add the exam date, pick topics to review, and practice with questions based on your course.",
   },
   {
-    title: "Leave a note for the tutor",
-    body: "Tell Polya about a method your professor wants you to use, like the substitution method from Lecture 8.",
+    title: "ChatGPT and Claude",
+    body: "Connect Polya to search your materials and share the study mode you chose with either assistant.",
   },
   {
-    title: "Use it in ChatGPT or Claude",
-    body: "Connect Polya so the assistant you already use can search your course materials and follow the study mode you chose.",
+    id: "requirements",
+    title: "What you need",
+    body: "Sign in with Google in a browser on your computer, tablet, or phone. Polya is free.",
   },
 ];
 
@@ -106,7 +78,13 @@ const faqs: FaqEntry[] = [
 
 export default function PolyaPage() {
   return (
-    <PageShell active="polya">
+    <DeskPage
+      active="polya"
+      title={products.polya.name}
+      image={problem}
+      description="An AI tutor that reads along with you. Ask about a slide, get a hint on a problem, or practice for an exam."
+      actions={<><PolyaButton variant="ink" /><GuideLink href={`${site.docsUrl}/polya/overview`} /></>}
+    >
       <JsonLd
         data={[
           breadcrumbSchema([
@@ -116,75 +94,13 @@ export default function PolyaPage() {
           faqSchema(faqs),
         ]}
       />
-      <PageHero
-        kicker="Polya, a course-aware AI tutor"
-        title="A tutor that knows your course."
-        lede="Polya answers from your own readings, slides, and lectures, and every answer links to the page it came from. On a problem, it starts with a hint and gives you one step at a time."
-        actions={
-          <>
-            <PolyaButton variant="primary" />
-            <ButtonLink href={`${site.docsUrl}/polya/overview`} variant="secondary" size="lg">
-              Read the guide
-            </ButtonLink>
-          </>
-        }
-        visual={<PolyaMock />}
-      />
-
-      <section aria-labelledby="modes" className="border-y border-line bg-wash">
-        <div className="mx-auto max-w-[1200px] px-5 py-20 sm:px-8 sm:py-24">
-          <SectionHeading
-            id="modes"
-            title="You decide how much help you get."
-            intro="Each course has a study mode, and you can change it any time. Concept questions get a full answer in every mode. The modes differ in how Polya handles problems you're asked to solve."
-          />
-          <div className="mt-12 grid gap-px overflow-hidden rounded-[22px] bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
-            {modes.map((mode) => (
-              <div key={mode.name} className="flex flex-col bg-paper p-7">
-                <h3 className="flex items-center gap-2.5 text-[20px] font-semibold tracking-[-0.02em]">
-                  {mode.name}
-                  {mode.isDefault && (
-                    <span className="rounded-full bg-red-tint px-2 py-0.5 text-[12px] font-semibold tracking-normal text-red">
-                      Default
-                    </span>
-                  )}
-                </h3>
-                <p className="mt-3 flex-1 text-[15px] leading-[1.6] text-ink-soft">{mode.does}</p>
-                <p className="mt-5 border-t border-line pt-4 text-[14px] leading-[1.5] text-stone">
-                  Good for {mode.for.charAt(0).toLowerCase() + mode.for.slice(1)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <FeatureGrid
-        id="features"
-        title="Built to help you learn it."
-        intro="Polya is built to help you understand the material, not to finish your work for you."
-        features={features}
-      />
-
-      <Requirements
-        items={[
-          { label: "Browser", value: "Any web browser, on a computer, tablet, or phone." },
-          { label: "Account", value: "A Google account to sign in. Polya keeps your courses for you." },
-          {
-            label: "Materials",
-            value: "A Canvas course, a public course website, or PDFs and lecture transcripts on your device.",
-          },
-          { label: "Price", value: "Free." },
-        ]}
-      />
-
-      <Questions items={faqs} />
-
-      <ClosingCta
-        title="Bring a course to Polya."
-        body="Sign in with Google, add your course, and ask your first question."
-        actions={<PolyaButton variant="inverted" />}
-      />
-    </PageShell>
+      <DeskSection id="modes" title="Try the same problem four ways">
+        <StudyModes />
+      </DeskSection>
+      <DeskSection id="features" title="Studying with Polya">
+        <DetailsList items={features} />
+      </DeskSection>
+      <ProductQuestions items={faqs} />
+    </DeskPage>
   );
 }

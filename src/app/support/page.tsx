@@ -1,12 +1,12 @@
 import Link from "next/link";
 
-import { ButtonLink } from "@/components/buttons";
+import { DeskPage, DeskSection } from "@/components/desk/DeskPage";
+import envelope from "@/components/desk/envelope.webp";
 import JsonLd from "@/components/seo/JsonLd";
 import StoreLink from "@/components/seo/StoreLink";
-import PageHead from "@/components/site/PageHead";
-import PageShell from "@/components/site/PageShell";
+import FaqList from "@/components/site/FaqList";
 import { publicPageMetadata } from "@/lib/seo";
-import { CHROME_WEB_STORE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { CHROME_WEB_STORE_URL, products, SUPPORT_EMAIL } from "@/lib/site";
 import { breadcrumbSchema } from "@/lib/structured-data";
 
 export const metadata = publicPageMetadata({
@@ -18,42 +18,60 @@ export const metadata = publicPageMetadata({
 
 const mailtoHref = `mailto:${SUPPORT_EMAIL}?subject=Scope%20support`;
 
-const productHelp = [
+const topics = [
   {
-    title: "Scope for Canvas",
-    copy: "If search comes up empty or a course looks out of date, open a course page in your LMS and let it finish indexing, then search again. Tell us your school and the course you were looking at, and we can narrow it down quickly.",
-    action: { href: "/products/extension", label: "About the extension" },
+    question: "I can’t find a course or file",
+    answer: "Open the course in Canvas or Brightspace and let Scope finish indexing. Try the search again. If a file is still missing, tell us your school and course.",
+    href: products.extension.href,
+    label: "Scope for Canvas",
   },
   {
-    title: "Lectra Notes",
-    copy: "Help with importing PDFs, annotating, exporting, and moving documents between Lectra Notes and Scope has its own page.",
-    action: { href: "/support/lectra", label: "Lectra Notes support" },
+    question: "I need to reinstall or update Scope",
+    answer: "Use the Chrome Web Store on your computer, then reload your course page.",
+    href: CHROME_WEB_STORE_URL,
+    label: "Chrome Web Store",
   },
   {
-    title: "Agent Workspace",
-    copy: "Agent Workspace is still in early access. If you are on the list and something is broken, email us and mention which build you are running.",
-    action: { href: "/products/agent-workspace", label: "About Agent Workspace" },
+    question: "I’m having trouble with a PDF in Lectra",
+    answer: "Check that the file is a PDF and try opening it from Files. If you sent it from Chrome, check that both apps are signed in to the same account.",
+    href: "/support/lectra",
+    label: "Lectra Notes support",
   },
   {
-    title: "Account and data",
-    copy: "Sign-in trouble, deleting your account, or a question about what we store and why. You can also disconnect Scope from your Google Account at any time.",
-    action: { href: "/privacy", label: "Privacy policy" },
+    question: "My Mac isn’t showing up on my iPad",
+    answer: "Open Lectra Receiver on your Mac and check its menu bar status. Make sure both devices use the same Google account.",
+    href: "/mac#setup",
+    label: "Mac setup",
+  },
+  {
+    question: "I have a question about Polya",
+    answer: "For questions about study modes or sources, tell us which mode you’re using and what you expected Polya to do.",
+    href: products.polya.href,
+    label: "How Polya works",
+  },
+  {
+    question: "I need help with my account or data",
+    answer: "Email us for sign-in or account deletion help. You can also disconnect Scope from within your Google Account.",
+    href: "/privacy",
+    label: "Privacy policy",
+  },
+  {
+    question: "I’m testing Agent Workspace",
+    answer: "If you’re in early access, include your build number and the steps that led to the issue in your email.",
+    href: products.agentWorkspace.href,
+    label: "Agent Workspace",
   },
 ];
-
-const emailChecklist = [
-  "Which app you were using: the Chrome extension, Lectra Notes, or the website",
-  "Your school and the course, if it is a search or indexing problem",
-  "What you expected to happen, and what happened instead",
-  "A screenshot, if the problem is something you can see",
-];
-
-const cardClasses =
-  "group flex flex-col rounded-[22px] bg-wash p-7 transition-colors hover:bg-[#efede8] sm:p-9";
 
 export default function SupportPage() {
   return (
-    <PageShell active="support">
+    <DeskPage
+      active="support"
+      title="Support"
+      image={envelope}
+      description="The people who build Scope read these emails. Tell us what happened and we’ll usually reply within a day or two."
+      actions={<a href={mailtoHref} className="link text-[17px] wrap-anywhere">{SUPPORT_EMAIL}</a>}
+    >
       <JsonLd
         data={[
           breadcrumbSchema([
@@ -63,126 +81,29 @@ export default function SupportPage() {
         ]}
       />
 
-      <PageHead
-        title="Something not working? Tell us."
-        lede="Scope is built by a small team, and the same people who write the software answer the email. There is no ticket queue and no phone tree. Write to us and you will hear back from a person."
-      />
-
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-4 px-5 pb-20 sm:px-8 sm:pb-28 md:grid-cols-2">
-        <a href={mailtoHref} className={cardClasses}>
-          <h2 className="text-[clamp(1.4rem,2.6vw,1.75rem)] font-semibold leading-tight tracking-[-0.03em]">
-            Email us
-          </h2>
-          <p className="mt-2 text-[16px] font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 wrap-anywhere group-hover:decoration-red">
-            {SUPPORT_EMAIL}
-          </p>
-          <p className="mt-4 max-w-[46ch] text-[15.5px] leading-[1.6] text-ink-soft">
-            Bugs, questions, account help, feature requests, or anything about how your
-            data is handled. Replies usually take a day or two.
-          </p>
-        </a>
-        <StoreLink store="chrome-web-store" href={CHROME_WEB_STORE_URL} className={cardClasses}>
-          <h2 className="text-[clamp(1.4rem,2.6vw,1.75rem)] font-semibold leading-tight tracking-[-0.03em]">
-            Reinstall or update
-          </h2>
-          <p className="mt-2 text-[16px] font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 group-hover:decoration-red">
-            Chrome Web Store
-          </p>
-          <p className="mt-4 max-w-[46ch] text-[15.5px] leading-[1.6] text-ink-soft">
-            A surprising number of problems clear up after you update to the latest
-            version from the Chrome Web Store and reload your LMS tab.
-          </p>
-        </StoreLink>
-      </div>
-
-      <section aria-labelledby="email-title" className="border-y border-line bg-wash">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <h2
-              id="email-title"
-              className="max-w-[18ch] text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.03] tracking-[-0.04em]"
-            >
-              What to put in the email.
-            </h2>
-            <p className="mt-5 max-w-[46ch] text-[17px] leading-[1.6] text-stone">
-              Four details get you a faster answer. Please do not send passwords or LMS
-              login details. We never need them, and we will never ask for them.
-            </p>
-          </div>
-          <figure
-            className="min-w-0 overflow-hidden rounded-[22px] bg-paper ring-1 ring-line"
-            aria-label="An example support email"
-          >
-            <dl className="divide-y divide-line border-b border-line text-[14.5px]">
-              <div className="flex gap-4 px-6 py-3.5">
-                <dt className="w-16 shrink-0 text-stone">To</dt>
-                <dd className="min-w-0 font-medium text-ink wrap-anywhere">{SUPPORT_EMAIL}</dd>
-              </div>
-              <div className="flex gap-4 px-6 py-3.5">
-                <dt className="w-16 shrink-0 text-stone">Subject</dt>
-                <dd className="min-w-0 font-medium text-ink">Scope support</dd>
-              </div>
-            </dl>
-            <ul className="list-disc space-y-3 py-6 pl-11 pr-6 text-[15.5px] leading-[1.55] text-ink-soft marker:text-red">
-              {emailChecklist.map((item) => (
-                <li key={item}>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </figure>
+      <DeskSection id="product-title" title="Common questions">
+        <FaqList items={topics.map(({ question, answer, href, label }) => ({
+          question,
+          answer,
+          body: (
+            <>
+              <p>{answer}</p>
+              {href === CHROME_WEB_STORE_URL ? (
+                <StoreLink store="chrome-web-store" href={href} className="link">{label}</StoreLink>
+              ) : (
+                <Link href={href} className="link">{label}</Link>
+              )}
+            </>
+          ),
+        }))} />
+      </DeskSection>
+      <DeskSection id="email-title" title="What to include">
+        <div className="max-w-[62ch] space-y-4 text-[17px] leading-relaxed text-stone">
+          <p>Tell us which app and device you’re using, what you tried, and what happened instead. For search issues, include the school and course.</p>
+          <p>A screenshot helps. Please hide personal information and leave out passwords and login details.</p>
+          <a id="closing-title" className="link inline-flex min-h-11 items-center" href={mailtoHref}>Email support</a>
         </div>
-      </section>
-
-      <section
-        aria-labelledby="product-title"
-        className="mx-auto max-w-[1200px] px-5 py-20 sm:px-8 sm:py-28"
-      >
-        <h2
-          id="product-title"
-          className="text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.03] tracking-[-0.04em]"
-        >
-          Where to look first.
-        </h2>
-        <div className="mt-12 grid grid-cols-1 gap-x-12 md:grid-cols-2">
-          {productHelp.map((topic) => (
-            <div key={topic.title} className="flex flex-col border-t border-line py-7">
-              <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{topic.title}</h3>
-              <p className="mt-2 max-w-[52ch] text-[15.5px] leading-[1.6] text-stone">
-                {topic.copy}
-              </p>
-              <Link href={topic.action.href} className="link mt-4 w-fit text-[15px]">
-                {topic.action.label}
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="closing-title"
-        className="mx-auto max-w-[1200px] px-5 pb-24 sm:px-8 sm:pb-32"
-      >
-        <div className="flex flex-col gap-8 rounded-[22px] bg-wash p-8 sm:p-12 md:flex-row md:items-end md:justify-between">
-          <h2
-            id="closing-title"
-            className="max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.03] tracking-[-0.04em]"
-          >
-            Still stuck? Write to us.
-          </h2>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href={mailtoHref} size="lg">
-              Email support
-            </ButtonLink>
-            <ButtonLink href="/privacy" variant="secondary" size="lg">
-              Privacy policy
-            </ButtonLink>
-            <ButtonLink href="/terms" variant="secondary" size="lg">
-              Terms
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
-    </PageShell>
+      </DeskSection>
+    </DeskPage>
   );
 }

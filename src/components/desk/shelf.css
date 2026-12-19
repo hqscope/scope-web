@@ -1,0 +1,183 @@
+main:has(> .study-desk) {
+  display: grid;
+}
+
+.study-desk {
+  width: min(100%, 1140px);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1rem 1.5rem;
+  text-align: center;
+}
+
+.study-desk h1 {
+  font-size: clamp(3rem, min(5vw, 8svh), 4.25rem);
+  font-weight: 550;
+  line-height: 1.09;
+  letter-spacing: -0.055em;
+}
+
+.study-desk header p {
+  margin-top: 0.75rem;
+  font-size: 1.1875rem;
+  letter-spacing: -0.025em;
+  color: var(--color-stone);
+}
+
+.desk-apps {
+  margin-top: clamp(1.5rem, 4svh, 4rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.desk-apps article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.desk-product {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+}
+
+.desk-product img {
+  width: min(100%, 37svh);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.desk-product h2 {
+  margin-top: 0.625rem;
+  font-size: clamp(1.375rem, 1.8vw, 1.5625rem);
+  letter-spacing: -0.042em;
+  font-weight: 560;
+  line-height: 1.3;
+}
+
+.desk-product p {
+  margin: 0.4rem 0.5rem 0;
+  font-size: 1rem;
+  letter-spacing: -0.018em;
+  line-height: 1.45;
+  text-wrap: balance;
+  color: var(--color-stone);
+}
+
+.desk-apps article > a:last-child {
+  margin-top: 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.625rem;
+  padding: 0 1.1rem;
+  font-size: 0.9375rem;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  border-radius: 99rem;
+  background: var(--color-wash);
+  transition: color 180ms, background-color 180ms, transform 180ms;
+}
+
+.desk-apps article:nth-child(2) {
+  --turn: -5deg;
+}
+
+.desk-demo {
+  margin-top: clamp(1.25rem, 4svh, 3.5rem);
+}
+
+@media (hover: hover) {
+  .desk-product:hover img {
+    transform: translateY(-0.5rem) rotate(var(--turn, 5deg)) scale(1.055);
+  }
+
+  .desk-apps article > a:last-child:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+}
+
+.desk-product:active img,
+.desk-apps article > a:last-child:active {
+  transform: scale(0.97);
+}
+
+@media (min-width: 768px) and (max-height: 800px) {
+  .study-desk {
+    padding-block: 0.5rem;
+  }
+
+  .desk-apps,
+  .desk-demo {
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .study-desk {
+    width: min(100%, 30rem);
+    padding: 1.5rem 1rem 0.5rem;
+  }
+
+  .study-desk h1 {
+    font-size: clamp(2rem, 10vw, 2.875rem);
+  }
+
+  .study-desk header p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .desk-apps {
+    margin-top: 2rem;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    text-align: left;
+  }
+
+  .desk-apps article {
+    --inset: 42%;
+    position: relative;
+    align-items: start;
+    min-height: 8rem;
+    justify-content: center;
+  }
+
+  .desk-product {
+    padding-left: var(--inset);
+    align-items: start;
+    flex: none;
+  }
+
+  .desk-product img {
+    position: absolute;
+    width: var(--inset);
+    left: -1%;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .desk-product h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .desk-product p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+
+  .desk-apps article > a:last-child {
+    margin-top: 0.75rem;
+    margin-left: var(--inset);
+    font-size: 0.875rem;
+    min-height: 2.375rem;
+    padding-inline: 0.875rem;
+  }
+}

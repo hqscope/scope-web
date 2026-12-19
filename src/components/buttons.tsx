@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AppleIcon, ChromeIcon } from "@/components/icons";
+import { AppleIcon, ArrowUpRightIcon, ChromeIcon } from "@/components/icons";
 import StoreLink from "@/components/seo/StoreLink";
 import { products } from "@/lib/site";
 
@@ -14,12 +14,13 @@ export function buttonClasses(
 type ButtonLinkProps = {
   href: string;
   children: ReactNode;
-  variant?: "primary" | "secondary" | "inverted";
+  variant?: keyof typeof variants;
   size?: "md" | "lg";
   className?: string;
 };
 
 const variants = {
+  ink: "bg-ink text-white hover:bg-ink-soft",
   primary: "bg-red text-white hover:bg-red-deep",
   secondary:
     "bg-paper text-ink ring-1 ring-inset ring-line hover:bg-wash hover:ring-[#d6d0c7]",
@@ -74,7 +75,7 @@ export function ChromeStoreButton({ variant = "primary", size = "lg" }: StoreBut
       className={buttonClasses(variant, size)}
     >
       <ChromeIcon className="size-[18px]" />
-      Add to Chrome, it&apos;s free
+      Add to Chrome
     </StoreLink>
   );
 }
@@ -87,7 +88,7 @@ export function AppStoreButton({ variant = "secondary", size = "lg" }: StoreButt
       className={buttonClasses(variant, size)}
     >
       <AppleIcon className="size-[18px] -translate-y-px" />
-      Get Lectra Notes for iPad
+      Get Lectra Notes
     </StoreLink>
   );
 }
@@ -95,7 +96,7 @@ export function AppStoreButton({ variant = "secondary", size = "lg" }: StoreButt
 export function PolyaButton({ variant = "secondary", size = "lg" }: StoreButtonProps) {
   return (
     <ButtonLink href={products.polya.appUrl} variant={variant} size={size}>
-      Open Polya
+      Open Polya <ArrowUpRightIcon className="size-4" />
     </ButtonLink>
   );
 }

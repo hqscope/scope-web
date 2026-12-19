@@ -1,135 +1,306 @@
 import { smooth } from "./camera";
 
+import { launchDuration } from "./campus-camera";
+export const sheetWidth = 0.74;
+
+export type Sheet = { bounds: DOMRect; print: HTMLCanvasElement };
+
+export type Opening = {
+  x: number;
+  y: number;
+  size: number;
+  depth: number;
+  x2:number;
+  y2:number;
+  depth2:number;
+  approach: number;
+};
+
 type Point = [number, number, number];
 
-export function drawGlider(
-  ctx: CanvasRenderingContext2D,
-  t: number,
-  origin: DOMRect,
-) {
-  const { PI, sin, cos, min } = Math;
-  const width = ctx.canvas.clientWidth;
-  const height = ctx.canvas.clientHeight;
-  ctx.clearRect(0, 0, width, height);
-  if (t > 5.45) return;
+const { PI, cos, sin } = Math;
+const keel = 0.107;
+const half = sheetWidth / 2;
 
-  const gather = smooth(0, 0.75, t);
-  const fold = smooth(0.23, 0.96, t);
-  const keel = smooth(0.67, 1.19, t);
-  const fly = smooth(1.02, 2.07, t);
-  const soar = smooth(3.45, 5.26, t);
-  const turn = sin((t - 1.38) * 2.56) * fly * (1 - soar);
-  const cx =
-    (origin.left + origin.width / 2) * (1 - gather) +
-    width * gather * (0.5 - turn * 0.105 + soar * 0.15);
-  const cy =
-    (origin.top + origin.height / 2) * (1 - gather) +
-    height * gather * (0.5 + 0.08 * sin((t - 1.1) * 2.35) * fly - 0.37 * soar);
-  const size = min(width, height);
-  const scale =
-    (origin.width / 0.74) * (1 - gather) +
-    size *
-      gather *
-      (0.45 - 0.17 * fly - 0.075 * smooth(2.0, 3.9, t)) *
-      (1 - soar);
-  const tilt = 0.18 * fold + 0.86 * fly + 0.16 * turn - 0.5 * soar;
-  const bank = 0.23 * fold + 0.77 * turn;
-  const yaw = -0.28 * sin(t * 2.0) * fold + 0.38 * turn + 0.48 * soar;
+// Every crease starts at the nose. Unfold the wing hinge through both
+// diagonal folds to find all of its intersections with the sheet's rim.
+const angles = [
+  0,
+  keel,
+  Math.atan(half),
+  PI / 8,
+  PI / 4 - keel,
+  PI / 4,
+  PI / 4 + keel,
+  (3 * PI) / 8,
+  PI / 2 - keel,
+  PI / 2,
+];
+const rim = [
+  ...angles
+    .slice(1)
+    .reverse()
+    .map((a) => -a),
+  ...angles,
+].map((angle) => {
+  const radius =
+    1 / Math.max(Math.cos(angle), Math.abs(Math.sin(angle)) / half);
+  return {
+    angle: Math.abs(angle),
+    x: radius * Math.sin(angle),
+    y: radius * Math.cos(angle),
+  };
+});
+const count = rim.length + 1;
+const uv = [0, 0, ...rim.flatMap(({ x, y }) => [x, y])];
 
-  function project([x, y, z]: Point): Point {
-    const x1 = x * cos(bank) - z * sin(bank);
-    const z1 = x * sin(bank) + z * cos(bank);
-    const y1 = y * cos(tilt) - z1 * sin(tilt);
-    const depth = z1 * cos(tilt) + y * sin(tilt);
-    const zoom = scale / (1 - depth * 0.49);
+function hinge([x, y, z]: Point, axis: number, radians: number): Point {
+  const a = cos(axis),
+    b = sin(axis);
+  const distance = x * a - y * b;
+  const delta = distance * (cos(radians) - 1) - z * sin(radians);
+  return [
+    x + a * delta,
+    y - b * delta,
+    distance * sin(radians) + z * cos(radians),
+  ];
+}
+
+export function foldPaper(t: number, duration = launchDuration) {
+  const shut = smooth(1.46, 1.99, t);
+  const open = smooth(1.87, 2.43, t);
+  const lift = smooth(2.18, 3.45, t);
+  const escape = smooth(duration-1.63, duration-0.09, t);
+  const turn = (sin((t-3.22)*1.7)*0.74+sin((t-3.22)*2.9)*0.26) * lift * (1 - escape);
+  const settle = sin(PI * open);
+  const spine = 1.45 * shut - 0.025 * open;
+  const wing = (1.355 + 0.018 * sin(t * 6) * lift) * open + 0.083 * settle;
+
+  const bank =
+    0.19 * sin(t * 3.5) * (1 - shut) + 0.64 * shut - 0.7 * open - 0.48 * turn;
+  const pitch =
+    0.23 * smooth(0, 1, t) +
+    0.53 * shut +
+    0.27 * lift +
+    0.16 * escape +
+    0.08 * turn;
+  const steering = -cos((t - 3.22) * 1.7) * 0.33 * lift;
+  const heading =
+    (-0.18 * sin(t * 2.3) + 0.21 * shut - 0.27 * open + steering) *
+      (1 - escape);
+
+  function orient([x, y, z]: Point) {
+    const across = x * cos(bank) - z * sin(bank);
+    const depth = z * cos(bank) + x * sin(bank);
+    const down = (y - 0.5) * cos(pitch) - depth * sin(pitch);
     return [
-      cx + zoom * (x1 * cos(yaw) - y1 * sin(yaw)),
-      cy + zoom * (y1 * cos(yaw) + x1 * sin(yaw)),
-      depth,
+      across * cos(heading) - down * sin(heading),
+      down * cos(heading) + across * sin(heading),
+      (y - 0.5) * sin(pitch) + depth * cos(pitch),
     ];
   }
 
-  const faces: { corners: Point[]; brightness: number; depth: number }[] = [];
-  function face(brightness: number, ...vertices: Point[]) {
-    const corners = vertices.map(project);
-    const depth = corners.reduce((sum, p) => sum + p[2], 0) / corners.length;
-    faces.push({ corners, brightness, depth });
+  const points = orient([0, 0, 0]);
+  for (const { x, y, angle } of rim) {
+    const side = x < 0 ? -1 : 1;
+    const delay = side < 0 ? 0 : 0.13;
+    let p: Point = [Math.abs(x), y, 0];
+    let a = angle;
+    if (a > PI / 4) {
+      p = hinge(p, PI / 4, (PI - 0.009) * smooth(0.12, 0.69, t - delay));
+      a = PI / 2 - a;
+    }
+    if (a > PI / 8) {
+      p = hinge(p, PI / 8, (PI - 0.022) * smooth(0.79, 1.38, t - delay));
+      a = PI / 4 - a;
+    }
+    if (a > keel + 1e-6) p = hinge(p, keel, -wing);
+    const [u, v, w] = hinge(p, 0, spine);
+    points.push(...orient([side * u, v, w]));
   }
+  return points;
+}
 
-  const nose: Point = [0, -0.5, 0];
-  const spine: Point = [0, 0.5, -0.19 * keel];
-  const wings: Point[] = [];
-  for (const side of [-1, 1]) {
-    const crease: Point = [side * (0.11 - 0.072 * keel), 0.5 - 0.16 * keel, 0];
-    const tip: Point = [side * 0.37, 0.5, 0.042 * keel];
-    const angle = PI * fold;
-    const edge: Point = [
-      side * (0.37 - 0.22 * (1 - cos(angle))),
-      -0.13 + 0.081 * (1 - cos(angle)),
-      -0.232 * sin(angle),
-    ];
-    const corner = PI * smooth(0.02, 0.51, t);
-    const flap: Point = [
-      side * (0.185 + 0.185 * cos(corner)),
-      -0.315 - 0.185 * cos(corner),
-      -0.262 * sin(corner),
-    ];
-    const light = 224 - side * 24 * sin(bank * 1.4 + 0.42);
-    face(216 - 80 * keel + 21 * side * keel, nose, spine, crease);
-    face(light, nose, crease, tip);
-    if (fold < 0.99) face(222 - 58 * sin(angle), nose, tip, edge);
-    if (corner < PI) face(227 - 60 * sin(corner), nose, edge, flap);
-    wings.push(project(tip));
+export const paperVertex = `#version 300 es
+precision highp float;
+uniform vec3 points[${count}];
+uniform vec2 paper[${count}];
+uniform vec4 framing;
+uniform float distanceToEye;
+out vec3 position;
+out vec2 sheet;
+void main() {
+  position = points[gl_VertexID];
+  sheet = paper[gl_VertexID];
+  float w = 1.0 - position.z * 0.57;
+  float z = -position.z * 0.54;
+  if (distanceToEye > 0.0) {
+    w = 1.0 - position.z / distanceToEye;
+    z = w - 4.0 / distanceToEye;
   }
+  gl_Position = vec4(framing.xy * w + position.xy * framing.zw, z, w);
+}`;
 
-  ctx.save();
-  for (const [x, y] of wings) {
-    const trail = height * (0.11 + 0.37 * soar);
-    const glow = ctx.createLinearGradient(x, y, x, y + trail);
-    glow.addColorStop(0, `rgba(240,251,255,${0.71 * fly * (1 - soar)})`);
-    glow.addColorStop(1, "rgba(226,244,255,0)");
-    ctx.strokeStyle = glow;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.quadraticCurveTo(
-      x + trail * turn * 0.6,
-      y + trail * 0.55,
-      x - trail * soar * 0.55,
-      y + trail,
-    );
-    ctx.stroke();
+export const paperFragment = `#version 300 es
+precision highp float;
+uniform vec3 points[${count}];
+uniform float ascent;
+uniform sampler2D printMap;
+in vec3 position;
+in vec2 sheet;
+out vec4 color;
+
+// All facets share the nose. Project a ray from the paper toward the sun
+// and soften the occluder's edge in proportion to the gap between layers.
+float occlusion(vec3 light) {
+  vec3 origin = position - points[0];
+  float shadow = 0.0;
+  for (int i = 1; i < ${count - 1}; ++i) {
+    vec3 a = points[i] - points[0], b = points[i+1] - points[0];
+    vec3 n = normalize(cross(a,b));
+    float facing = dot(n,light);
+    if (abs(facing) < 0.001) continue;
+    float gap = -dot(n,origin) / facing;
+    if (gap < 0.0001) continue;
+    vec3 p = origin + light * gap;
+    vec3 edge = vec3(dot(n,cross(normalize(a), p)), dot(n,cross(p,normalize(b))), dot(n,cross(normalize(b-a),p-a)));
+    float width = 0.0026 + gap * 0.23;
+    vec3 coverage = smoothstep(vec3(-width),vec3(width),edge);
+    shadow += coverage.x * coverage.y * coverage.z * smoothstep(0.0001,0.0015,gap);
   }
-  for (const { corners, brightness } of faces.sort(
-    (a, b) => a.depth - b.depth,
-  )) {
-    const [start, end] = corners;
-    const paper = ctx.createLinearGradient(start[0], start[1], end[0], end[1]);
-    paper.addColorStop(
-      0,
-      `rgb(${brightness + 27} ${brightness + 29} ${brightness + 25})`,
-    );
-    paper.addColorStop(
-      1,
-      `rgb(${brightness - 20} ${brightness - 9} ${brightness + 2})`,
-    );
-    ctx.fillStyle = paper;
-    ctx.beginPath();
-    for (const [x, y] of corners) ctx.lineTo(x, y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.6)";
-    ctx.lineWidth = 0.75;
-    ctx.stroke();
-  }
-  if (soar > 0.75) {
-    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 23);
-    glow.addColorStop(0, "white");
-    glow.addColorStop(0.1, "#cce8ffbb");
-    glow.addColorStop(1, "#cce8ff00");
-    ctx.globalAlpha = smooth(0.75, 1, soar) * (1 - smooth(5.04, 5.45, t));
-    ctx.fillStyle = glow;
-    ctx.fillRect(cx - 23, cy - 23, 46, 46);
-  }
-  ctx.restore();
+  return min(shadow,1.0);
+}
+
+float random(vec2 p) {
+  vec3 v = fract(p.xyx * vec3(0.1031,0.1030,0.0973));
+  v += dot(v,v.yzx + 33.33);
+  return fract((v.x + v.y) * v.z);
+}
+
+void main() {
+  vec3 n = normalize(cross(dFdx(position),dFdy(position)));
+  if (n.z < 0.0) n *= -1.0;
+  float airborne = smoothstep(2.47,3.42,ascent);
+  float space = smoothstep(4.62,5.72,ascent);
+  vec3 light = normalize(mix(vec3(-0.77,-0.65,0.84),vec3(-0.89,-0.19,-0.64+space*0.43),airborne));
+  float curvature = sin(sheet.y * 7.86) * 0.085;
+  n = normalize(n + vec3(position.x * 0.34, position.y*0.32+curvature,0.0));
+  float direct = max(0.0, dot(n,light));
+  float shadow = occlusion(light);
+  vec3 ambient = mix(vec3(0.33,0.38,0.42),vec3(0.63,0.725,0.83),0.5 - n.y*0.44);
+  ambient *= 1.0 - 0.18*airborne + 0.095*space;
+  vec3 sun = vec3(0.63,0.53,0.39);
+  vec3 rgb = ambient + sun * (0.11 + 0.85 * direct) * (1.0 - 0.90 * shadow);
+  rgb += vec3(0.44,0.27,0.14) * max(0.0,-dot(n,light)) * (1.0-shadow);
+  rgb -= 0.055 * position.y + 0.058 * position.x;
+  rgb = min(rgb, 0.88 + 0.12 * (1.0-exp(-max(vec3(0.0),rgb-0.88)*8.33)));
+  float grain = random(floor(sheet * vec2(1230.0,2050.0))) - 0.5;
+  vec2 q = vec2(abs(sheet.x),sheet.y);
+  float crease = min(q.x,abs(q.x - q.y*0.1074)) * smoothstep(1.45,2.2,ascent)
+    + (1.0 - smoothstep(1.45,2.2,ascent));
+  crease = min(crease,abs(q.x-q.y)*0.707 + 1.0-smoothstep(0.19,0.67,ascent));
+  crease = min(crease,abs(q.x-q.y*0.4142) + 1.0-smoothstep(0.9,1.35,ascent));
+  float ridge = 0.085*exp(-crease*470.0) - 0.07*exp(-crease*84.0);
+  float rim = min(0.37-q.x, min(q.y,1.0-q.y));
+  rgb += ridge + grain * 0.027 + 0.095 * exp(-rim * 960.0);
+  float spine = exp(-q.x*19.0) * smoothstep(1.5,1.95,ascent);
+  rgb *= 1.0 - 0.23*spine - 0.068*shadow;
+  float ink = texture(printMap,vec2(sheet.x / ${sheetWidth} + 0.5,sheet.y)).a;
+  vec3 page = mix(vec3(0.902,0.922,0.929),rgb,smoothstep(0.0,0.20,ascent));
+  color = vec4(mix(page,vec3(0.094,0.161,0.188),ink * (gl_FrontFacing ? 1.0 : 0.043)),1.0);
+}`;
+
+export function createPaper(
+  gl: WebGL2RenderingContext,
+  program: WebGLProgram,
+  unit: number,
+) {
+  gl.useProgram(program);
+  gl.uniform2fv(gl.getUniformLocation(program, "paper"), uv);
+  const points = gl.getUniformLocation(program, "points");
+  const framing = gl.getUniformLocation(program, "framing");
+  const distance = gl.getUniformLocation(program, "distanceToEye");
+  const ascent = gl.getUniformLocation(program, "ascent");
+
+  gl.uniform1i(gl.getUniformLocation(program, "printMap"), unit);
+  let print: WebGLTexture | null = null;
+  return {
+    clear() {
+      if (print) gl.deleteTexture(print);
+      print = null;
+    },
+    draw(t: number, sheet: Sheet, width: number, height: number, duration: number, target?: Opening) {
+      const origin = sheet.bounds;
+      if (!print) {
+        print = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, print);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(
+          gl.TEXTURE_2D,
+          gl.TEXTURE_MIN_FILTER,
+          gl.LINEAR_MIPMAP_LINEAR,
+        );
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          sheet.print,
+        );
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
+      const gather = smooth(0, 0.84, t);
+      const lift = smooth(2.17, 3.52, t);
+      const cruise = smooth(3.22, 5.66, t);
+      const escape = target ? 0 : smooth(duration-1.63, duration-0.09, t);
+      const turn = (sin((t-3.22)*1.7)*0.74+sin((t-3.22)*2.9)*0.26) * lift * (1 - escape);
+      const span = Math.min(width * 0.86, height);
+      let x =
+        (origin.left + origin.width / 2) * (1 - gather) +
+        gather * (width / 2 + span * (0.135 * escape - 0.11 * turn));
+      let y =
+        (origin.top + origin.height / 2) * (1 - gather) +
+        gather * height * (0.5 - 0.056 * turn - 0.31 * escape);
+      let size =
+        (origin.width / sheetWidth) * (1 - gather) +
+        gather *
+          Math.min(width * 0.88, height * 0.54) *
+          (1 - 0.385 * lift - 0.235 * cruise) *
+          (1 - escape);
+
+      let depth = 0;
+      if (target) {
+        const a = target.approach;
+        const align = smooth(0.22,0.909,a);
+        const inside = smooth(.934,1,a);
+        const aimX=target.x+(target.x2-target.x)*inside;
+        const aimY=target.y+(target.y2-target.y)*inside;
+        x += (width*aimX-x)*align;
+        y += (height*aimY-y)*align + sin(PI*a)*height*0.115*(1-align);
+        const focalLength = target.size * width * target.depth / 11.7;
+        const follow = focalLength/size;
+        const departure = smooth(0.715,0.942,a)**2;
+        depth = follow + (Math.min(23,target.depth)-follow)*departure + inside*(target.depth2-target.depth);
+        size = focalLength/depth;
+      }
+      gl.useProgram(program);
+      gl.uniform1f(distance,depth);
+      gl.uniform1f(ascent, t);
+      gl.uniform3fv(points, foldPaper(t,duration));
+      gl.uniform4f(
+        framing,
+        (2 * x) / width - 1,
+        1 - (2 * y) / height,
+        (2 * size) / width,
+        (-2 * size) / height,
+      );
+      gl.enable(gl.DEPTH_TEST);
+      if (!target) gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLE_FAN, 0, count);
+      gl.disable(gl.DEPTH_TEST);
+    },
+  };
 }

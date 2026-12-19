@@ -23,9 +23,9 @@ export function LogoMark({ className, inverted = false }: LogoMarkProps) {
 
 export function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <LogoMark className="h-[18px] w-auto" inverted={inverted} />
-      <span className="text-[19px] font-bold tracking-[-0.03em]">Scope</span>
+    <span className="inline-flex items-center gap-[9px]">
+      <LogoMark className="h-[20px] w-auto" inverted={inverted} />
+      <span className="text-[23px] font-bold tracking-[-0.05em]">Scope</span>
     </span>
   );
 }

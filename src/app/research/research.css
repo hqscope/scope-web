@@ -29,7 +29,8 @@
   display: none;
 }
 
-.neuro-scene:target .neuro-aerial {
+.neuro-scene:target:not(:has(.neuro-confirmation[data-complete="true"]))
+  .neuro-aerial {
   display: block;
 }
 
@@ -126,55 +127,74 @@
   text-shadow: none;
 }
 
+.neuro-scene .neuro-confirmation[data-complete="true"] ~ .neuro-header {
+  color: #20292c;
+  text-shadow: none;
+}
+
 .neuro-form {
+  position: relative;
   pointer-events: auto;
   width: min(100%, 390px);
   display: grid;
   gap: 10px;
 }
 
-.neuro-glider,
-.neuro-confirmation {
-  position: fixed;
+.neuro-sheet {
+  position: absolute;
   inset: 0;
-  pointer-events: none;
+  z-index: 1;
   width: 100%;
   height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  background: #e6ebed;
+}
+
+.neuro-confirmation ~ .neuro-header .neuro-join,
+.neuro-confirmation ~ .neuro-header .neuro-back {
+  display: none;
 }
 
 .neuro-confirmation {
-  display: none;
-  background: #02050b url("./orbit.webp") center / cover;
+  position: absolute;
+  pointer-events: none;
+}
+
+.neuro-confirmation[data-complete="false"] {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--edge) var(--edge) 12vh;
   text-align: center;
-  padding: var(--edge);
-}
-
-.neuro-scene:target .neuro-confirmation {
-  display: grid;
-  place-items: center;
-}
-
-.neuro-canvas:not([hidden]) ~ .neuro-confirmation {
-  background: none;
-}
-
-.neuro-confirmation div {
-  margin-bottom: 12vh;
-  transition: opacity 0.7s;
-}
-
-.neuro-canvas[data-playing="true"]:not([data-arrived])
-  ~ .neuro-confirmation
-  div {
+  color: white;
   opacity: 0;
+  transition: opacity 0.55s;
 }
 
-.neuro-canvas[data-arrived] ~ .neuro-pause {
-  display: none;
+.neuro-canvas[data-arrived] ~ .neuro-confirmation {
+  opacity: 1;
+}
+
+.neuro-confirmation[data-complete="true"] {
+  top: var(--edge);
+  right: var(--edge);
+  text-align: right;
+  color: #20292c;
+}
+
+.neuro-confirmation p {
+  opacity: 0.82;
+}
+
+.neuro-confirmation h2 {
+  font-weight: 500;
 }
 
 .neuro-application h2,
-.neuro-confirmation h2 {
+.neuro-confirmation[data-complete="false"] h2 {
   font-size: 21px;
   font-weight: 500;
   line-height: 1.25;
@@ -278,6 +298,11 @@
 }
 
 @media (max-width: 740px) {
+  .neuro-confirmation[data-complete="true"] {
+    top: calc(var(--edge) + 72px);
+    left: var(--edge);
+    text-align: left;
+  }
   .neuro-application {
     justify-content: center;
     padding-inline: var(--edge);
@@ -301,7 +326,17 @@
   }
 }
 
+@keyframes neuro-thank-you {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .neuro-confirmation[data-complete="true"] {
+    animation: neuro-thank-you 0.55s ease-out;
+  }
   .neuro-application {
     transition:
       opacity 0.85s,
@@ -312,4 +347,60 @@
     transform: translateY(16px);
     visibility: hidden;
   }
+}
+
+.neuro-place {
+  position: fixed;
+  left: var(--edge);
+  bottom: var(--edge);
+  display: grid;
+  gap: 4px;
+  text-shadow: 0 1px 5px #071d26, 0 0 20px #0009;
+  color: white;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .36s, visibility .36s;
+}
+
+.neuro-place small {
+  font-size: 10px;
+}
+
+.neuro-place a:hover {
+  text-decoration: underline;
+}
+
+.neuro-canvas[data-city] ~ .neuro-place {
+  visibility: visible;
+  opacity: 1;
+}
+
+.neuro-canvas[data-route] ~ .neuro-confirmation[data-complete="false"] {
+  justify-content: flex-start;
+  align-items: flex-end;
+  text-align: right;
+  text-shadow: 0 1px 4px #071d26, 0 0 25px #0008;
+}
+
+@media (max-width: 740px) {
+  .neuro-canvas[data-route] ~ .neuro-confirmation[data-complete="false"] {
+    align-items: flex-start;
+    padding-top: calc(var(--edge) + 72px);
+    text-align: left;
+  }
+}
+
+.neuro-confirmation[data-complete="false"] ~ .neuro-header {
+  opacity: 0;
+  visibility: hidden;
+}
+.neuro-canvas[data-route] ~ .neuro-confirmation[data-complete="false"] {
+  background: radial-gradient(ellipse 600px 180px at right top,#10191699,transparent);
+}
+@media (max-width: 740px) {
+ .neuro-canvas[data-route] ~ .neuro-confirmation[data-complete="false"] {
+   padding-top:var(--edge);
+   background:linear-gradient(#061217a8, transparent 156px);
+ }
+ .neuro-place {max-width:calc(100vw - 78px);}
 }

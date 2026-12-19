@@ -113,7 +113,7 @@ export default function WaitlistForm() {
             <div className="mt-2.5 flex flex-col gap-3 sm:flex-row">
               <input
                 id="aw-waitlist-email"
-                className="h-12 w-full min-w-0 rounded-full sm:flex-1 bg-paper px-5 text-[16px] text-ink ring-1 ring-inset ring-[#d6d0c7] transition-shadow placeholder:text-stone/70 hover:ring-stone/60 focus:ring-2 focus:ring-ink aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red"
+                className="h-12 w-full min-w-0 rounded-full sm:flex-1 bg-paper px-5 text-[16px] text-ink ring-1 ring-inset ring-[#d6d0c7] transition-shadow placeholder:text-stone hover:ring-stone/60 focus:ring-2 focus:ring-ink aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red"
                 name="email"
                 type="email"
                 required
@@ -140,7 +140,7 @@ export default function WaitlistForm() {
               </div>
               <button
                 type="submit"
-                className={`${buttonClasses("primary", "lg")} shrink-0 disabled:cursor-progress disabled:opacity-60`}
+                className={`${buttonClasses("ink", "lg")} shrink-0 disabled:cursor-progress disabled:opacity-60`}
                 disabled={phase === "submitting"}
                 aria-busy={phase === "submitting" || undefined}
               >

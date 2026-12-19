@@ -1,58 +1,147 @@
 "use client";
 
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useRef, useState, type FormEvent } from "react";
+import { sheetWidth, type Sheet } from "./glider";
 import { submitApplication } from "./submit";
 
-async function gather(form: HTMLFormElement, bounds: DOMRect) {
-  const easing = "cubic-bezier(.65,0,.23,1)";
-  const fields = Array.from(form.children).filter(
-    (child) => child.clientHeight > 1,
+async function printApplication(
+  form: HTMLFormElement,
+  page: HTMLCanvasElement,
+) {
+  const rect = form.getBoundingClientRect();
+  const ink = page.getContext("2d");
+  if (!ink || !rect.width || !rect.height) return null;
+
+  const width = Math.min(
+    rect.width,
+    innerHeight * sheetWidth * 0.6,
+    innerWidth * 0.76,
   );
-  const rows = fields.map((child, index) => {
-    const rect = child.getBoundingClientRect();
-    const y = bounds.top + bounds.height / 2 - rect.top - rect.height / 2;
-    return child.animate(
-      [
-        { transform: "none", opacity: 1 },
-        { transform: `translateY(${y}px) scale(0.76)`, opacity: 0 },
-      ],
-      { duration: 410, delay: index * 14, easing, fill: "both" },
+  const height = width / sheetWidth;
+  const center = rect.top + rect.height / 2;
+  const lift =
+    Math.max(
+      height / 2 + 16,
+      Math.min(innerHeight - height / 2 - 16, center - 18),
+    ) - center;
+  const drift = (innerWidth / 2 - rect.left - rect.width / 2) * 0.14;
+  const timing: KeyframeAnimationOptions = {
+    duration: 590,
+    easing: "cubic-bezier(.5,0,.32,1)",
+    fill: "forwards",
+  };
+
+  const animations: Animation[] = [];
+  ink.fillStyle = "#182930";
+  ink.font = "500 30px Helvetica Neue, Arial, sans-serif";
+  ink.fillText("Scope Neuro", 64, 89);
+  ink.globalAlpha = 0.28;
+  ink.fillRect(64, 116, page.width - 128, 1);
+  let baseline = 176;
+  for (const label of form.querySelectorAll("label")) {
+    const field = label.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+      "input, textarea",
     );
-  });
-  const sheet = form.animate(
-    [
-      {
-        transform: "none",
-        backgroundColor: "transparent",
-        borderRadius: "10px",
-      },
-      {
-        transform: `scaleY(${bounds.width / (0.74 * bounds.height)})`,
-        backgroundColor: "#e5ebed",
-        borderRadius: "0",
-      },
-    ],
-    { duration: 550, easing, fill: "both" },
+    if (!field?.value || !label.clientHeight) continue;
+    const rows = field instanceof HTMLTextAreaElement ? field.rows + 1 : 1;
+    const box = field.getBoundingClientRect();
+    const dx = rect.left + (64 / page.width) * rect.width - box.left;
+    const dy =
+      rect.top + ((baseline + 32) / page.height) * rect.height - box.top - 15;
+    animations.push(
+      label.animate(
+        [
+          { transform: "none" },
+          {
+            transform: `translate(${dx}px, ${dy}px)`,
+            backgroundColor: "transparent",
+            borderColor: "transparent",
+            color: "#182930",
+          },
+        ],
+        timing,
+      ),
+    );
+    ink.globalAlpha = 0.58;
+    ink.font = "18px Helvetica Neue, Arial, sans-serif";
+    ink.fillText(label.querySelector("span")?.textContent ?? "", 64, baseline);
+    ink.globalAlpha = 0.92;
+    ink.font = "23px Helvetica Neue, Arial, sans-serif";
+    let text = field.value.trim().replace(/\s+/g, " ");
+    for (let i = 1; text && i <= rows; i++) {
+      let end = Math.min(text.length, 78);
+      while (
+        end &&
+        ink.measureText(text.slice(0, end)).width > page.width - 140
+      )
+        end--;
+      if (end < text.length && i < rows) {
+        const space = text.lastIndexOf(" ", end);
+        if (space > 0) end = space;
+      }
+      const clipped = end < text.length && i === rows;
+      ink.fillText(
+        text.slice(0, end) + (clipped ? "…" : ""),
+        64,
+        baseline + 32 * i,
+      );
+      text = text.slice(end).trimStart();
+    }
+    baseline += 78 + rows * 32;
+  }
+
+  for (const control of form.querySelectorAll("h2, summary, button, p")) {
+    animations.push(
+      control.animate(
+        [{ opacity: 1 }, { opacity: 0, offset: 0.48 }, { opacity: 0 }],
+        timing,
+      ),
+    );
+  }
+  animations.push(
+    form.animate(
+      [
+        {
+          transform: "none",
+          backgroundColor: "transparent",
+          borderRadius: "10px",
+        },
+        { backgroundColor: "#e6ebed", offset: 0.7 },
+        {
+          transform: `translate(${drift}px,${lift}px) scale(${width / rect.width}, ${height / rect.height})`,
+          backgroundColor: "#e6ebed",
+          borderRadius: "0",
+        },
+      ],
+      timing,
+    ),
+    page.animate(
+      [{ opacity: 0 }, { opacity: 0, offset: 0.52 }, { opacity: 1 }],
+      timing,
+    ),
   );
-  const animations = [...rows, sheet];
   await Promise.allSettled(animations.map((animation) => animation.finished));
-  animations.forEach((animation) => animation.cancel());
+  return { bounds: page.getBoundingClientRect(), print: page };
 }
 
 export default function Application({
   onSent,
 }: {
-  onSent: (origin: DOMRect) => void;
+  onSent: (sheet: Sheet | null) => void;
 }) {
   const [result, action] = useActionState(
     submitApplication,
     undefined,
     "/research#join",
   );
+  const page = useRef<HTMLCanvasElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(result ?? null);
 
-  if (result === null) return <h2 role="status">Application received.</h2>;
+  if (result === null)
+    return (
+      <h2 role="status">Application submitted. Thank you for applying.</h2>
+    );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,19 +161,14 @@ export default function Application({
       setPending(false);
       return;
     }
-    const bounds = form.getBoundingClientRect();
-    if (
-      bounds.width &&
-      document.querySelector('.neuro-canvas[data-playing="true"]')
-    ) {
-      await gather(form, bounds);
-    }
-    if (location.hash === "#join") {
-      onSent(bounds);
-    } else {
-      form.reset();
-      setPending(false);
-    }
+    const animated =
+      location.hash === "#join" &&
+      document.querySelector('.neuro-canvas[data-playing="true"]');
+    const sheet =
+      animated && page.current
+        ? await printApplication(form, page.current)
+        : null;
+    onSent(sheet);
   }
 
   return (
@@ -176,6 +260,13 @@ export default function Application({
         {pending ? "Sending…" : "Send application"}
       </button>
       <p>We’ll use your details to review your application and get in touch.</p>
+      <canvas
+        ref={page}
+        width={740}
+        height={1000}
+        aria-hidden="true"
+        className="neuro-sheet"
+      />
     </form>
   );
 }

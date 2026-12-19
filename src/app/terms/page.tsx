@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import JsonLd from "@/components/seo/JsonLd";
-import ArticleShell, { type OutlineItem } from "@/components/site/ArticleShell";
+import ArticleShell from "@/components/site/ArticleShell";
+import { termsOutline } from "@/lib/legal-outlines";
 import PageHead from "@/components/site/PageHead";
 import PageShell from "@/components/site/PageShell";
 import { publicPageMetadata } from "@/lib/seo";
@@ -42,76 +43,7 @@ const highlights = [
   },
 ];
 
-const outline: OutlineItem[] = [
-  {
-    id: "who-we-are-and-what-these-terms-cover",
-    label: "1. Who we are and what these Terms cover",
-  },
-  {
-    id: "who-can-use-the-service",
-    label: "2. Who can use the Service",
-  },
-  {
-    id: "what-the-service-is",
-    label: "3. What the Service is",
-  },
-  {
-    id: "your-account",
-    label: "4. Your account",
-  },
-  {
-    id: "your-content",
-    label: "5. Your content",
-  },
-  {
-    id: "academic-integrity",
-    label: "6. Academic integrity",
-  },
-  {
-    id: "ai-features",
-    label: "7. AI features",
-  },
-  {
-    id: "acceptable-use",
-    label: "8. Acceptable use",
-  },
-  {
-    id: "third-party-services-and-platforms",
-    label: "9. Third-party services and platforms",
-  },
-  {
-    id: "intellectual-property-and-license-to-you",
-    label: "10. Intellectual property and license to you",
-  },
-  {
-    id: "disclaimers",
-    label: "11. Disclaimers",
-  },
-  {
-    id: "limitation-of-liability",
-    label: "12. Limitation of liability",
-  },
-  {
-    id: "indemnification",
-    label: "13. Indemnification",
-  },
-  {
-    id: "termination",
-    label: "14. Termination",
-  },
-  {
-    id: "changes-to-the-service-and-these-terms",
-    label: "15. Changes to the Service and these Terms",
-  },
-  {
-    id: "governing-law",
-    label: "16. Governing law",
-  },
-  {
-    id: "contact-us",
-    label: "17. Contact us",
-  },
-];
+
 
 export default function TermsPage() {
   return (
@@ -169,7 +101,7 @@ export default function TermsPage() {
           </div>
         </div>
 
-        <ArticleShell outline={outline}>
+        <ArticleShell outline={termsOutline}>
           <h2 id="who-we-are-and-what-these-terms-cover">
             1. Who we are and what these Terms cover
           </h2>

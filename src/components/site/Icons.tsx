@@ -23,14 +23,6 @@ function Svg({ children, className, size = 20 }: IconProps & { children: React.R
   );
 }
 
-export function MenuIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M4 8h16M4 16h11" />
-    </Svg>
-  );
-}
-
 export function CloseIcon(props: IconProps) {
   return (
     <Svg {...props}>

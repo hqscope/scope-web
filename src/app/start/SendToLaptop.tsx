@@ -1,7 +1,7 @@
 "use client";
 
 import { track } from "@vercel/analytics";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { buttonClasses } from "@/components/buttons";
 
@@ -11,22 +11,11 @@ import { buttonClasses } from "@/components/buttons";
  * their laptop: the share sheet where there is one (AirDrop, Messages, email
  * to self), otherwise a copy to the clipboard.
  */
-export default function SendToLaptop({
-  url,
-  className = "",
-}: {
-  url: string;
-  className?: string;
-}) {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2500);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
+export default function SendToLaptop({url}:{url:string}) {
+  const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
 
   async function send() {
+    setStatus("idle");
     track("send_to_laptop", { page: window.location.pathname });
 
     if (typeof navigator.share === "function") {
@@ -45,15 +34,21 @@ export default function SendToLaptop({
 
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
+      setStatus("copied");
     } catch {
-      // No share sheet and no clipboard: leave the button as it is.
+      setStatus("manual");
     }
   }
 
   return (
-    <button type="button" onClick={send} className={`${buttonClasses("primary", "lg")} ${className}`}>
-      <span aria-live="polite">{copied ? "Link copied" : "Send this to my laptop"}</span>
-    </button>
+    <div>
+      <button type="button" onClick={send} className={buttonClasses("ink","md")}>
+        Send this to my laptop
+      </button>
+      <div role="status" className="mt-2">
+        {status === "copied" && "Link copied"}
+        {status === "manual" && <p>Copy this link <span className="block select-all wrap-anywhere text-ink">{url}</span></p>}
+      </div>
+    </div>
   );
 }

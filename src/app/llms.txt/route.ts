@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { comparePath, comparisons } from "@/lib/compare";
 import { guidePath, guides } from "@/lib/guides";
+import { publicPages } from "@/lib/public-pages";
 import {
   articlePath,
   formatArticleDate,
@@ -40,33 +41,8 @@ const liveUsersDate = formatArticleDate(VERIFIED_ON);
 // /feed.xml carry the rest. Raise to newsroomArticles.length to list all.
 const NEWSROOM_LISTING_LIMIT = 15;
 
-// Hand-listed public routes. Comparisons, guides, and newsroom posts come
-// from their registries so this file cannot drift from the sitemap.
-const staticPages: { path: string; label: string }[] = [
-  { path: "/", label: "Home" },
-  { path: "/products/extension", label: "Scope for Canvas" },
-  { path: "/products/lectra", label: "Lectra Notes" },
-  { path: "/products/lectra/notebooks", label: "Python notebooks on iPad" },
-  { path: "/products/lectra/code", label: "Terminal, Git, and SSH on iPad" },
-  { path: "/products/polya", label: "Polya" },
-  { path: "/mcp", label: "Scope in Claude, ChatGPT, and other AI assistants" },
-  { path: "/mac", label: "Lectra for Mac" },
-  { path: "/compare", label: "Comparisons" },
-  { path: "/guides", label: "Guides" },
-  { path: "/press", label: "Press kit" },
-  { path: "/about", label: "About Scope" },
-  { path: "/careers", label: "Careers" },
-  { path: "/direction", label: "Mission" },
-  { path: "/research", label: "Scope Neuro" },
-  { path: "/support", label: "Support" },
-  { path: "/support/lectra", label: "Lectra Notes support" },
-  { path: "/privacy", label: "Privacy policy" },
-  { path: "/terms", label: "Terms" },
-  { path: "/newsroom", label: "Newsroom" },
-];
-
 const pagesSection = [
-  staticPages.map((page) => `- ${page.path} — ${page.label}`).join("\n"),
+  publicPages.map((page) => `- ${page.path} — ${page.title}`).join("\n"),
   "",
   "Comparisons (each names where the competitor wins, with a dated methodology note):",
   comparisons.map((item) => `- ${comparePath(item)} — ${item.title}`).join("\n"),
