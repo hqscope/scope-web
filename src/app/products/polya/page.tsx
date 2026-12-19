@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 import Link from "next/link";
 import { PolyaButton } from "@/components/buttons";
-import { DeskPage, DeskSection, DetailsList, GuideLink, ProductQuestions } from "@/components/desk/DeskPage";
+import {
+  DeskPage,
+  DeskSection,
+  DetailsList,
+  GuideLink,
+  ProductQuestions,
+} from "@/components/desk/DeskPage";
 import problem from "@/components/desk/problem.webp";
 import { publicPageMetadata } from "@/lib/seo";
 import { products, site } from "@/lib/site";
@@ -29,7 +35,15 @@ export const metadata: Metadata = publicPageMetadata({
 const features = [
   {
     title: "Add a course",
-    body: <>Bring in a Canvas course with <Link className="link" href={products.extension.href}>Scope for Canvas</Link>, link a class website, or upload slides, photos, and lecture transcripts.</>,
+    body: (
+      <>
+        Bring in a Canvas course with{" "}
+        <Link className="link" href={products.extension.href}>
+          Scope for Canvas
+        </Link>
+        , link a class website, or upload slides, photos, and lecture transcripts.
+      </>
+    ),
   },
   {
     title: "Choose how to study",
@@ -55,25 +69,25 @@ const features = [
 ];
 
 const faqs: FaqEntry[] = [
-    {
-      question: "Can Polya be wrong?",
-      answer:
-        "Yes. Polya is an AI tutor, and its answers can be wrong. Every answer that uses your course shows its sources, so you can open the page and check.",
-    },
-    {
-      question: "Will Polya just give me the answers?",
-      answer:
-        "Not by default. In Guided mode, Polya starts with hints and holds the full solution until you've had a go. You choose each course's mode, and your syllabus and your school's honor code decide what help is allowed.",
-    },
-    {
-      question: "Can my instructor set the study mode?",
-      answer: "No. Study modes are your own choice for each course.",
-    },
-    {
-      question: "Does ChatGPT or Claude have to follow my study mode?",
-      answer:
-        "Polya tells the assistant which mode you chose and asks it to check again for each new question. Polya can't force another company's assistant to follow it, so if one goes past your mode, remind it to check the course's study rules.",
-    },
+  {
+    question: "Can Polya be wrong?",
+    answer:
+      "Yes. Polya is an AI tutor, and its answers can be wrong. Every answer that uses your course shows its sources, so you can open the page and check.",
+  },
+  {
+    question: "Will Polya just give me the answers?",
+    answer:
+      "Not by default. In Guided mode, Polya starts with hints and holds the full solution until you've had a go. You choose each course's mode, and your syllabus and your school's honor code decide what help is allowed.",
+  },
+  {
+    question: "Can my instructor set the study mode?",
+    answer: "No. Study modes are your own choice for each course.",
+  },
+  {
+    question: "Does ChatGPT or Claude have to follow my study mode?",
+    answer:
+      "Polya tells the assistant which mode you chose and asks it to check again for each new question. Polya can't force another company's assistant to follow it, so if one goes past your mode, remind it to check the course's study rules.",
+  },
 ];
 
 export default function PolyaPage() {
@@ -83,7 +97,12 @@ export default function PolyaPage() {
       title={products.polya.name}
       image={problem}
       description="An AI tutor that reads along with you. Ask about a slide, get a hint on a problem, or practice for an exam."
-      actions={<><PolyaButton variant="ink" /><GuideLink href={`${site.docsUrl}/polya/overview`} /></>}
+      actions={
+        <>
+          <PolyaButton variant="primary" />
+          <GuideLink href={`${site.docsUrl}/polya/overview`} />
+        </>
+      }
     >
       <JsonLd
         data={[

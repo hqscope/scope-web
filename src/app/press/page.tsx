@@ -117,10 +117,16 @@ export default function PressPage() {
       title="Press kit"
       image={camera}
       description="Logos, screenshots, and background for anyone writing about Scope. For questions or an interview, email us."
-      actions={<>
-        <a className="link" href="#assets">Browse assets</a>
-        <a className="link wrap-anywhere" href={mailto}>{SUPPORT_EMAIL}</a>
-      </>}
+      actions={
+        <>
+          <a className="link" href="#assets">
+            Browse assets
+          </a>
+          <a className="link wrap-anywhere" href={mailto}>
+            {SUPPORT_EMAIL}
+          </a>
+        </>
+      }
     >
       <JsonLd
         data={breadcrumbSchema([
@@ -135,16 +141,28 @@ export default function PressPage() {
             {brandAssets.map((asset) => (
               <li className="min-w-0" key={asset.path}>
                 <a href={asset.path} download className="group block">
-                  <div className={`flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[18px] p-7 ${asset.dark ? "bg-ink" : "bg-wash"}`}>
-                    <Image src={asset.path} alt="" width={asset.width} height={asset.height}
+                  <div
+                    className={`flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[18px] p-7 ${asset.dark ? "bg-ink" : "bg-wash"}`}
+                  >
+                    <Image
+                      src={asset.path}
+                      alt=""
+                      width={asset.width}
+                      height={asset.height}
                       sizes="(max-width: 640px) 85vw, (max-width: 768px) 45vw, 275px"
                       unoptimized={asset.path.endsWith(".svg")}
-                      className="h-full w-full object-contain transition-transform group-hover:scale-105"/>
+                      className="h-full w-full object-contain transition-transform group-hover:scale-105"
+                    />
                   </div>
                   <span className="mt-3 block text-[15px] font-medium wrap-anywhere group-hover:text-red">
-                    {asset.path.replace("/brand/", "")}
+                    {asset.title}{" "}
+                    <span className="text-[13px] text-stone">
+                      {asset.path.endsWith(".svg") ? "SVG" : "PNG"}
+                    </span>
                   </span>
-                  <span className="mt-1 block text-[14px] leading-relaxed text-stone">{asset.description}</span>
+                  <span className="mt-1 block text-[14px] leading-relaxed text-stone">
+                    {asset.description}
+                  </span>
                 </a>
               </li>
             ))}
@@ -158,7 +176,8 @@ export default function PressPage() {
             aria-label={`Scope fact sheet, checked ${storeFactsOn}`}
           >
             <FactRow term="Operator">
-              Noel Jubil Sason, an individual developer. Scope is not incorporated. Formerly Canvascope, renamed July 2026.{" "}
+              Noel Jubil Sason, an individual developer. Scope is not incorporated. Formerly
+              Canvascope, renamed July 2026.{" "}
               <Link href="/newsroom/canvascope-is-now-scope" className="link">
                 Read the announcement
               </Link>
@@ -193,13 +212,11 @@ export default function PressPage() {
                 </li>
               </ul>
               <p className="mt-3 text-[14px] leading-[1.55] text-stone">
-                Versions as listed on the Chrome Web Store and the App Store on{" "}
-                {storeFactsOn}.
+                Versions as listed on the Chrome Web Store and the App Store on {storeFactsOn}.
               </p>
             </FactRow>
             <FactRow term="People using it">
-              {peopleCount} across Scope and {LECTRA_PRODUCT_NAME}, counted by hand on{" "}
-              {countedOn}.{" "}
+              {peopleCount} across Scope and {LECTRA_PRODUCT_NAME}, counted by hand on {countedOn}.{" "}
               <Link href="/newsroom/how-we-count-people-using-scope" className="link">
                 How we count
               </Link>
@@ -221,8 +238,8 @@ export default function PressPage() {
             </FactRow>
             <FactRow term="Pricing">Free. No subscription.</FactRow>
             <FactRow term="Privacy">
-              Search and indexing run entirely on your device. Optional cloud features are
-              clearly marked.{" "}
+              Search and indexing run entirely on your device. Optional cloud features are clearly
+              marked.{" "}
               <Link href="/privacy" className="link">
                 Privacy policy
               </Link>
@@ -243,34 +260,55 @@ export default function PressPage() {
       </div>
       <div id="definitions">
         <DeskSection id="definitions-title" title="Product descriptions">
-          <DetailsList items={[
-            {title:SCOPE_PRODUCT_NAME, body:SCOPE_DEFINITION},
-            {title:LECTRA_PRODUCT_NAME, body:LECTRA_DEFINITION},
-          ]}/>
+          <DetailsList
+            items={[
+              { title: SCOPE_PRODUCT_NAME, body: SCOPE_DEFINITION },
+              { title: LECTRA_PRODUCT_NAME, body: LECTRA_DEFINITION },
+            ]}
+          />
         </DeskSection>
       </div>
       <div id="boilerplates">
         <DeskSection id="boilerplates-title" title="Boilerplates">
-          <BoilerplateGroup id="boilerplates-scope" name={SCOPE_PRODUCT_NAME} items={scopeBoilerplates}/>
-          <BoilerplateGroup id="boilerplates-lectra" name={LECTRA_PRODUCT_NAME} items={lectraBoilerplates}/>
+          <BoilerplateGroup
+            id="boilerplates-scope"
+            name={SCOPE_PRODUCT_NAME}
+            items={scopeBoilerplates}
+          />
+          <BoilerplateGroup
+            id="boilerplates-lectra"
+            name={LECTRA_PRODUCT_NAME}
+            items={lectraBoilerplates}
+          />
         </DeskSection>
       </div>
       <div id="naming">
         <DeskSection id="naming-title" title="Names and trademarks">
-          <DetailsList items={namingRules.map(({name,rule}) => ({title:name,body:rule}))}/>
+          <DetailsList items={namingRules.map(({ name, rule }) => ({ title: name, body: rule }))} />
         </DeskSection>
       </div>
       <div id="coverage">
         <DeskSection id="coverage-title" title="Coverage and corrections">
           <p className="max-w-[62ch] text-[17px] leading-relaxed text-stone">
-            We don’t pay for coverage, exchange links, or offer review copies in return for a particular verdict.
-            Our <Link href="/compare" className="link">comparisons</Link> include sources and dates.
-            If you spot a mistake, <a href={mailto} className="link">let us know</a> so we can correct it.
+            We don’t pay for coverage, exchange links, or offer review copies in return for a
+            particular verdict. Our{" "}
+            <Link href="/compare" className="link">
+              comparisons
+            </Link>{" "}
+            include sources and dates. If you spot a mistake,{" "}
+            <a href={mailto} className="link">
+              let us know
+            </a>{" "}
+            so we can correct it.
           </p>
           <p id="contact" className="mt-6 text-[15px]">
-            <a id="contact-title" className="link" href={mailto}>Contact Scope</a>
+            <a id="contact-title" className="link" href={mailto}>
+              Contact Scope
+            </a>
             {" · "}
-            <Link href="/newsroom" className="link">Newsroom</Link>
+            <Link href="/newsroom" className="link">
+              Newsroom
+            </Link>
           </p>
         </DeskSection>
       </div>
@@ -287,26 +325,24 @@ function FactRow({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
-function BoilerplateGroup({
-  id,
-  name,
-  items,
-}: {
-  id: string;
-  name: string;
-  items: Boilerplate[];
-}) {
+function BoilerplateGroup({ id, name, items }: { id: string; name: string; items: Boilerplate[] }) {
   return (
     <div className="mt-8">
-      <h3 id={id} className="mb-3 text-[19px] font-[550] tracking-[-0.02em]">{name}</h3>
+      <h3 id={id} className="mb-3 text-[19px] font-[550] tracking-[-0.02em]">
+        {name}
+      </h3>
       <div className="divide-y divide-line border-y border-line">
         {items.map((item) => (
           <details key={item.words} className="group">
             <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between text-[15px] font-medium text-stone group-open:text-ink hover:text-ink [&::-webkit-details-marker]:hidden">
               {item.words} words
-              <span aria-hidden="true" className="text-xl group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="text-xl group-open:rotate-45">
+                +
+              </span>
             </summary>
-            <p className="max-w-[70ch] pb-6 text-[16px] leading-relaxed text-ink-soft">{item.text}</p>
+            <p className="max-w-[70ch] pb-6 text-[16px] leading-relaxed text-ink-soft">
+              {item.text}
+            </p>
           </details>
         ))}
       </div>

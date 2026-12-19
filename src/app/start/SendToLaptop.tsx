@@ -11,7 +11,7 @@ import { buttonClasses } from "@/components/buttons";
  * their laptop: the share sheet where there is one (AirDrop, Messages, email
  * to self), otherwise a copy to the clipboard.
  */
-export default function SendToLaptop({url}:{url:string}) {
+export default function SendToLaptop({ url }: { url: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
 
   async function send() {
@@ -42,12 +42,16 @@ export default function SendToLaptop({url}:{url:string}) {
 
   return (
     <div>
-      <button type="button" onClick={send} className={buttonClasses("ink","md")}>
+      <button type="button" onClick={send} className={buttonClasses("primary", "md")}>
         Send this to my laptop
       </button>
       <div role="status" className="mt-2">
         {status === "copied" && "Link copied"}
-        {status === "manual" && <p>Copy this link <span className="block select-all wrap-anywhere text-ink">{url}</span></p>}
+        {status === "manual" && (
+          <p>
+            Copy this link <span className="block select-all wrap-anywhere text-ink">{url}</span>
+          </p>
+        )}
       </div>
     </div>
   );

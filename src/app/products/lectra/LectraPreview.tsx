@@ -18,7 +18,8 @@ const screens = [
     title: "Library",
     image: library,
     alt: "Lectra’s iPad library with a Scope Inbox, course folders, notebooks, and recent PDFs.",
-    caption: "Keep your readings and notebooks together. Search the text in a PDF or your own handwriting.",
+    caption:
+      "Keep your readings and notebooks together. Search the text in a PDF or your own handwriting.",
   },
   editorScreenshot,
 ] as const;
@@ -28,7 +29,11 @@ export default function LectraPreview() {
   const screen = screens[active];
 
   return (
-    <section id="features" aria-label="Inside Lectra Notes" className="flex flex-col items-center gap-6">
+    <section
+      id="features"
+      aria-label="Inside Lectra Notes"
+      className="flex flex-col items-center gap-6"
+    >
       <Picker
         label="Lectra screenshots"
         choices={screens.map((item) => item.title)}

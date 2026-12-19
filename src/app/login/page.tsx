@@ -81,11 +81,19 @@ export default async function LoginPage({
       {user ? (
         <>
           {user.email && <p className="wrap-anywhere text-stone">Signed in as {user.email}.</p>}
-          <Link href={nextPath} className={buttonClasses("ink", "lg")}>Continue</Link>
+          <Link href={nextPath} className={buttonClasses("primary", "lg")}>
+            Continue
+          </Link>
           <p className="text-[15px] leading-relaxed text-stone">
             To switch accounts, sign out from Settings in{" "}
-            <Link href="/products/extension" className="link">Scope for Canvas</Link> or{" "}
-            <Link href="/products/lectra" className="link">Lectra Notes</Link>.
+            <Link href="/products/extension" className="link">
+              Scope for Canvas
+            </Link>{" "}
+            or{" "}
+            <Link href="/products/lectra" className="link">
+              Lectra Notes
+            </Link>
+            .
           </p>
         </>
       ) : (
@@ -93,13 +101,27 @@ export default async function LoginPage({
           <p className="max-w-[38ch] text-[17px] leading-relaxed text-balance text-stone">
             Use the same Google account in Chrome and Lectra Notes to send files between devices.
           </p>
-          {errorMessage && <p className="text-[15px] text-red-deep" role="alert">{errorMessage}</p>}
-          <a href={`/auth/login?next=${encodeURIComponent(nextPath)}`} className={buttonClasses("ink", "lg")}>
+          {errorMessage && (
+            <p className="text-[15px] text-red-deep" role="alert">
+              {errorMessage}
+            </p>
+          )}
+          <a
+            href={`/auth/login?next=${encodeURIComponent(nextPath)}`}
+            className={buttonClasses("primary", "lg")}
+          >
             Continue with Google
           </a>
           <p className="max-w-[42ch] text-[15px] leading-relaxed text-balance text-stone">
-            You can <Link className="link" href="/products/extension">search courses</Link> and{" "}
-            <Link className="link" href="/products/lectra">take notes</Link> without signing in.
+            You can{" "}
+            <Link className="link" href="/products/extension">
+              search courses
+            </Link>{" "}
+            and{" "}
+            <Link className="link" href="/products/lectra">
+              take notes
+            </Link>{" "}
+            without signing in.
           </p>
         </>
       )}

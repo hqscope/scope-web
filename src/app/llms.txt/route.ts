@@ -3,11 +3,7 @@ import { NextResponse } from "next/server";
 import { comparePath, comparisons } from "@/lib/compare";
 import { guidePath, guides } from "@/lib/guides";
 import { publicPages } from "@/lib/public-pages";
-import {
-  articlePath,
-  formatArticleDate,
-  newsroomArticles,
-} from "@/lib/newsroom";
+import { articlePath, formatArticleDate, newsroomArticles } from "@/lib/newsroom";
 import {
   CHROME_WEB_STORE_URL,
   LECTRA_APP_STORE_URL,
@@ -21,12 +17,7 @@ import {
   SCOPE_EXTENSION_VERSION,
   STORE_FACTS_VERIFIED_ON,
 } from "@/lib/siteRelease";
-import {
-  LIVE_USERS,
-  LIVE_USERS_BREAKDOWN,
-  VERIFIED_ON,
-  formatUsers,
-} from "@/lib/usage";
+import { LIVE_USERS, LIVE_USERS_BREAKDOWN, VERIFIED_ON, formatUsers } from "@/lib/usage";
 
 const SITE = "https://www.canvascope.org";
 

@@ -1,10 +1,12 @@
 import Link from "next/link";
 
+import illustration from "@/components/desk/terms.webp";
 import JsonLd from "@/components/seo/JsonLd";
 import ArticleShell from "@/components/site/ArticleShell";
-import { termsOutline } from "@/lib/legal-outlines";
+import LegalHighlights from "@/components/site/LegalHighlights";
 import PageHead from "@/components/site/PageHead";
 import PageShell from "@/components/site/PageShell";
+import { termsOutline } from "@/lib/legal-outlines";
 import { publicPageMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/structured-data";
 import { SUPPORT_EMAIL } from "@/lib/site";
@@ -18,8 +20,6 @@ export const metadata = publicPageMetadata({
 
 const LAST_UPDATED = "September 17, 2026";
 
-// The legal text below is carried over from the previous page byte for byte.
-// Only the page structure around it is new.
 const highlights = [
   {
     title: "Free, and provided as is",
@@ -43,8 +43,6 @@ const highlights = [
   },
 ];
 
-
-
 export default function TermsPage() {
   return (
     <PageShell>
@@ -58,49 +56,20 @@ export default function TermsPage() {
       />
       <article aria-labelledby="terms-title">
         <PageHead
-          wide
-          context="Terms of service"
-          title={
-            <span id="terms-title">
-              What Scope does, what it does not, and what stays your
-              responsibility.
-            </span>
-          }
+          image={illustration}
+          context={`Last updated ${LAST_UPDATED}`}
+          title={<span id="terms-title">Terms of service</span>}
           lede={
-            <>
-              <p>
-                These Terms of Service (the &ldquo;Terms&rdquo;) govern your use
-                of Scope, Lectra Notes, and the Scope website and web workspace
-                (together, the &ldquo;Service&rdquo;), operated by Noel Jubil Sason. By
-                installing, signing in to, or using the Service, you agree to
-                these Terms. If you do not agree, do not use the Service.
-              </p>
-              <p className="text-[14.5px] text-stone">Last updated: {LAST_UPDATED}</p>
-            </>
+            <p>
+              These Terms of Service (the &ldquo;Terms&rdquo;) govern your use
+              of Scope, Lectra Notes, and the Scope website and web workspace
+              (together, the &ldquo;Service&rdquo;), operated by Noel Jubil Sason. By
+              installing, signing in to, or using the Service, you agree to
+              these Terms. If you do not agree, do not use the Service.
+            </p>
           }
         />
-
-        <div className="mx-auto max-w-[1200px] px-5 pb-16 sm:px-8 sm:pb-20">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {highlights.map((section) => (
-              <div key={section.title} className="rounded-[18px] bg-wash p-6">
-                <h2 className="text-[16.5px] font-semibold leading-snug tracking-[-0.015em] text-ink">
-                  {section.title}
-                </h2>
-                <p className="mt-2 text-[15.5px] leading-[1.6] text-stone">
-                  {section.copy === SUPPORT_EMAIL ? (
-                    <a href={`mailto:${SUPPORT_EMAIL}`} className="link wrap-anywhere">
-                      {SUPPORT_EMAIL}
-                    </a>
-                  ) : (
-                    section.copy
-                  )}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
+        <LegalHighlights items={highlights} />
         <ArticleShell outline={termsOutline}>
           <h2 id="who-we-are-and-what-these-terms-cover">
             1. Who we are and what these Terms cover

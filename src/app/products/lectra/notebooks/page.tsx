@@ -126,12 +126,22 @@ const howToSteps = [
 
 export default function LectraNotebooksPage() {
   return (
-    <DeskPage active="lectra" id="hero" title="Jupyter on iPad" image={notebook}
+    <DeskPage
+      active="lectra"
+      id="hero"
+      title="Jupyter on iPad"
+      image={notebook}
       description="Open a class notebook in Lectra Notes and run Python right on your iPad. Your code, plots, and notes travel in the same file."
-      actions={<>
-        <span id="download"><AppStoreButton variant="ink"/></span>
-        <Link href={products.lectra.href} className="link text-[15px]">Lectra Notes</Link>
-      </>}
+      actions={
+        <>
+          <span id="download">
+            <AppStoreButton variant="primary" />
+          </span>
+          <Link href={products.lectra.href} className="link text-[15px]">
+            Lectra Notes
+          </Link>
+        </>
+      }
     >
       <JsonLd
         data={[
@@ -140,11 +150,7 @@ export default function LectraNotebooksPage() {
             { name: "Lectra", path: "/products/lectra" },
             { name: "Notebooks", path: "/products/lectra/notebooks" },
           ]),
-          lectraFeaturePageSchema(
-            title,
-            "/products/lectra/notebooks",
-            description,
-          ),
+          lectraFeaturePageSchema(title, "/products/lectra/notebooks", description),
           faqSchema(faqs.map(({ question, answer }) => ({ question, answer }))),
           howToSchema(
             "How to run a Jupyter notebook on an iPad",
@@ -160,11 +166,19 @@ export default function LectraNotebooksPage() {
       </DeskSection>
       <div id="how">
         <DeskSection id="how-title" title="Run your first notebook">
-          <DetailsList items={howToSteps.map(({name,text})=>({title:name,body:text}))} />
-          <p className="mt-7 text-stone">For Python scripts and Git, open the <Link href="/products/lectra/code" className="link">editor and terminal</Link>.</p>
+          <DetailsList items={howToSteps.map(({ name, text }) => ({ title: name, body: text }))} />
+          <p className="mt-7 text-stone">
+            For Python scripts and Git, open the{" "}
+            <Link href="/products/lectra/code" className="link">
+              editor and terminal
+            </Link>
+            .
+          </p>
         </DeskSection>
       </div>
-      <div id="faq"><ProductQuestions id="faq-title" items={faqs}/></div>
+      <div id="faq">
+        <ProductQuestions id="faq-title" items={faqs} />
+      </div>
     </DeskPage>
   );
 }

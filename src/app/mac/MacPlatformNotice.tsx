@@ -23,10 +23,7 @@ export default function MacPlatformNotice() {
   if (isMac) return null;
 
   return (
-    <p
-      role="note"
-      className="basis-full text-sm leading-relaxed text-stone"
-    >
+    <p role="note" className="basis-full text-sm leading-relaxed text-stone">
       Open this page on the Mac you want to connect to.
     </p>
   );

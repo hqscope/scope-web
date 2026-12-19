@@ -8,7 +8,7 @@ import ComparisonTable from "@/components/site/ComparisonTable";
 import FaqList from "@/components/site/FaqList";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import PageShell from "@/components/site/PageShell";
-import RelatedLinks from "@/components/site/RelatedLinks";
+import RelatedLinks, { ArticleClosing } from "@/components/site/RelatedLinks";
 import { getGuide, guidePath } from "@/lib/guides";
 import { publicPageMetadata } from "@/lib/seo";
 import {
@@ -19,7 +19,7 @@ import {
 import { LIVE_USERS, VERIFIED_ON } from "@/lib/usage";
 import { breadcrumbSchema, guideArticleSchema } from "@/lib/structured-data";
 
-import GuideArticle, { GuideClosing, GuideSection, GuideWide } from "../_guide/GuideArticle";
+import GuideArticle, { GuideSection } from "../_guide/GuideArticle";
 
 const guide = getGuide("how-to-search-canvas");
 const path = guidePath(guide);
@@ -167,67 +167,65 @@ export default function HowToSearchCanvasGuidePage() {
         }
       >
         <GuideSection id="methods" title="Five ways to find something, side by side">
-          <GuideWide>
-            <ComparisonTable
-              caption={`Ways to search Canvas course content, compared on cross-course reach, PDF contents, institutional setup, and cost, checked ${CHECKED_ON}`}
-              columns={[
-                "Searches across courses?",
-                "Searches inside PDFs?",
-                "Needs your school to enable it?",
-                "Cost",
-              ]}
-              rows={[
-                {
-                  label: "Canvas Smart Search",
-                  cells: [
-                    "No. It lives in one course's navigation and searches that course.",
-                    "No. It covers assignments, announcements, discussions, and pages, and files are not on Instructure's list.",
-                    "Yes. An admin has to opt the account or sub-account in.",
-                    // verify: whether IgniteAI carries an add-on cost for the
-                    // institution is discussed but not settled in Instructure's
-                    // community; nothing indicates a student-side charge.
-                    "Nothing for you. Whether the institution pays for it is between the institution and Instructure.",
-                  ],
-                },
-                {
-                  label: "All Courses and Find on page",
-                  cells: [
-                    "Only the list of course names, not what is inside them.",
-                    "No. Find on page reads what is drawn on screen and nothing more.",
-                    "No.",
-                    "Free.",
-                  ],
-                },
-                {
-                  label: "Per-course Files search",
-                  cells: [
-                    "No, though the All My Files view widens it to file names across your courses.",
-                    "No, it searches file names only.",
-                    "No.",
-                    "Free.",
-                  ],
-                },
-                {
-                  label: "Bulk-download extension",
-                  cells: [
-                    "It downloads course by course, and the searching happens on your computer afterwards.",
-                    "Whatever your computer's own file search can read once the files are local.",
-                    "No, but check your institution's policy on bulk downloading.",
-                    "Free listings exist.",
-                  ],
-                },
-                {
-                  label: SCOPE_PRODUCT_NAME,
-                  cells: [
-                    "Yes, across the courses you have indexed.",
-                    "Yes, including scanned pages.",
-                    "No.",
-                    "Free.",
-                  ],
-                },
-              ]}
-            />
-          </GuideWide>
+          <ComparisonTable
+            caption={`Ways to search Canvas course content, compared on cross-course reach, PDF contents, institutional setup, and cost, checked ${CHECKED_ON}`}
+            columns={[
+              "Searches across courses?",
+              "Searches inside PDFs?",
+              "Needs your school to enable it?",
+              "Cost",
+            ]}
+            rows={[
+              {
+                label: "Canvas Smart Search",
+                cells: [
+                  "No. It lives in one course's navigation and searches that course.",
+                  "No. It covers assignments, announcements, discussions, and pages, and files are not on Instructure's list.",
+                  "Yes. An admin has to opt the account or sub-account in.",
+                  // verify: whether IgniteAI carries an add-on cost for the
+                  // institution is discussed but not settled in Instructure's
+                  // community; nothing indicates a student-side charge.
+                  "Nothing for you. Whether the institution pays for it is between the institution and Instructure.",
+                ],
+              },
+              {
+                label: "All Courses and Find on page",
+                cells: [
+                  "Only the list of course names, not what is inside them.",
+                  "No. Find on page reads what is drawn on screen and nothing more.",
+                  "No.",
+                  "Free.",
+                ],
+              },
+              {
+                label: "Per-course Files search",
+                cells: [
+                  "No, though the All My Files view widens it to file names across your courses.",
+                  "No, it searches file names only.",
+                  "No.",
+                  "Free.",
+                ],
+              },
+              {
+                label: "Bulk-download extension",
+                cells: [
+                  "It downloads course by course, and the searching happens on your computer afterwards.",
+                  "Whatever your computer's own file search can read once the files are local.",
+                  "No, but check your institution's policy on bulk downloading.",
+                  "Free listings exist.",
+                ],
+              },
+              {
+                label: SCOPE_PRODUCT_NAME,
+                cells: [
+                  "Yes, across the courses you have indexed.",
+                  "Yes, including scanned pages.",
+                  "No.",
+                  "Free.",
+                ],
+              },
+            ]}
+          />
         </GuideSection>
 
         <GuideSection id="what-canvas-can-search" title="What Canvas can search today">
@@ -479,7 +477,7 @@ export default function HowToSearchCanvasGuidePage() {
         </GuideSection>
       </GuideArticle>
 
-      <GuideClosing
+      <ArticleClosing
         title="Stop opening courses one at a time."
         actions={
           <StoreLink
@@ -497,7 +495,7 @@ export default function HowToSearchCanvasGuidePage() {
           assignment title, the All Courses page above does the job without installing
           anything, and we would rather you knew that.
         </p>
-      </GuideClosing>
+      </ArticleClosing>
     </PageShell>
   );
 }

@@ -6,11 +6,7 @@ import { DeskPage, DeskSection, DetailsList, ProductQuestions } from "@/componen
 import terminal from "@/components/desk/terminal.webp";
 import JsonLd from "@/components/seo/JsonLd";
 import type { FaqItem } from "@/components/site/FaqList";
-import {
-  breadcrumbSchema,
-  faqSchema,
-  lectraFeaturePageSchema,
-} from "@/lib/structured-data";
+import { breadcrumbSchema, faqSchema, lectraFeaturePageSchema } from "@/lib/structured-data";
 import { products } from "@/lib/site";
 
 import LectraScreen, { editorScreenshot } from "../LectraScreen";
@@ -106,12 +102,22 @@ const faqs: FaqItem[] = [
 
 export default function LectraCodePage() {
   return (
-    <DeskPage active="lectra" id="hero" title="Coding on iPad" image={terminal}
+    <DeskPage
+      active="lectra"
+      id="hero"
+      title="Coding on iPad"
+      image={terminal}
       description="A code editor and terminal inside Lectra Notes. Work on a Git repository, run Python offline, or connect to a server over SSH."
-      actions={<>
-        <span id="download"><AppStoreButton variant="ink"/></span>
-        <Link href={products.lectra.href} className="link text-[15px]">Lectra Notes</Link>
-      </>}
+      actions={
+        <>
+          <span id="download">
+            <AppStoreButton variant="primary" />
+          </span>
+          <Link href={products.lectra.href} className="link text-[15px]">
+            Lectra Notes
+          </Link>
+        </>
+      }
     >
       <JsonLd
         data={[
@@ -131,13 +137,22 @@ export default function LectraCodePage() {
       <div id="why">
         <DeskSection id="why-title" title="From a lab to your iPad">
           <p className="max-w-[62ch] text-[17px] leading-relaxed text-stone">
-            Clone a repository while you’re online, then edit files and commit changes on the way home.
-            You can also run a <Link href="/products/lectra/notebooks" className="link">Jupyter notebook</Link> or
-            open your desktop with <Link href="/mac" className="link">Lectra for Mac</Link>.
+            Clone a repository while you’re online, then edit files and commit changes on the way
+            home. You can also run a{" "}
+            <Link href="/products/lectra/notebooks" className="link">
+              Jupyter notebook
+            </Link>{" "}
+            or open your desktop with{" "}
+            <Link href="/mac" className="link">
+              Lectra for Mac
+            </Link>
+            .
           </p>
         </DeskSection>
       </div>
-      <div id="faq"><ProductQuestions id="faq-title" items={faqs}/></div>
+      <div id="faq">
+        <ProductQuestions id="faq-title" items={faqs} />
+      </div>
     </DeskPage>
   );
 }

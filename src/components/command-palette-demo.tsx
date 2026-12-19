@@ -54,7 +54,8 @@ export function CommandPaletteDemo() {
     }
   }
 
-  const rowStyle = "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-[15px] aria-selected:bg-wash sm:px-4";
+  const rowStyle =
+    "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-[15px] aria-selected:bg-wash sm:px-4";
 
   return (
     <div className="overflow-hidden rounded-[20px] border border-line bg-paper shadow-[0_8px_36px_#241e1808]">
@@ -78,10 +79,15 @@ export function CommandPaletteDemo() {
           className="h-16 min-w-0 flex-1 text-[17px] placeholder:text-stone focus:outline-none"
         />
         {query && (
-          <button type="button" aria-label="Clear search" className="grid size-10 cursor-pointer place-items-center text-stone hover:text-ink" onClick={() => {
-            update("");
-            input.current?.focus();
-          }}>
+          <button
+            type="button"
+            aria-label="Clear search"
+            className="grid size-10 cursor-pointer place-items-center text-stone hover:text-ink"
+            onClick={() => {
+              update("");
+              input.current?.focus();
+            }}
+          >
             <CloseIcon size={18} />
           </button>
         )}
@@ -121,46 +127,74 @@ export function CommandPaletteDemo() {
       </ul>
       {preview ? (
         <div className="px-5 py-5 sm:px-6" aria-live="polite">
-          <button type="button" className="link cursor-pointer text-sm" onClick={back}>Back to results</button>
+          <button type="button" className="link cursor-pointer text-sm" onClick={back}>
+            Back to results
+          </button>
           {preview === "answer" ? (
             <>
-              <p className="mt-4 max-w-[54ch]">{answer?.text ?? "This demo can answer questions about the midterm, office hours, or what’s due."}</p>
+              <p className="mt-4 max-w-[54ch]">
+                {answer?.text ??
+                  "This demo can answer questions about the midterm, office hours, or what’s due."}
+              </p>
               {answer?.sources.map((source) => (
-                <button type="button" key={source.title} onClick={() => {
-                  setPreview({ item: source });
-                  input.current?.focus();
-                }} className="mt-3 block cursor-pointer text-left text-sm font-medium text-red hover:underline">
+                <button
+                  type="button"
+                  key={source.title}
+                  onClick={() => {
+                    setPreview({ item: source });
+                    input.current?.focus();
+                  }}
+                  className="mt-3 block cursor-pointer text-left text-sm font-medium text-red hover:underline"
+                >
                   {source.title}
                 </button>
               ))}
             </>
           ) : (
             <>
-              <p className="mt-5 text-sm text-stone">{preview.item.course} · {preview.item.meta}</p>
+              <p className="mt-5 text-sm text-stone">
+                {preview.item.course} · {preview.item.meta}
+              </p>
               <p className="mt-1 font-medium">{preview.item.title}</p>
               <p className="mt-2 max-w-[58ch] leading-relaxed text-stone">{preview.item.excerpt}</p>
-              {preview.item.kind === "pdf" && (
-                preview.sent ? (
-                  <p role="status" className="mt-4 flex items-center gap-1.5 text-sm"><CheckIcon className="size-4" /> In your sample Lectra inbox</p>
+              {preview.item.kind === "pdf" &&
+                (preview.sent ? (
+                  <p role="status" className="mt-4 flex items-center gap-1.5 text-sm">
+                    <CheckIcon className="size-4" /> In your sample Lectra inbox
+                  </p>
                 ) : (
-                  <button type="button" className="mt-4 cursor-pointer rounded-full bg-ink px-4 py-2 text-sm text-white" onClick={() => setPreview({ item: preview.item, sent: true })}>
+                  <button
+                    type="button"
+                    className="mt-4 cursor-pointer rounded-full bg-ink px-4 py-2 text-sm text-white"
+                    onClick={() => setPreview({ item: preview.item, sent: true })}
+                  >
                     Send to iPad
                   </button>
-                )
-              )}
+                ))}
             </>
           )}
         </div>
-      ) : !results.length && (
-        <p role="status" className="px-5 pb-4 text-sm text-stone">No matching files. Try “midterm” or “lab”.</p>
+      ) : (
+        !results.length && (
+          <p role="status" className="px-5 pb-4 text-sm text-stone">
+            No matching files. Try “midterm” or “lab”.
+          </p>
+        )
       )}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-5 py-3 text-[13px] text-stone sm:px-6">
         <span>4 sample courses</span>
         {["midterm", "office hours", "lab"].map((term) => (
-          <button key={term} type="button" className="cursor-pointer font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink" onClick={() => {
-            update(term);
-            input.current?.focus();
-          }}>{term}</button>
+          <button
+            key={term}
+            type="button"
+            className="cursor-pointer font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+            onClick={() => {
+              update(term);
+              input.current?.focus();
+            }}
+          >
+            {term}
+          </button>
         ))}
       </div>
     </div>

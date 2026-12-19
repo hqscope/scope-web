@@ -6,7 +6,6 @@ import PageShell from "@/components/site/PageShell";
 import { publicPageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, canvascopeSoftwareSchema } from "@/lib/structured-data";
 
-
 export const metadata: Metadata = publicPageMetadata({
   title: "Study with Scope | Free apps for students",
   absoluteTitle: true,
@@ -15,12 +14,12 @@ export const metadata: Metadata = publicPageMetadata({
   path: "/",
 });
 
-
-
 export default function HomePage() {
   return (
     <PageShell active="home">
-      <JsonLd data={[breadcrumbSchema([{ name: "Home", path: "/" }]), canvascopeSoftwareSchema()]} />
+      <JsonLd
+        data={[breadcrumbSchema([{ name: "Home", path: "/" }]), canvascopeSoftwareSchema()]}
+      />
       <AppShelf subtitle="Free software for students.">
         <SiteSearch />
       </AppShelf>

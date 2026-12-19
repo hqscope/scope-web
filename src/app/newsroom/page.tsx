@@ -6,15 +6,8 @@ import NewsList from "@/components/site/NewsList";
 import { DeskPage } from "@/components/desk/DeskPage";
 import newspaper from "@/components/desk/newspaper.webp";
 import PreferredSource from "@/components/site/PreferredSource";
-import {
-  breadcrumbSchema,
-  itemListSchema,
-  newsroomCollectionSchema,
-} from "@/lib/structured-data";
-import {
-  articlePath,
-  newsroomArticles,
-} from "@/lib/newsroom";
+import { breadcrumbSchema, itemListSchema, newsroomCollectionSchema } from "@/lib/structured-data";
+import { articlePath, newsroomArticles } from "@/lib/newsroom";
 
 export const metadata: Metadata = {
   title: "Scope Newsroom",
@@ -38,22 +31,18 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Scope Newsroom",
-    description:
-      "Product updates and engineering notes from the team behind Scope and Lectra.",
+    description: "Product updates and engineering notes from the team behind Scope and Lectra.",
     type: "website",
     url: "/newsroom",
   },
   twitter: {
     card: "summary_large_image",
     title: "Scope Newsroom",
-    description:
-      "Product updates, engineering notes, and milestones from Scope and Lectra.",
+    description: "Product updates, engineering notes, and milestones from Scope and Lectra.",
   },
 };
 
-const categories = Array.from(
-  new Set(newsroomArticles.map((article) => article.category)),
-);
+const categories = Array.from(new Set(newsroomArticles.map((article) => article.category)));
 
 export default async function NewsroomPage({
   searchParams,
@@ -61,8 +50,7 @@ export default async function NewsroomPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category } = await searchParams;
-  const activeCategory =
-    category && categories.includes(category) ? category : null;
+  const activeCategory = category && categories.includes(category) ? category : null;
 
   const visibleArticles = activeCategory
     ? newsroomArticles.filter((article) => article.category === activeCategory)
@@ -76,7 +64,9 @@ export default async function NewsroomPage({
       image={newspaper}
       actions={
         <>
-          <a className="link text-[15px]" href="/feed.xml">Subscribe by RSS</a>
+          <a className="link text-[15px]" href="/feed.xml">
+            Subscribe by RSS
+          </a>
           <PreferredSource label="Prefer Scope on Google" markedLabel="Preferred on Google" />
         </>
       }
@@ -100,8 +90,13 @@ export default async function NewsroomPage({
       />
 
       <section aria-labelledby="archive-title">
-        <h2 id="archive-title" className="sr-only">{activeCategory ?? "All posts"}</h2>
-        <nav aria-label="Filter posts by topic" className="flex flex-wrap gap-x-5 border-b border-line pb-4 sm:gap-x-7">
+        <h2 id="archive-title" className="sr-only">
+          {activeCategory ?? "All posts"}
+        </h2>
+        <nav
+          aria-label="Filter posts by topic"
+          className="flex flex-wrap gap-x-5 border-b border-line pb-4 sm:gap-x-7"
+        >
           {[null, ...categories].map((name) => (
             <Link
               key={name ?? "all"}

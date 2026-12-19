@@ -35,8 +35,12 @@ export default function GuidesPage() {
       description="Find a file in Canvas, check an extension’s permissions, or take lecture slides to your iPad. Each guide starts with what you can do on your own."
       actions={
         <>
-          <a className="link" href={site.docsUrl}>Scope documentation</a>
-          <Link className="link" href="/compare">Compare apps</Link>
+          <a className="link" href={site.docsUrl}>
+            Scope documentation
+          </a>
+          <Link className="link" href="/compare">
+            Compare apps
+          </Link>
         </>
       }
     >
@@ -58,7 +62,9 @@ export default function GuidesPage() {
       />
 
       <section aria-labelledby="all-guides-title">
-        <h2 id="all-guides-title" className="sr-only">All guides</h2>
+        <h2 id="all-guides-title" className="sr-only">
+          All guides
+        </h2>
         <ReadingList items={guides.map((guide) => ({ ...guide, href: guidePath(guide) }))} />
       </section>
     </DeskPage>

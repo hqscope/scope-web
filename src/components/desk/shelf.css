@@ -80,7 +80,10 @@ main:has(> .study-desk) {
   font-weight: 500;
   border-radius: 99rem;
   background: var(--color-wash);
-  transition: color 180ms, background-color 180ms, transform 180ms;
+  transition:
+    color 180ms,
+    background-color 180ms,
+    transform 180ms;
 }
 
 .desk-apps article:nth-child(2) {

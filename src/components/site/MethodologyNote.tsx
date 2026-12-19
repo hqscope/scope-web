@@ -46,11 +46,13 @@ export default function MethodologyNote({
   const concessions = [...defaultConcessions[product], ...extraConcessions];
 
   return (
-    <aside className="my-10 rounded-[18px] bg-wash p-6 sm:p-8" aria-label="How this comparison was made">
-      <h2 className="m-0 text-[19px] font-semibold tracking-[-0.02em] text-ink">How this comparison was made</h2>
+    <aside className="mt-12 border-t border-line pt-8" aria-label="How this comparison was made">
+      <h2 className="m-0 text-[19px] font-semibold tracking-[-0.02em] text-ink">
+        How this comparison was made
+      </h2>
       <p className="mt-3 text-[15.5px] leading-[1.65] text-ink-soft">
-        {productName[product]} is our product. Competitor facts were compiled on{" "}
-        {dateChecked} {sourceNote[product]} If something here is out of date,{" "}
+        {productName[product]} is our product. Competitor facts were compiled on {dateChecked}{" "}
+        {sourceNote[product]} If something here is out of date,{" "}
         <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>
           tell us
         </a>{" "}
@@ -59,7 +61,7 @@ export default function MethodologyNote({
       <p className="mt-5 text-[15.5px] font-semibold text-ink">
         Where {productName[product]} falls short today:
       </p>
-      <ul className="mt-3 list-disc space-y-2 pl-5 text-[15.5px] leading-[1.6] text-ink-soft marker:text-red">
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-[15.5px] leading-[1.6] text-ink-soft marker:text-stone">
         {concessions.map((item) => (
           <li key={item}>{item}</li>
         ))}

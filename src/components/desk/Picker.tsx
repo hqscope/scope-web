@@ -1,7 +1,10 @@
 import { useId } from "react";
 
 export default function Picker({
-  label, choices, selected, onSelect,
+  label,
+  choices,
+  selected,
+  onSelect,
 }: {
   label: string;
   choices: string[];

@@ -1,4 +1,7 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { DeskSection } from "@/components/desk/DeskPage";
+import ReadingList from "@/components/desk/ReadingList";
 
 export type RelatedLink = {
   href: string;
@@ -6,35 +9,46 @@ export type RelatedLink = {
   copy: string;
 };
 
-/** The pages that continue the reader's question, as an index list. */
-export default function RelatedLinks({
-  title,
-  links,
-  id = "related",
-}: {
-  title: string;
-  links: RelatedLink[];
-  id?: string;
-}) {
+export default function RelatedLinks({ title, links }: { title: string; links: RelatedLink[] }) {
   if (links.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 sm:py-20" id={id} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.035em]">
-        {title}
-      </h2>
-      <ul className="mt-8 divide-y divide-line border-y border-line">
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className="group grid gap-1 py-5 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:gap-8">
-              <span className="text-[17px] font-semibold tracking-[-0.015em] text-ink group-hover:text-red">
-                {link.label}
-              </span>
-              <span className="text-[15.5px] leading-[1.55] text-stone">{link.copy}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <div className="reading-width">
+      <DeskSection title={title} id="related">
+        <ReadingList items={links.map(({ href, label, copy }) => ({ href, title: label, copy }))} />
+      </DeskSection>
+    </div>
+  );
+}
+
+export function ArticleClosing({
+  title,
+  children,
+  actions,
+}: {
+  title: string;
+  children: ReactNode;
+  actions: ReactNode;
+}) {
+  return (
+    <section
+      className="reading-width grid items-center gap-6 py-14 md:py-20 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12"
+      aria-labelledby="closing-title"
+    >
+      <div>
+        <h2
+          id="closing-title"
+          className="text-[clamp(1.6rem,3.2vw,2rem)] leading-tight font-[550] tracking-[-0.04em] text-balance"
+        >
+          {title}
+        </h2>
+        <div className="mt-4 max-w-[60ch] space-y-4 text-[16px] leading-relaxed text-stone">
+          {children}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 lg:max-w-[22rem] lg:justify-end">
+        {actions}
+      </div>
     </section>
   );
 }

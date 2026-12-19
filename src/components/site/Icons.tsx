@@ -1,6 +1,3 @@
-/* A small, hand-drawn icon set. Strokes are 1.75 on a 24 grid, round caps,
-   so they sit with Mona Sans at text sizes. */
-
 type IconProps = { className?: string; size?: number };
 
 function Svg({ children, className, size = 20 }: IconProps & { children: React.ReactNode }) {
@@ -71,14 +68,6 @@ export function ArrowUpRightIcon(props: IconProps) {
   return (
     <Svg {...props}>
       <path d="M7 17L17 7M8 7h9v9" />
-    </Svg>
-  );
-}
-
-export function ExternalIcon(props: IconProps) {
-  return (
-    <Svg {...props}>
-      <path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5" />
     </Svg>
   );
 }

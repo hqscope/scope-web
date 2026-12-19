@@ -40,11 +40,30 @@ const PRIMARY_CTA = AGENT_WORKSPACE_DOWNLOAD_URL
   : { href: "#early-access", label: "Get early access" };
 
 const features = [
-  { id: "dive-floors", title: "Projects", body: "Each project gets a floor in the office. Switch between them with a scroll or the arrow keys. When you close a project, its floor is archived." },
-  { id: "dive-inspect", title: "Sessions", body: "Select a desk to see the chat, terminal, activity, and token costs. You can pause, resume, or end a session there." },
-  { id: "dive-approvals", title: "Approvals", body: "An agent raises a hand when it needs permission. Read the request, then approve or deny the action." },
-  { id: "dive-clock", title: "Time of day", body: "The office follows your local clock. The light changes through the day and quiet desks go to sleep." },
-  { title: "Requirements", body: "A Mac running macOS 14 or later. Agent Workspace runs in the menu bar and keeps session logs on your Mac." },
+  {
+    id: "dive-floors",
+    title: "Projects",
+    body: "Each project gets a floor in the office. Switch between them with a scroll or the arrow keys. When you close a project, its floor is archived.",
+  },
+  {
+    id: "dive-inspect",
+    title: "Sessions",
+    body: "Select a desk to see the chat, terminal, activity, and token costs. You can pause, resume, or end a session there.",
+  },
+  {
+    id: "dive-approvals",
+    title: "Approvals",
+    body: "An agent raises a hand when it needs permission. Read the request, then approve or deny the action.",
+  },
+  {
+    id: "dive-clock",
+    title: "Time of day",
+    body: "The office follows your local clock. The light changes through the day and quiet desks go to sleep.",
+  },
+  {
+    title: "Requirements",
+    body: "A Mac running macOS 14 or later. Agent Workspace runs in the menu bar and keeps session logs on your Mac.",
+  },
 ];
 
 const FAQS: FaqEntry[] = [
@@ -82,12 +101,22 @@ const FAQS: FaqEntry[] = [
 
 export default function AgentWorkspacePage() {
   return (
-    <DeskPage active="agent-workspace" id="aw-title" title="Agent Workspace" image={robot}
+    <DeskPage
+      active="agent-workspace"
+      id="aw-title"
+      title="Agent Workspace"
+      image={robot}
       description="A little office on your Mac for Claude Code, Codex, and Gemini. See who’s working and who needs your attention."
-      actions={<>
-        <a className={buttonClasses("ink", "lg")} href={PRIMARY_CTA.href}>{PRIMARY_CTA.label}</a>
-        <a className="link text-[15px]" href="#demo">Try the demo</a>
-      </>}
+      actions={
+        <>
+          <a className={buttonClasses("primary", "lg")} href={PRIMARY_CTA.href}>
+            {PRIMARY_CTA.label}
+          </a>
+          <a className="link text-[15px]" href="#demo">
+            Try the demo
+          </a>
+        </>
+      }
     >
       <JsonLd
         data={[
@@ -107,19 +136,28 @@ export default function AgentWorkspacePage() {
       </div>
       <div id="aw-ideas-title">
         <DeskSection id="aw-dives-title" title="Inside the office">
-          <div id="aw-details-title"><DetailsList items={features} /></div>
+          <div id="aw-details-title">
+            <DetailsList items={features} />
+          </div>
         </DeskSection>
       </div>
       <div id="faq">
-        <ProductQuestions items={FAQS} id="aw-faq-title"/>
+        <ProductQuestions items={FAQS} id="aw-faq-title" />
       </div>
       <div id="early-access" className="max-w-xl">
-        <DeskSection id="aw-closing-title" title={AGENT_WORKSPACE_DOWNLOAD_URL ? "Get Agent Workspace" : "Join the waitlist"}>
+        <DeskSection
+          id="aw-closing-title"
+          title={AGENT_WORKSPACE_DOWNLOAD_URL ? "Get Agent Workspace" : "Join the waitlist"}
+        >
           {AGENT_WORKSPACE_DOWNLOAD_URL ? (
-            <a href={PRIMARY_CTA.href} className={buttonClasses("ink","lg")}>{PRIMARY_CTA.label}</a>
+            <a href={PRIMARY_CTA.href} className={buttonClasses("primary", "lg")}>
+              {PRIMARY_CTA.label}
+            </a>
           ) : (
             <>
-              <p className="mb-6 leading-relaxed text-stone">Agent Workspace is in development. We’ll email you when you can try the free beta.</p>
+              <p className="mb-6 leading-relaxed text-stone">
+                Agent Workspace is in development. We’ll email you when you can try the free beta.
+              </p>
               <WaitlistForm />
             </>
           )}

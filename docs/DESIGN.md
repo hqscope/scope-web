@@ -1,60 +1,59 @@
 # Scope web design system
 
-White pages, warm ink, and Scope red used sparingly. The product itself is the
-picture: each page shows what the app does with a drawn illustration or a real
-screenshot, and one interactive moment carries the home page (the ⌘K search demo).
+The home page puts the three student apps side by side on a white background.
+Each app has a familiar object, a short description, and a direct link to get it.
+On phones the objects sit beside their labels in a single column.
 
-Introduced October 2026. It replaces the "pages on a desk" system.
+## Type and color
 
-## Tokens
+Schibsted Grotesk carries the interface, headings, and body text. Titles have a
+weight of 550, tight spacing, and balanced lines. Reading text is 17px with a
+line height of 1.72. Use sentence case and keep each paragraph under about 70
+characters per line on desktop.
 
-Defined in `src/app/globals.css` under `@theme`, so each is a Tailwind color
-(`bg-wash`, `text-stone`, `border-line`, …).
+The Tailwind theme in `src/app/globals.css` defines the shared colors.
 
-| Token | Hex | Role |
+| Token | Hex | Use |
 | --- | --- | --- |
-| `ink` | `#241e18` | Headings and primary text. Dark bands (`bg-ink text-white`). |
-| `ink-soft` | `#3d352d` | Body text. |
-| `paper` | `#ffffff` | Page background. |
-| `wash` | `#f6f5f2` | Bands and panels that need separation. |
-| `stone` | `#6b635b` | Secondary text. |
-| `line` | `#e7e3dd` | Hairlines, dividers, frames. |
-| `red` / `red-deep` / `red-tint` | `#c42b26` / `#a3221e` / `#fbeceb` | Brand accent: primary buttons, the logo's top bar, citations. Use sparingly. |
-| `pen` / `marker` | `#2447c9` / `#fde68a` | Handwriting ink and highlighter, only inside product illustrations. |
+| `paper` | `#ffffff` | Page background |
+| `ink` | `#241e18` | Titles, links, primary actions |
+| `ink-soft` | `#3d352d` | Body copy |
+| `stone` | `#6b635b` | Captions, secondary text, navigation |
+| `wash` | `#f6f5f2` | Light controls and selected rows |
+| `line` | `#e7e3dd` | Rules and borders |
+| `red` | `#c42b26` | Scope mark, focus rings, small active indicators |
+| `red-deep` / `red-tint` | `#a3221e` / `#fbeceb` | Error text and highlights |
+| `pen` | `#2447c9` | Notebook plots |
 
-Fonts: Schibsted Grotesk for everything (`font-sans`). Caveat (`font-hand`) only
-for handwriting drawn inside illustrations.
+## Page structure
 
-## Type
+- Wrap each page in `PageShell` from `src/components/site/`. It provides the skip
+  link, main landmark, navigation, search, and footer directory. Scope Neuro uses
+  the standalone version with its own navigation.
+- The shared layouts and transparent WebP illustrations live in
+  `src/components/desk/`. `AppShelf` renders home and campus landing pages.
+  `DeskPage` pairs a title, description, and actions with a single object.
+  `DeskMessage` handles short flows like sign-in and confirmation.
+- Use `DeskSection`, `DetailsList`, `ReadingList`, and `ProductQuestions` for
+  information that follows the introduction. Let whitespace and fine rules
+  separate sections. Give interactive examples and product screenshots a frame.
+- Use `PageHead` and `ArticleShell` for guides, comparisons, and policies.
+  Keep each outline entry in document order and give its heading or section the
+  matching ID. The right-hand outline follows the current section on desktop.
+  On phones it opens above the text. Tables scroll within their own region.
+- Use `buttonClasses` or `ButtonLink` for actions, `StoreLink` for store visits,
+  and `.link` in paragraphs. The homepage uses quieter controls so all three
+  apps have equal visual weight.
 
-- Page titles: `clamp(2.4rem–5.75rem)`, weight 600, tracking `-0.045em`, leading about 1.
-- Section headings: `clamp(1.6rem–3.25rem)`, weight 600, tracking `-0.035em` to `-0.04em`.
-- Body: 15.5–18px, leading 1.55–1.7. Keep measures under about 70 characters.
-- Sentence case everywhere. No all-caps labels, no eyebrow above every heading,
-  no "→" in button text, no numbered markers unless the content is a sequence.
+## Interaction and search
 
-## Layout
+The homepage search button and the magnifier on inner pages open the same
+`SiteSearch` dialog. Command-K or Control-K opens it. Arrow keys move through
+matches, Enter follows the selected link, and Escape returns to the page.
+Search runs in the browser. See the [search index instructions](../README.md#search-index)
+when content changes.
 
-- Container: `mx-auto max-w-[1200px] px-5 sm:px-8`.
-- Structure comes from hairlines (`border-line`, `divide-line`) and rounded
-  frames (`rounded-[18px]` or `rounded-[22px]`), not shadowed card grids.
-- Grids start at `grid-cols-1` so wide content can't push the page sideways at 390px.
-
-## Building blocks
-
-- `PageShell` wraps every public page (skip link, header, footer). Pass `active`
-  for the nav and `cta` to change the header button.
-- `PageHead`, `ArticleShell` (long-form with an "On this page" outline),
-  `FaqList`, `RelatedLinks`, `ComparisonTable`, `MethodologyNote`, `NewsList`,
-  `DeviceFrame`, `PreferredSource` in `src/components/site/`.
-- `PageHero`, `SectionHeading`, `FeatureGrid`, `SplitSection`, `Requirements`,
-  `Questions`, `ClosingCta` in `src/components/page-parts.tsx`.
-- Buttons in `src/components/buttons.tsx`. Store buttons go through `StoreLink`,
-  which records a `store_click` event.
-- Long-form text: wrap plain semantic HTML in `.prose-scope`. Inline links use `.link`.
-
-## Motion
-
-One orchestrated moment per page at most (the home page's search demo types a
-query once). Motion otherwise only answers a person's action. Everything respects
-`prefers-reduced-motion`.
+Keep the example course search on the extension page separate from site
+search. Its files and answers are samples. The Lectra gallery, notebook plot,
+Polya modes, and Agent Workspace example change only in response to the reader.
+Motion on the app illustrations respects reduced-motion preferences.

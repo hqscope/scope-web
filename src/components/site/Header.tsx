@@ -10,7 +10,8 @@ import { ChevronIcon } from "./Icons";
 import { appLinks, headerLinks, type HeaderCta, type NavSection } from "./nav";
 
 function HeaderAction({ cta }: { cta: HeaderCta }) {
-  const style = "inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-soft";
+  const style =
+    "inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-soft";
 
   if (cta.store) {
     return (
@@ -21,9 +22,13 @@ function HeaderAction({ cta }: { cta: HeaderCta }) {
   }
 
   return cta.href.startsWith("/") && !cta.href.startsWith("/downloads/") ? (
-    <Link href={cta.href} className={style}>{cta.label}</Link>
+    <Link href={cta.href} className={style}>
+      {cta.label}
+    </Link>
   ) : (
-    <a href={cta.href} className={style}>{cta.label}</a>
+    <a href={cta.href} className={style}>
+      {cta.label}
+    </a>
   );
 }
 
@@ -63,7 +68,10 @@ export default function Header({ active, cta }: { active: NavSection; cta?: Head
         <Link href="/" aria-label="Scope home" className="inline-flex items-center py-2">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-4 text-[15px] font-medium tracking-[-0.02em] text-stone md:gap-9">
+        <nav
+          aria-label="Main"
+          className="flex items-center gap-4 text-[15px] font-medium tracking-[-0.02em] text-stone md:gap-9"
+        >
           <details
             ref={menu}
             className="group relative"
@@ -79,14 +87,14 @@ export default function Header({ active, cta }: { active: NavSection; cta?: Head
               }
             }}
           >
-            <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-1 transition-colors group-open:text-ink hover:text-ink [&::-webkit-details-marker]:hidden ${appLinks.some((item) => item.section === active) ? "text-ink" : ""}`}>
+            <summary
+              className={`flex min-h-11 cursor-pointer list-none items-center gap-1 transition-colors group-open:text-ink hover:text-ink [&::-webkit-details-marker]:hidden ${appLinks.some((item) => item.section === active) ? "text-ink" : ""}`}
+            >
               <span className="hidden md:inline">Apps</span>
               <span className="md:hidden">Menu</span>
               <ChevronIcon size={16} className="transition-transform group-open:rotate-180" />
             </summary>
-            <div
-              className="absolute top-full -right-2 max-h-[calc(100dvh-5rem)] w-[min(18rem,90vw)] overflow-y-auto rounded-[18px] border border-line bg-paper p-2 shadow-[0_12px_40px_rgba(36,30,24,0.09)] md:-left-4"
-            >
+            <div className="absolute top-full -right-2 max-h-[calc(100dvh-5rem)] w-[min(18rem,90vw)] overflow-y-auto rounded-[18px] border border-line bg-paper p-2 shadow-[0_12px_40px_rgba(36,30,24,0.09)] md:-left-4">
               {appLinks.map(({ href, name, section, platform }) => (
                 <Link
                   key={href}
@@ -103,8 +111,16 @@ export default function Header({ active, cta }: { active: NavSection; cta?: Head
             </div>
           </details>
           <div className="hidden items-center gap-9 md:flex">{pages}</div>
-          {active !== "home" && <div className="order-first md:order-none md:-ml-4"><SiteSearch compact /></div>}
-          {cta && <div className="max-md:order-first max-[450px]:hidden"><HeaderAction cta={cta} /></div>}
+          {active !== "home" && (
+            <div className="order-first md:order-none md:-ml-4">
+              <SiteSearch compact />
+            </div>
+          )}
+          {cta && (
+            <div className="max-md:order-first max-[450px]:hidden">
+              <HeaderAction cta={cta} />
+            </div>
+          )}
         </nav>
       </div>
     </header>

@@ -1,9 +1,5 @@
-import {
-  DOCS_URL,
-  LINKEDIN_COMPANY_URL,
-  SUPPORT_EMAIL,
-  products,
-} from "@/lib/site";
+import { DOCS_URL, LINKEDIN_COMPANY_URL, SUPPORT_EMAIL, products } from "@/lib/site";
+import { additionalSites } from "@/lib/sites";
 
 export type NavSection =
   | "home"
@@ -48,11 +44,16 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: "Learn",
     links: [
+      { href: "/start", label: "Get started" },
       { href: "/guides", label: "Guides" },
       { href: "/compare", label: "Compare" },
       { href: DOCS_URL, label: "Documentation" },
       { href: "/newsroom", label: "Newsroom" },
     ],
+  },
+  {
+    title: "More sites",
+    links: additionalSites.map(({ href, label }) => ({ href, label })),
   },
   {
     title: "Company",
@@ -69,6 +70,8 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     title: "Help",
     links: [
       { href: "/support", label: "Support" },
+      { href: "/support/lectra", label: "Lectra support" },
+      { href: "/login", label: "Sign in" },
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
       { href: `mailto:${SUPPORT_EMAIL}`, label: "Email us" },

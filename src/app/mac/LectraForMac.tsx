@@ -110,11 +110,19 @@ export default function LectraForMac() {
       description="Open your Mac’s screen on your iPad. Use your desktop apps, send files, and copy text between devices."
       actions={
         <>
-          <a id="download" href={products.mac.downloadUrl} download className={buttonClasses("ink", "lg")}>
+          <a
+            id="download"
+            href={products.mac.downloadUrl}
+            download
+            className={buttonClasses("primary", "lg")}
+          >
             <DownloadIcon size={18} />
             Download for Mac
           </a>
-          <Link className="inline-flex min-h-11 items-center text-[15px] font-medium text-stone hover:text-ink" href={products.lectra.href}>
+          <Link
+            className="inline-flex min-h-11 items-center text-[15px] font-medium text-stone hover:text-ink"
+            href={products.lectra.href}
+          >
             Lectra for iPad
           </Link>
           <MacPlatformNotice />
@@ -133,10 +141,18 @@ export default function LectraForMac() {
         ]}
       />
 
-      <section id="receiver" aria-labelledby="receiver-title" className="rounded-[18px] bg-wash px-6 py-6 sm:px-8 sm:py-7">
-        <h2 id="receiver-title" className="font-[550] tracking-[-0.02em]">The download is called Lectra Receiver.</h2>
+      <section
+        id="receiver"
+        aria-labelledby="receiver-title"
+        className="rounded-[18px] bg-wash px-6 py-6 sm:px-8 sm:py-7"
+      >
+        <h2 id="receiver-title" className="font-[550] tracking-[-0.02em]">
+          The download is called Lectra Receiver.
+        </h2>
         <p className="mt-2 max-w-[76ch] leading-relaxed text-stone">
-          It’s the free menu bar companion to Lectra Notes on iPad. Your documents, notebooks, and code stay in the iPad app. The Mac app requires macOS 13 or later and is signed and notarized by Apple.
+          It’s the free menu bar companion to Lectra Notes on iPad. Your documents, notebooks, and
+          code stay in the iPad app. The Mac app requires macOS 13 or later and is signed and
+          notarized by Apple.
         </p>
       </section>
       <div id="setup">
@@ -144,7 +160,12 @@ export default function LectraForMac() {
           <ol className="space-y-6">
             {steps.map((step, index) => (
               <li key={step.title} className="flex items-start gap-4">
-                <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-wash text-[15px] font-medium">{index + 1}</span>
+                <span
+                  aria-hidden="true"
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-wash text-[15px] font-medium"
+                >
+                  {index + 1}
+                </span>
                 <div className="pt-1">
                   <h3 className="font-[550]">{step.title}</h3>
                   <p className="mt-1 max-w-[64ch] leading-relaxed text-stone">{step.body}</p>

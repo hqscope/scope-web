@@ -17,7 +17,7 @@ export default function WaitlistConfirmedPage() {
       <p className="max-w-[36ch] text-[17px] leading-relaxed text-balance text-stone">
         We’ll send you one email with your invitation when Agent Workspace is ready.
       </p>
-      <ButtonLink href="/products/agent-workspace" variant="ink" size="lg">
+      <ButtonLink href="/products/agent-workspace" variant="primary" size="lg">
         Back to Agent Workspace
       </ButtonLink>
     </DeskMessage>

@@ -40,8 +40,12 @@ export default function ComparePage() {
       description="See how Scope for Canvas and Lectra Notes compare with other apps, from finding assignments to recording a lecture."
       actions={
         <>
-          <a className="link" href="#scope">Canvas extensions</a>
-          <a className="link" href="#lectra">iPad apps</a>
+          <a className="link" href="#scope">
+            Canvas extensions
+          </a>
+          <a className="link" href="#lectra">
+            iPad apps
+          </a>
         </>
       }
     >
@@ -64,15 +68,21 @@ export default function ComparePage() {
 
       <div id="scope">
         <DeskSection id="scope-title" title="Canvas extensions">
-          <ReadingList items={scopeComparisons.map((item) => ({ ...item, href: comparePath(item) }))} />
+          <ReadingList
+            items={scopeComparisons.map((item) => ({ ...item, href: comparePath(item) }))}
+          />
         </DeskSection>
       </div>
       <div id="lectra">
         <DeskSection id="lectra-title" title="iPad apps">
-          <ReadingList items={lectraComparisons.map((item) => ({ ...item, href: comparePath(item) }))} />
+          <ReadingList
+            items={lectraComparisons.map((item) => ({ ...item, href: comparePath(item) }))}
+          />
         </DeskSection>
       </div>
-      <Link id="guides-title" className="link inline-block" href="/guides">Read the guides</Link>
+      <Link id="guides-title" className="link inline-block" href="/guides">
+        Read the guides
+      </Link>
     </DeskPage>
   );
 }

@@ -16,13 +16,24 @@ type DeskPageProps = {
   children: ReactNode;
 };
 
-export function DeskPage({ active, title, id, description, image, actions, children }: DeskPageProps) {
+export function DeskPage({
+  active,
+  title,
+  id,
+  description,
+  image,
+  actions,
+  children,
+}: DeskPageProps) {
   return (
     <PageShell active={active}>
       <div className="mx-auto max-w-[980px] px-5 pb-16 sm:px-10 sm:pb-24">
         <header className="flex flex-col-reverse items-center gap-4 pt-4 pb-12 text-center md:grid md:grid-cols-[3fr_2fr] md:gap-6 md:py-16 md:text-left">
           <div>
-            <h1 id={id} className="text-[clamp(2.25rem,5.3vw,3.5rem)] leading-[1.06] font-[550] tracking-[-0.055em] text-balance">
+            <h1
+              id={id}
+              className="text-[clamp(2.25rem,5.3vw,3.5rem)] leading-[1.06] font-[550] tracking-[-0.055em] text-balance"
+            >
               {title}
             </h1>
             <div className="mx-auto mt-4 max-w-[43ch] text-[17px] leading-relaxed tracking-[-0.015em] text-pretty text-stone md:mx-0 md:text-[18px]">
@@ -49,10 +60,21 @@ export function DeskPage({ active, title, id, description, image, actions, child
   );
 }
 
-export function DeskSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+export function DeskSection({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="mb-6 text-[clamp(1.5rem,3.2vw,2rem)] leading-tight font-[550] tracking-[-0.04em] text-balance">
+      <h2
+        id={id}
+        className="mb-6 text-[clamp(1.5rem,3.2vw,2rem)] leading-tight font-[550] tracking-[-0.04em] text-balance"
+      >
         {title}
       </h2>
       {children}
@@ -60,11 +82,19 @@ export function DeskSection({ id, title, children }: { id: string; title: string
   );
 }
 
-export function DetailsList({ items }: { items: { id?: string; title: string; body: ReactNode }[] }) {
+export function DetailsList({
+  items,
+}: {
+  items: { id?: string; title: string; body: ReactNode }[];
+}) {
   return (
     <dl className="space-y-5">
       {items.map(({ id, title, body }) => (
-        <div key={title} id={id} className="grid gap-x-8 gap-y-1 text-[16px] leading-[1.65] sm:grid-cols-[minmax(10rem,1fr)_2.6fr]">
+        <div
+          key={title}
+          id={id}
+          className="grid gap-x-8 gap-y-1 text-[16px] leading-[1.65] sm:grid-cols-[minmax(10rem,1fr)_2.6fr]"
+        >
           <dt className="font-[550] tracking-[-0.015em]">{title}</dt>
           <dd className="max-w-[64ch] text-stone">{body}</dd>
         </div>
@@ -83,7 +113,10 @@ export function ProductQuestions({ items, id = "questions" }: { items: FaqItem[]
 
 export function GuideLink({ href }: { href: string }) {
   return (
-    <a href={href} className="inline-flex min-h-11 items-center gap-1 text-[15px] font-medium tracking-[-0.015em] text-stone hover:text-ink">
+    <a
+      href={href}
+      className="inline-flex min-h-11 items-center gap-1 text-[15px] font-medium tracking-[-0.015em] text-stone hover:text-ink"
+    >
       Read the guide <ArrowUpRightIcon className="size-4" />
     </a>
   );

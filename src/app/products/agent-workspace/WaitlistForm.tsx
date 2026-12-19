@@ -98,12 +98,7 @@ export default function WaitlistForm() {
     <div>
       {!isDone && (
         <>
-          <form
-            className="relative"
-            method="post"
-            action="/api/waitlist"
-            onSubmit={handleSubmit}
-          >
+          <form className="relative" method="post" action="/api/waitlist" onSubmit={handleSubmit}>
             <label
               className="block text-[14.5px] font-semibold text-ink"
               htmlFor="aw-waitlist-email"
@@ -140,7 +135,7 @@ export default function WaitlistForm() {
               </div>
               <button
                 type="submit"
-                className={`${buttonClasses("ink", "lg")} shrink-0 disabled:cursor-progress disabled:opacity-60`}
+                className={`${buttonClasses("primary", "lg")} shrink-0 disabled:cursor-progress disabled:opacity-60`}
                 disabled={phase === "submitting"}
                 aria-busy={phase === "submitting" || undefined}
               >

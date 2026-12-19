@@ -10,8 +10,12 @@ export default function NotFound() {
         Try searching for the page by name, or start again from the homepage.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-6">
-        <ButtonLink variant="ink" size="lg" href="/">Go home</ButtonLink>
-        <a className="link" href={DOCS_URL}>Documentation</a>
+        <ButtonLink variant="primary" size="lg" href="/">
+          Go home
+        </ButtonLink>
+        <a className="link" href={DOCS_URL}>
+          Documentation
+        </a>
       </div>
     </DeskMessage>
   );

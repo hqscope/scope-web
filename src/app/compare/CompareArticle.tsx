@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
+import ruler from "@/components/desk/ruler.webp";
 import ArticleShell from "@/components/site/ArticleShell";
 import PageHead from "@/components/site/PageHead";
 import PageShell from "@/components/site/PageShell";
-import RelatedLinks, { type RelatedLink } from "@/components/site/RelatedLinks";
+import RelatedLinks, { ArticleClosing, type RelatedLink } from "@/components/site/RelatedLinks";
 import type { HeaderCta } from "@/components/site/nav";
 import { comparePath, comparisonsFor } from "@/lib/compare";
 import { getGuide, guidePath } from "@/lib/guides";
@@ -45,24 +46,6 @@ export function lectraRelatedLinks(slug: string): RelatedLink[] {
   ];
 }
 
-/*
- * ArticleShell styles every h2/h3/p/ul inside the reading column. The FAQ
- * questions and the methodology note carry their own headings, so these
- * reset the reading-column margins on them, and keep the first section's
- * heading flush with the top of the column.
- */
-const readingFixes = [
-  "[&>section:first-child>h2]:mt-0",
-  "[&_summary_h3]:m-0",
-  "[&_details_.prose-scope>:last-child]:mb-0",
-  "[&_aside_h2]:mt-0",
-  "[&_aside>:last-child]:mb-0",
-].join(" ");
-
-/**
- * The shared layout of every comparison: the head, the reading column with
- * its outline, the related links, then a closing call to action.
- */
 export default function CompareArticle({
   context,
   title,
@@ -94,11 +77,8 @@ export default function CompareArticle({
     <PageShell active="compare" cta={cta}>
       <article>
         <PageHead
-          wide
-          crumbs={[
-            { href: "/", label: "Home" },
-            { href: "/compare", label: "Compare" },
-          ]}
+          image={ruler}
+          section={{ href: "/compare", label: "Compare" }}
           context={context}
           title={title}
           lede={
@@ -114,45 +94,26 @@ export default function CompareArticle({
         </PageHead>
 
         <ArticleShell outline={outline}>
-          <div className={readingFixes}>
-            {sections.map((section) =>
-              section.title ? (
-                <section key={section.id} aria-labelledby={section.id}>
-                  <h2 id={section.id}>{section.title}</h2>
-                  {section.content}
-                </section>
-              ) : (
-                <div key={section.id} id={section.id}>
-                  {section.content}
-                </div>
-              ),
-            )}
-          </div>
+          {sections.map((section) =>
+            section.title ? (
+              <section key={section.id} aria-labelledby={section.id}>
+                <h2 id={section.id}>{section.title}</h2>
+                {section.content}
+              </section>
+            ) : (
+              <div key={section.id} id={section.id}>
+                {section.content}
+              </div>
+            ),
+          )}
         </ArticleShell>
 
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-          <div className="border-t border-line" />
-        </div>
         <RelatedLinks title={related.title} links={related.links} />
       </article>
 
-      <section aria-labelledby="closing-title" className="border-t border-line bg-wash">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 py-20 sm:px-8 sm:py-24 md:flex-row md:items-end md:justify-between md:gap-12">
-          <div>
-            <h2
-              id="closing-title"
-              className="max-w-[18ch] text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-balance"
-            >
-              {closing.title}
-            </h2>
-            <div className="mt-5 max-w-[56ch] text-[17px] leading-[1.6] text-ink-soft">{closing.body}</div>
-          </div>
-          {/* Long store labels may wrap on a phone, so the button grows instead of overflowing. */}
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row [&>a]:h-auto [&>a]:min-h-12 [&>a]:py-3 [&>a]:text-center">
-            {closing.actions}
-          </div>
-        </div>
-      </section>
+      <ArticleClosing title={closing.title} actions={closing.actions}>
+        {closing.body}
+      </ArticleClosing>
     </PageShell>
   );
 }
@@ -170,7 +131,7 @@ export function WinsGrid({
       {columns.map((column, index) => (
         <div
           key={column.title}
-          className={index === ours ? "border-t-2 border-red pt-5" : "border-t border-line pt-5"}
+          className={index === ours ? "border-t-2 border-ink pt-5" : "border-t border-line pt-5"}
         >
           <h3 className="mt-0 text-[19px]">{column.title}</h3>
           <ul className="mb-0 text-[16px] leading-[1.6]">
@@ -202,18 +163,15 @@ export function Verdict({
   children: ReactNode;
 }) {
   return (
-    <div className={ours ? "border-t-2 border-red pt-5" : "border-t border-line pt-5"}>
+    <div className={ours ? "border-t-2 border-ink pt-5" : "border-t border-line pt-5"}>
       <h3 className="mb-2 mt-0 text-[19px]">{title}</h3>
       <p className="mb-0 text-[16px] leading-[1.6]">{children}</p>
     </div>
   );
 }
 
-/** A phrase the lede underlines for emphasis. */
 export function Pen({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-ink underline decoration-red decoration-2 underline-offset-[6px]">{children}</span>
-  );
+  return <span className="font-medium text-ink">{children}</span>;
 }
 
 /** A quieter note under a table or list, such as when the facts were checked. */
@@ -264,7 +222,9 @@ export function PickList({ picks }: { picks: Pick[] }) {
           <h3 className="mb-0 mt-0 text-[clamp(1.35rem,2.4vw,1.6rem)] leading-[1.15] tracking-[-0.025em]">
             {pick.name}
           </h3>
-          {pick.role ? <p className="mb-0 mt-1.5 text-[16px] font-medium text-stone">{pick.role}</p> : null}
+          {pick.role ? (
+            <p className="mb-0 mt-1.5 text-[16px] font-medium text-stone">{pick.role}</p>
+          ) : null}
           {pick.copy ? <p className="mb-0 mt-4">{pick.copy}</p> : null}
           <FactList facts={pick.facts} />
         </article>

@@ -1,57 +1,55 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export type Crumb = { href: string; label: string };
-
-/**
- * The top of an inner page: optional trail, optional context line, the H1,
- * a lede, and actions.
- */
 export default function PageHead({
-  crumbs,
+  section,
   context,
   title,
+  image,
   lede,
   children,
-  wide = false,
 }: {
-  crumbs?: Crumb[];
-  context?: ReactNode;
+  section?: { href: string; label: string };
+  context: ReactNode;
   title: ReactNode;
-  lede?: ReactNode;
+  image: StaticImageData;
+  lede: ReactNode;
   children?: ReactNode;
-  wide?: boolean;
 }) {
   return (
-    <header className="mx-auto max-w-[1200px] px-5 pb-12 pt-12 sm:px-8 sm:pb-16 sm:pt-16">
-      {crumbs && crumbs.length > 0 ? (
-        <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-x-2 text-[14px] text-stone">
-            {crumbs.map((crumb, index) => (
-              <li key={crumb.href} className="flex items-center gap-2">
-                {index > 0 && <span aria-hidden="true">/</span>}
-                <Link href={crumb.href} className="hover:text-ink">
-                  {crumb.label}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      ) : null}
-      {context ? (
-        <p className={`text-[15px] font-medium text-stone ${crumbs?.length ? "mt-6" : ""}`}>{context}</p>
-      ) : null}
-      <h1
-        className={`mt-5 text-[clamp(2.4rem,5.4vw,4.25rem)] font-semibold leading-[1] tracking-[-0.045em] text-balance ${
-          wide ? "max-w-[24ch]" : "max-w-[18ch]"
-        }`}
-      >
-        {title}
-      </h1>
-      {lede ? (
-        <div className="mt-6 max-w-[60ch] space-y-4 text-[18px] leading-[1.6] text-ink-soft">{lede}</div>
-      ) : null}
-      {children ? <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div> : null}
+    <header className="reading-width grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 pt-4 pb-9 md:grid-cols-[minmax(0,1fr)_28%] md:gap-x-12 md:gap-y-5 md:py-14">
+      <div className="space-y-2 text-sm leading-relaxed text-stone">
+        {section && (
+          <nav className="flex gap-2" aria-label="Breadcrumb">
+            <Link href="/" className="hover:text-ink">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href={section.href} className="font-medium text-ink hover:text-red">
+              {section.label}
+            </Link>
+          </nav>
+        )}
+        <p>{context}</p>
+      </div>
+      <Image
+        src={image}
+        alt=""
+        sizes="(max-width: 767px) 100px, (max-width: 1100px) 27vw, 288px"
+        quality={90}
+        loading="eager"
+        className="w-[min(27vw,100px)] md:row-span-2 md:w-full"
+      />
+      <div className="col-span-full min-w-0 wrap-anywhere md:col-span-1">
+        <h1 className="text-[clamp(2rem,4vw,3.25rem)] leading-[1.09] font-[550] tracking-[-0.05em] text-balance">
+          {title}
+        </h1>
+        <div className="mt-5 max-w-[68ch] space-y-4 text-[17px] leading-[1.65] tracking-[-0.01em] text-pretty text-stone">
+          {lede}
+        </div>
+        {children && <div className="mt-6 flex flex-wrap items-center gap-3">{children}</div>}
+      </div>
     </header>
   );
 }

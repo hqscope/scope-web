@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 import Link from "next/link";
 import { AppStoreButton } from "@/components/buttons";
-import { DeskPage, DeskSection, DetailsList, GuideLink, ProductQuestions } from "@/components/desk/DeskPage";
+import {
+  DeskPage,
+  DeskSection,
+  DetailsList,
+  GuideLink,
+  ProductQuestions,
+} from "@/components/desk/DeskPage";
 import notebook from "@/components/desk/notebook.webp";
 import { publicPageMetadata } from "@/lib/seo";
 import { products, site } from "@/lib/site";
@@ -59,7 +65,15 @@ const features = [
   {
     id: "from-chrome",
     title: "Start with a reading",
-    body: <>Scan a handout, import a PDF, or send one straight to your iPad from <Link className="link" href={products.extension.href}>Scope for Canvas</Link>. It lands in your Scope Inbox.</>,
+    body: (
+      <>
+        Scan a handout, import a PDF, or send one straight to your iPad from{" "}
+        <Link className="link" href={products.extension.href}>
+          Scope for Canvas
+        </Link>
+        . It lands in your Scope Inbox.
+      </>
+    ),
   },
   {
     title: "Take notes",
@@ -67,7 +81,23 @@ const features = [
   },
   {
     title: "Work through a lab",
-    body: <>Run a <Link className="link" href="/products/lectra/notebooks">Jupyter notebook</Link> offline or open the <Link className="link" href="/products/lectra/code">editor and terminal</Link>. For work on your computer, connect with <Link className="link" href={products.mac.href}>Lectra for Mac</Link>.</>,
+    body: (
+      <>
+        Run a{" "}
+        <Link className="link" href="/products/lectra/notebooks">
+          Jupyter notebook
+        </Link>{" "}
+        offline or open the{" "}
+        <Link className="link" href="/products/lectra/code">
+          editor and terminal
+        </Link>
+        . For work on your computer, connect with{" "}
+        <Link className="link" href={products.mac.href}>
+          Lectra for Mac
+        </Link>
+        .
+      </>
+    ),
   },
   {
     id: "hand-in",
@@ -82,25 +112,25 @@ const features = [
 ];
 
 const faqs: FaqEntry[] = [
-    {
-      question: "Do I need an account?",
-      answer:
-        "No. Choose Sign in later and everything stays on your iPad. Sign in if you want a backup copy of your pages or want to receive PDFs from Chrome.",
-    },
-    {
-      question: "Do my notes sync between devices?",
-      answer:
-        "No. When you're signed in, Lectra Notes keeps a backup copy of your pages with your markup drawn on them. Your editable ink stays on your iPad.",
-    },
-    {
-      question: "Do I need Apple Intelligence?",
-      answer:
-        "Only for summaries and answers about your documents. Everything else works on any supported iPad.",
-    },
-    {
-      question: "Why is it called Lectra Notes on the App Store?",
-      answer: "That's its full name. Search the App Store for Lectra Notes to find it.",
-    },
+  {
+    question: "Do I need an account?",
+    answer:
+      "No. Choose Sign in later and everything stays on your iPad. Sign in if you want a backup copy of your pages or want to receive PDFs from Chrome.",
+  },
+  {
+    question: "Do my notes sync between devices?",
+    answer:
+      "No. When you're signed in, Lectra Notes keeps a backup copy of your pages with your markup drawn on them. Your editable ink stays on your iPad.",
+  },
+  {
+    question: "Do I need Apple Intelligence?",
+    answer:
+      "Only for summaries and answers about your documents. Everything else works on any supported iPad.",
+  },
+  {
+    question: "Why is it called Lectra Notes on the App Store?",
+    answer: "That's its full name. Search the App Store for Lectra Notes to find it.",
+  },
 ];
 
 export default function LectraPage() {
@@ -110,7 +140,12 @@ export default function LectraPage() {
       title={products.lectra.name}
       image={notebook}
       description="A free notebook for your iPad. Write on lecture slides, record as you take notes, and run Python offline."
-      actions={<><AppStoreButton variant="ink" /><GuideLink href={`${site.docsUrl}/lectra/overview`} /></>}
+      actions={
+        <>
+          <AppStoreButton variant="primary" />
+          <GuideLink href={`${site.docsUrl}/lectra/overview`} />
+        </>
+      }
     >
       <JsonLd
         data={[

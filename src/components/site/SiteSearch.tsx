@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 
 import StoreLink from "@/components/seo/StoreLink";
 import type { SearchEntry } from "@/lib/search/rank";
@@ -10,7 +19,7 @@ import { products, SITE_URL } from "@/lib/site";
 import { ArrowUpRightIcon, CloseIcon, DownloadIcon, SearchIcon } from "./Icons";
 import SearchShortcut from "./SearchShortcut";
 
-const filters = ["All", "Sites", "Downloads", "Docs", "News"] as const;
+const filters = ["All", "Pages", "Sites", "Downloads", "Docs", "News"] as const;
 type Filter = (typeof filters)[number];
 type Catalog = typeof import("@/lib/search/catalog");
 
@@ -20,27 +29,44 @@ function destination(href: string) {
     .replace(/\/$/, "");
 }
 
-function Result({ item, id, selected, highlight, close }: {
+const Result = memo(function Result({
+  item,
+  id,
+  index,
+  selected,
+  highlight,
+  close,
+}: {
   item: SearchEntry;
   id: string;
   selected: boolean;
-  highlight: () => void;
+  index: number;
+  highlight: (index: number) => void;
   close: () => void;
 }) {
   const { href, title, group } = item;
   const external = href.startsWith("https:");
   const download = href === products.mac.downloadUrl || href.startsWith("/brand/");
   const props = {
-    id, href, role: "option", tabIndex: -1,
+    id,
+    href,
+    role: "option",
+    tabIndex: -1,
     "aria-selected": selected,
-    onPointerMove: highlight, onClick: close,
-    className: "flex min-h-15 items-center gap-4 rounded-xl px-3 py-2 aria-selected:bg-wash sm:px-4",
+    onPointerMove: (event: React.PointerEvent) => {
+      if (!selected && event.pointerType === "mouse") highlight(index);
+    },
+    onClick: close,
+    className:
+      "flex min-h-15 items-center gap-4 rounded-xl px-3 py-2 aria-selected:bg-wash sm:px-4",
   };
   const label = (
     <>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-medium tracking-[-0.015em]">{title}</span>
-        <span className="mt-0.5 block truncate text-[13px] text-stone">{destination(href)}</span>
+        <span className="mt-0.5 block truncate text-[13px] text-stone">
+          {item.sectionOf ?? destination(href)}
+        </span>
       </span>
       {download ? (
         <DownloadIcon size={16} className="text-stone" />
@@ -53,14 +79,34 @@ function Result({ item, id, selected, highlight, close }: {
   );
 
   if (href === products.extension.storeUrl || href === products.lectra.storeUrl) {
-    return <StoreLink {...props} store={href === products.extension.storeUrl ? "chrome-web-store" : "app-store"}>{label}</StoreLink>;
+    return (
+      <StoreLink
+        {...props}
+        store={href === products.extension.storeUrl ? "chrome-web-store" : "app-store"}
+      >
+        {label}
+      </StoreLink>
+    );
   }
   if (external || href.startsWith("mailto:") || href === "/apply" || href.includes(".")) {
-    return <a {...props} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} download={download}>{label}</a>;
+    return (
+      <a
+        {...props}
+        target={external ? "_blank" : undefined}
+        rel={external ? "noreferrer" : undefined}
+        download={download}
+      >
+        {label}
+      </a>
+    );
   }
 
-  return <Link {...props} prefetch={false}>{label}</Link>;
-}
+  return (
+    <Link {...props} prefetch={false}>
+      {label}
+    </Link>
+  );
+});
 
 export default function SiteSearch({ compact = false }: { compact?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -74,6 +120,16 @@ export default function SiteSearch({ compact = false }: { compact?: boolean }) {
   const [filter, setFilter] = useState<Filter>("All");
   const [active, setActive] = useState(0);
 
+  const close = useCallback(() => {
+    dialog.current?.close();
+    setOpen(false);
+    setFailed(false);
+    setQuery("");
+    setFilter("All");
+    setActive(0);
+    list.current?.scrollTo({ top: 0 });
+  }, []);
+
   function show() {
     setOpen(true);
     dialog.current?.showModal();
@@ -83,7 +139,8 @@ export default function SiteSearch({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     function handleShortcut(event: globalThis.KeyboardEvent) {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || event.isComposing) return;
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || event.isComposing)
+        return;
       event.preventDefault();
       show();
     }
@@ -97,12 +154,15 @@ export default function SiteSearch({ compact = false }: { compact?: boolean }) {
     }
   }, [open, catalog]);
 
-  const results = open && catalog ? catalog.searchSite(query, filter === "All" ? undefined : filter) : [];
+  const results = useMemo(
+    () => (open && catalog ? catalog.searchSite(query, filter === "All" ? undefined : filter) : []),
+    [open, catalog, query, filter],
+  );
   const current = results[active];
 
   function resetSelection() {
     setActive(0);
-    list.current?.scrollTo({top: 0});
+    list.current?.scrollTo({ top: 0 });
   }
 
   function handleKey(event: KeyboardEvent<HTMLInputElement>) {
@@ -123,17 +183,26 @@ export default function SiteSearch({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         onClick={show}
-        aria-label="Search Scope"
+        aria-label={compact ? "Search Scope" : undefined}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        className={compact
-          ? "inline-flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-wash hover:text-ink"
-          : "inline-flex min-h-10 cursor-pointer items-center gap-2 text-[14px] text-stone hover:text-ink"}
+        className={
+          compact
+            ? "inline-flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-wash hover:text-ink"
+            : "inline-flex min-h-10 cursor-pointer items-center gap-2 text-[14px] text-stone hover:text-ink"
+        }
       >
-        {compact ? <SearchIcon size={19} /> : (
+        {compact ? (
+          <SearchIcon size={19} />
+        ) : (
           <>
             Search Scope
-            <span className="hidden rounded-md border border-line px-1.5 py-0.5 text-[13px] sm:inline"><SearchShortcut /></span>
+            <span
+              aria-hidden="true"
+              className="hidden rounded-md border border-line px-1.5 py-0.5 text-[13px] sm:inline"
+            >
+              <SearchShortcut />
+            </span>
             <SearchIcon size={16} className="sm:hidden" />
           </>
         )}
@@ -142,13 +211,12 @@ export default function SiteSearch({ compact = false }: { compact?: boolean }) {
         ref={dialog}
         aria-label="Search Scope"
         className="mx-auto mt-[min(12dvh,7rem)] w-[min(40rem,94vw)] overflow-hidden rounded-[22px] bg-paper text-left font-normal tracking-normal text-ink shadow-[0_20px_80px_#241e1821] backdrop:bg-ink/20 backdrop:backdrop-blur-sm max-sm:mt-[4dvh]"
-        onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}
-        onClose={() => {
-          setOpen(false);
-          setFailed(false);
-          setQuery("");
-          setFilter("All");
-          resetSelection();
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
         }}
       >
         <div className="flex h-[min(36rem,79dvh)] flex-col max-sm:h-[min(36rem,72dvh)]">
@@ -171,40 +239,102 @@ export default function SiteSearch({ compact = false }: { compact?: boolean }) {
               value={query}
               maxLength={180}
               onKeyDown={handleKey}
-              onChange={(event) => { setQuery(event.target.value); resetSelection(); }}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                resetSelection();
+              }}
               className="h-12 min-w-0 flex-1 text-[18px] tracking-[-0.015em] placeholder:text-stone focus:outline-none"
             />
-            <button type="button" aria-label="Close search" className="grid size-10 cursor-pointer place-items-center rounded-full text-stone hover:bg-wash hover:text-ink" onClick={() => dialog.current?.close()}>
+            <button
+              type="button"
+              aria-label="Close search"
+              className="grid size-10 cursor-pointer place-items-center rounded-full text-stone hover:bg-wash hover:text-ink"
+              onClick={close}
+            >
               <CloseIcon size={18} />
             </button>
           </div>
-          <div role="group" aria-label="Search in" className="flex justify-between gap-2 border-b border-line px-4 text-[13px] sm:justify-start sm:gap-6 sm:px-6 sm:text-[14px]">
+          <div
+            role="group"
+            aria-label="Search in"
+            className="flex justify-between gap-1 border-b border-line px-2 text-[12px] min-[370px]:px-4 min-[370px]:text-[13px] sm:justify-start sm:gap-6 sm:px-6 sm:text-[14px]"
+          >
             {filters.map((name) => (
               <button
-                type="button" key={name}
+                type="button"
+                key={name}
                 aria-pressed={filter === name}
-                onClick={() => {setFilter(name);resetSelection();input.current?.focus();}}
+                onClick={() => {
+                  setFilter(name);
+                  resetSelection();
+                  input.current?.focus();
+                }}
                 className="min-h-10 cursor-pointer border-b-2 border-transparent font-medium text-stone hover:text-ink aria-pressed:border-red aria-pressed:text-ink"
               >
                 {name}
               </button>
             ))}
           </div>
-          <div ref={list} id={listId} role="listbox" aria-label="Search results" hidden={!current} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+          <div
+            ref={list}
+            id={listId}
+            role="listbox"
+            aria-label="Search results"
+            hidden={!current}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
+          >
             {results.map((item, index) => (
-              <Result key={item.href} item={item} id={`${listId}-${index}`} selected={active === index} highlight={() => setActive(index)} close={() => dialog.current?.close()} />
+              <Result
+                key={item.href}
+                item={item}
+                id={`${listId}-${index}`}
+                index={index}
+                selected={active === index}
+                highlight={setActive}
+                close={close}
+              />
             ))}
           </div>
           {!current && (
             <div className="grid flex-1 place-items-center px-6 text-center text-[15px] text-stone">
-              {failed ? <p>Search couldn’t load. <Link href="/support" className="link">Get support</Link></p>
-                : !catalog ? <p>Loading links…</p>
-                : <div><p>No matches. Try a product name or website.</p><button className="link mt-3 cursor-pointer" type="button" onClick={() => { setQuery("");setFilter("All");resetSelection();input.current?.focus();}}>Show all links</button></div>}
+              {failed ? (
+                <p>
+                  Search couldn’t load.{" "}
+                  <Link href="/support" className="link">
+                    Get support
+                  </Link>
+                </p>
+              ) : !catalog ? (
+                <p>Loading links…</p>
+              ) : (
+                <div>
+                  <p>
+                    No matches
+                    {filter === "All" ? ". Try a product name or website." : " in " + filter + "."}
+                  </p>
+                  <button
+                    className="link mt-3 cursor-pointer"
+                    type="button"
+                    onClick={() => {
+                      if (filter === "All") setQuery("");
+                      setFilter("All");
+                      resetSelection();
+                      input.current?.focus();
+                    }}
+                  >
+                    {filter === "All" ? "Show all links" : "Search everywhere"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
           <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3 text-[13px] text-stone sm:px-6">
-            <span role="status">{catalog && `${results.length} ${results.length === 1 ? "link" : "links"}`}</span>
-            <span aria-hidden="true" className="hidden sm:block">↑ ↓ Navigate　↵ Open　Esc Close</span>
+            <span role="status">
+              {catalog && `${results.length} ${results.length === 1 ? "link" : "links"}`}
+            </span>
+            <span aria-hidden="true" className="hidden sm:block">
+              ↑ ↓ Navigate　↵ Open　Esc Close
+            </span>
           </div>
         </div>
       </dialog>

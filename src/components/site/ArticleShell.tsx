@@ -1,98 +1,88 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+
+import { ChevronIcon } from "./Icons";
 
 export type OutlineItem = { id: string; label: string };
 
-/**
- * Long-form layout shared by guides, comparisons, newsroom posts, and legal
- * pages: an "On this page" outline beside the reading column on wide screens,
- * a collapsible outline above it on narrow ones. Children render inside
- * `.prose-scope`, so plain h2/h3/p/ul/table markup is styled automatically.
- * Section headings need ids that match the outline.
- */
 export default function ArticleShell({
-  outline = [],
-  outlineLabel = "On this page",
+  outline,
   children,
 }: {
-  outline?: OutlineItem[];
-  outlineLabel?: string;
+  outline: OutlineItem[];
   children: ReactNode;
 }) {
-  const [current, setCurrent] = useState<string | null>(null);
+  const [current, setCurrent] = useState(outline[0]?.id);
+  const navigation = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     const headings = outline
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (headings.length === 0) return;
+      .map(({ id }) => document.getElementById(id))
+      .filter((heading) => heading !== null);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setCurrent(visible[0].target.id);
-      },
-      { rootMargin: "-80px 0px -65% 0px" },
-    );
+    function trackSection() {
+      const bottom =
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      const section = bottom
+        ? headings.at(-1)
+        : headings.findLast((heading) => heading.getBoundingClientRect().top <= 104);
+      setCurrent((section ?? headings[0])?.id);
+    }
 
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
+    trackSection();
+    window.addEventListener("scroll", trackSection, { passive: true });
+    window.addEventListener("resize", trackSection);
+    return () => {
+      window.removeEventListener("scroll", trackSection);
+      window.removeEventListener("resize", trackSection);
+    };
   }, [outline]);
 
-  if (outline.length === 0) {
-    return (
-      <div className="mx-auto max-w-[1200px] px-5 pb-20 sm:px-8">
-        <div className="prose-scope max-w-[70ch]">{children}</div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const list = navigation.current;
+    const link = list?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!list || !link) return;
+    if (link.offsetTop < list.scrollTop) list.scrollTop = link.offsetTop;
+    if (link.offsetTop + link.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = link.offsetTop + link.offsetHeight - list.clientHeight;
+    }
+  }, [current]);
+
+  const links = outline.map(({ id, label }) => (
+    <li key={id}>
+      <a
+        href={`#${id}`}
+        aria-current={current === id ? "location" : undefined}
+        onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+        className="relative block py-2 pl-4 text-[15px] leading-snug text-stone hover:text-ink aria-[current=location]:text-ink lg:py-1.5 lg:text-[14px]"
+      >
+        {current === id && (
+          <span className="absolute top-[1.08em] left-px size-1.5 rounded-full bg-red lg:top-[0.9em]" />
+        )}
+        {label}
+      </a>
+    </li>
+  ));
 
   return (
-    <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-x-16 px-5 pb-20 sm:px-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <details className="group mb-8 rounded-2xl bg-wash px-5 py-4 lg:hidden">
-        <summary className="cursor-pointer list-none text-[14.5px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
-          {outlineLabel}
-        </summary>
-        <ol className="mt-3 space-y-2">
-          {outline.map((item) => (
-            <li key={item.id}>
-              <a href={`#${item.id}`} className="text-[14.5px] text-stone hover:text-ink">
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </details>
-
-      <nav aria-label={outlineLabel} className="hidden lg:block">
-        <div className="sticky top-24">
-          <p className="text-[13.5px] font-semibold text-ink">{outlineLabel}</p>
-          <ol className="mt-4 space-y-1 border-l border-line">
-            {outline.map((item) => {
-              const active = current === item.id;
-              return (
-                <li key={item.id}>
-                  <a
-                    href={`#${item.id}`}
-                    aria-current={active ? "true" : undefined}
-                    className={`-ml-px block border-l-2 py-1.5 pl-4 text-[14px] leading-snug transition-colors ${
-                      active ? "border-red text-ink" : "border-transparent text-stone hover:text-ink"
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              );
-            })}
+    <div className="reading-width pb-14 md:pb-20">
+      <div className="grid gap-y-8 border-t border-line pt-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start lg:gap-x-16 lg:pt-12">
+        <details className="group border-b border-line pb-5 lg:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+            On this page
+            <ChevronIcon className="transition-transform group-open:rotate-180" />
+          </summary>
+          <ol className="mt-3">{links}</ol>
+        </details>
+        <div className="prose-scope min-w-0">{children}</div>
+        <nav aria-label="On this page" className="sticky top-12 hidden lg:block">
+          <p className="mb-3 pl-4 text-[14px] font-[550]">On this page</p>
+          <ol className="relative max-h-[calc(100dvh-8rem)] overflow-y-auto pr-1" ref={navigation}>
+            {links}
           </ol>
-        </div>
-      </nav>
-
-      <div className="prose-scope min-w-0 max-w-[70ch]">{children}</div>
+        </nav>
+      </div>
     </div>
   );
 }

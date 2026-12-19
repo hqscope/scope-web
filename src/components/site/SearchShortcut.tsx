@@ -7,7 +7,7 @@ const subscribe = () => () => {};
 export default function SearchShortcut() {
   const shortcut = useSyncExternalStore(
     subscribe,
-    () => /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl+K",
+    () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl+K"),
     () => "⌘K",
   );
   return <kbd>{shortcut}</kbd>;

@@ -5,7 +5,12 @@ import { DeskPage, DeskSection, DetailsList, ProductQuestions } from "@/componen
 import links from "@/components/desk/links.webp";
 import { ButtonLink } from "@/components/buttons";
 import { publicPageMetadata } from "@/lib/seo";
-import { products, SCOPE_CONNECTOR_GOOGLE_LIVE, SCOPE_CONNECTOR_URL, SUPPORT_EMAIL } from "@/lib/site";
+import {
+  products,
+  SCOPE_CONNECTOR_GOOGLE_LIVE,
+  SCOPE_CONNECTOR_URL,
+  SUPPORT_EMAIL,
+} from "@/lib/site";
 import { breadcrumbSchema, faqSchema, type FaqEntry } from "@/lib/structured-data";
 
 const CONNECTOR_HOME = new URL(SCOPE_CONNECTOR_URL).origin;
@@ -15,7 +20,14 @@ export const metadata: Metadata = publicPageMetadata({
   description:
     "Connect Scope to the AI assistant you already use. It can find your course files, see what's due in Canvas, and read your syllabi, with your own sign-in and read-only access to Canvas.",
   path: "/mcp",
-  keywords: ["Scope MCP", "Canvas MCP server", "Canvas Claude connector", "Canvas ChatGPT", "MCP for students", "Scope connector"],
+  keywords: [
+    "Scope MCP",
+    "Canvas MCP server",
+    "Canvas Claude connector",
+    "Canvas ChatGPT",
+    "MCP for students",
+    "Scope connector",
+  ],
 });
 
 const features = [
@@ -58,8 +70,7 @@ const faqs: FaqEntry[] = [
   },
   {
     question: "Will it do my homework for me?",
-    answer:
-      `It's there to help you find, plan, and understand your coursework. Your course's rules on AI help still apply, and the assistant is asked to follow them. For tutoring that stays inside a study mode you choose, use ${products.polya.name}.`,
+    answer: `It's there to help you find, plan, and understand your coursework. Your course's rules on AI help still apply, and the assistant is asked to follow them. For tutoring that stays inside a study mode you choose, use ${products.polya.name}.`,
   },
   {
     question: "How does it get into my Canvas courses?",
@@ -103,16 +114,29 @@ function Steps({ items }: { items: ReactNode[] }) {
   );
 }
 
-const address = <code className="inline-block max-w-full select-all rounded-lg bg-wash px-3 py-2 text-[15px] text-ink wrap-anywhere">{SCOPE_CONNECTOR_URL}</code>;
+const address = (
+  <code className="inline-block max-w-full select-all rounded-lg bg-wash px-3 py-2 text-[15px] text-ink wrap-anywhere">
+    {SCOPE_CONNECTOR_URL}
+  </code>
+);
 
 export default function ConnectorPage() {
   return (
-    <DeskPage active={null} title="Scope for AI assistants" image={links}
+    <DeskPage
+      active={null}
+      title="Scope for AI assistants"
+      image={links}
       description="Ask Claude or ChatGPT what’s due, where to find a reading, or what your syllabus says about an exam."
-      actions={<>
-        <ButtonLink href="#setup" variant="ink" size="lg">Connect Scope</ButtonLink>
-        <a className="link" href={`${CONNECTOR_HOME}/account`}>Manage connections</a>
-      </>}
+      actions={
+        <>
+          <ButtonLink href="#setup" variant="primary" size="lg">
+            Connect Scope
+          </ButtonLink>
+          <a className="link" href={`${CONNECTOR_HOME}/account`}>
+            Manage connections
+          </a>
+        </>
+      }
     >
       <JsonLd
         data={[
@@ -125,59 +149,74 @@ export default function ConnectorPage() {
       />
       <DeskSection id="setup" title="Set up the connector">
         <p className="max-w-[58ch] leading-relaxed text-stone">
-          Use this address in your assistant’s settings. It will ask you to sign in to Scope the first time you connect.
+          Use this address in your assistant’s settings. It will ask you to sign in to Scope the
+          first time you connect.
         </p>
         <div className="mt-4">{address}</div>
         <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-            <div>
-              <h3 className="text-[19px] font-[550] tracking-[-0.025em]">Claude</h3>
-              <Steps
-                items={[
-                  "On claude.ai or the Claude desktop app, open Customize, then Connectors.",
-                  <>Choose <strong>Add custom connector</strong> and enter the address.</>,
-                  "Sign in with your Scope account when asked. Scope then works in Claude on the web, desktop, and phone.",
-                ]}
-              />
-            </div>
-            <div>
-              <h3 className="text-[19px] font-[550] tracking-[-0.025em]">ChatGPT</h3>
-              <Steps
-                items={[
-                  "In ChatGPT, open Settings, then Security and login, and turn on Developer mode.",
-                  <>Go to Plugins, choose <strong>+</strong>, name it Scope, and enter the address.</>,
-                  "Sign in with your Scope account when asked.",
-                ]}
-              />
-            </div>
-            <div>
-              <h3 className="text-[19px] font-[550] tracking-[-0.025em]">Claude Code</h3>
-              <Steps
-                items={[
-                  <>
-                    Run{" "}
-                    <code className="select-all rounded-md bg-wash px-1.5 py-0.5 text-[13px] text-ink wrap-anywhere">
-                      claude mcp add --transport http scope {SCOPE_CONNECTOR_URL}
-                    </code>
-                  </>,
-                  <>Type <strong>/mcp</strong> in Claude Code and sign in with your Scope account.</>,
-                ]}
-              />
-            </div>
+          <div>
+            <h3 className="text-[19px] font-[550] tracking-[-0.025em]">Claude</h3>
+            <Steps
+              items={[
+                "On claude.ai or the Claude desktop app, open Customize, then Connectors.",
+                <>
+                  Choose <strong>Add custom connector</strong> and enter the address.
+                </>,
+                "Sign in with your Scope account when asked. Scope then works in Claude on the web, desktop, and phone.",
+              ]}
+            />
           </div>
-          <p className="mt-10 max-w-[62ch] text-[15.5px] leading-[1.6] text-stone">
-            To bring in Canvas, ask your assistant to connect Canvas. It gives you a link to a Scope page where you paste a
-            Canvas access token.
-          </p>
+          <div>
+            <h3 className="text-[19px] font-[550] tracking-[-0.025em]">ChatGPT</h3>
+            <Steps
+              items={[
+                "In ChatGPT, open Settings, then Security and login, and turn on Developer mode.",
+                <>
+                  Go to Plugins, choose <strong>+</strong>, name it Scope, and enter the address.
+                </>,
+                "Sign in with your Scope account when asked.",
+              ]}
+            />
+          </div>
+          <div>
+            <h3 className="text-[19px] font-[550] tracking-[-0.025em]">Claude Code</h3>
+            <Steps
+              items={[
+                <>
+                  Run{" "}
+                  <code className="select-all rounded-md bg-wash px-1.5 py-0.5 text-[13px] text-ink wrap-anywhere">
+                    claude mcp add --transport http scope {SCOPE_CONNECTOR_URL}
+                  </code>
+                </>,
+                <>
+                  Type <strong>/mcp</strong> in Claude Code and sign in with your Scope account.
+                </>,
+              ]}
+            />
+          </div>
+        </div>
+        <p className="mt-10 max-w-[62ch] text-[15.5px] leading-[1.6] text-stone">
+          To bring in Canvas, ask your assistant to connect Canvas. It gives you a link to a Scope
+          page where you paste a Canvas access token.
+        </p>
       </DeskSection>
       <DeskSection id="what-it-does" title="What you can ask">
         <DetailsList items={features} />
       </DeskSection>
       <DeskSection id="requirements" title="What you need">
-        <DetailsList items={[
-          { title: "Assistant", body: "Claude, ChatGPT, Claude Code, or another assistant that supports custom connectors." },
-          { title: "Account", body: "A free Scope account. Sign in with Google or GitHub." },
-          { title: "Canvas", body: "A Canvas access token, made in Canvas under Account, then Settings. Some schools don’t allow them." },
-        ]} />
+        <DetailsList
+          items={[
+            {
+              title: "Assistant",
+              body: "Claude, ChatGPT, Claude Code, or another assistant that supports custom connectors.",
+            },
+            { title: "Account", body: "A free Scope account. Sign in with Google or GitHub." },
+            {
+              title: "Canvas",
+              body: "A Canvas access token, made in Canvas under Account, then Settings. Some schools don’t allow them.",
+            },
+          ]}
+        />
       </DeskSection>
       <ProductQuestions items={faqs} />
     </DeskPage>

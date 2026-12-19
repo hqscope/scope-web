@@ -49,34 +49,38 @@ const apps = [
   },
 ];
 
-export default function AppShelf({ subtitle, children }: { subtitle: string; children: ReactNode }) {
+export default function AppShelf({
+  subtitle,
+  children,
+}: {
+  subtitle: string;
+  children: ReactNode;
+}) {
   return (
-      <section className="study-desk" aria-labelledby="apps-heading">
-        <header>
-          <h1 id="apps-heading">Study with Scope.</h1>
-          <p>{subtitle}</p>
-        </header>
-        <div className="desk-apps">
-          {apps.map(({ id, product, image, description, action }) => (
-            <article id={id} key={id}>
-              <Link href={product.href} className="desk-product">
-                <Image
-                  src={image}
-                  alt=""
-                  sizes="(max-width: 767px) 38vw, (max-width: 1140px) 32vw, 360px"
-                  loading="eager"
-                  quality={90}
-                />
-                <h2>{product.name}</h2>
-                <p>{description}</p>
-              </Link>
-              {action}
-            </article>
-          ))}
-        </div>
-        <div className="desk-demo">
-          {children}
-        </div>
-      </section>
+    <section className="study-desk" aria-labelledby="apps-heading">
+      <header>
+        <h1 id="apps-heading">Study with Scope.</h1>
+        <p>{subtitle}</p>
+      </header>
+      <div className="desk-apps">
+        {apps.map(({ id, product, image, description, action }) => (
+          <article id={id} key={id}>
+            <Link href={product.href} className="desk-product">
+              <Image
+                src={image}
+                alt=""
+                sizes="(max-width: 767px) 38vw, (max-width: 1140px) 32vw, 360px"
+                loading="eager"
+                quality={90}
+              />
+              <h2>{product.name}</h2>
+              <p>{description}</p>
+            </Link>
+            {action}
+          </article>
+        ))}
+      </div>
+      <div className="desk-demo">{children}</div>
+    </section>
   );
 }

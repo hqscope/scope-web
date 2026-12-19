@@ -50,7 +50,7 @@ export default function CareersPage() {
       image={folder}
       description="Work on the apps students use for class. Our internships are unpaid, with flexible hours. We review applications as they come in."
       actions={
-        <a href={APPLY_PATH} className={buttonClasses("ink", "lg")}>
+        <a href={APPLY_PATH} className={buttonClasses("primary", "lg")}>
           Apply for an internship <ArrowUpRightIcon size={17} />
         </a>
       }
@@ -61,10 +61,12 @@ export default function CareersPage() {
             <li key={role.title}>
               <a href={APPLY_PATH} className="group flex items-center justify-between gap-6 py-6">
                 <div>
-                  <h3 className="text-xl font-[550] tracking-[-0.03em] group-hover:text-red">{role.title}</h3>
+                  <h3 className="text-xl font-[550] tracking-[-0.03em] group-hover:text-red">
+                    {role.title}
+                  </h3>
                   <p className="mt-1.5 leading-relaxed text-stone">{role.body}</p>
                 </div>
-                <ArrowUpRightIcon size={20} className="shrink-0 text-stone group-hover:text-red"/>
+                <ArrowUpRightIcon size={20} className="shrink-0 text-stone group-hover:text-red" />
               </a>
             </li>
           ))}
@@ -72,12 +74,17 @@ export default function CareersPage() {
       </DeskSection>
       <DeskSection id="application" title="What to have ready">
         <p className="max-w-[60ch] leading-relaxed text-stone">
-          One application covers all three roles and takes about ten minutes. Students of any background or experience level can apply.
+          One application covers all three roles and takes about ten minutes. Students of any
+          background or experience level can apply.
         </p>
         <ul className="mt-5 max-w-[62ch] list-disc space-y-2 pl-5 leading-relaxed marker:text-stone">
-          {asks.map((ask) => <li key={ask}>{ask}</li>)}
+          {asks.map((ask) => (
+            <li key={ask}>{ask}</li>
+          ))}
         </ul>
-        <a className="link mt-6 inline-flex min-h-11 items-center gap-1" href={APPLY_PATH}>Open the application <ArrowUpRightIcon size={16}/></a>
+        <a className="link mt-6 inline-flex min-h-11 items-center gap-1" href={APPLY_PATH}>
+          Open the application <ArrowUpRightIcon size={16} />
+        </a>
       </DeskSection>
     </DeskPage>
   );

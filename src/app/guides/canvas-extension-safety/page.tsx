@@ -7,7 +7,7 @@ import StoreLink from "@/components/seo/StoreLink";
 import ComparisonTable, { type ComparisonRow } from "@/components/site/ComparisonTable";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import PageShell from "@/components/site/PageShell";
-import RelatedLinks from "@/components/site/RelatedLinks";
+import RelatedLinks, { ArticleClosing } from "@/components/site/RelatedLinks";
 import { getGuide, guidePath } from "@/lib/guides";
 import { publicPageMetadata } from "@/lib/seo";
 import {
@@ -19,7 +19,7 @@ import { SCOPE_EXTENSION_VERSION } from "@/lib/siteRelease";
 import { breadcrumbSchema, guideArticleSchema } from "@/lib/structured-data";
 import { LIVE_USERS, VERIFIED_ON } from "@/lib/usage";
 
-import GuideArticle, { GuideClosing, GuideList, GuideSection, GuideWide } from "../_guide/GuideArticle";
+import GuideArticle, { GuideList, GuideSection } from "../_guide/GuideArticle";
 
 const guide = getGuide("canvas-extension-safety");
 const path = guidePath(guide);
@@ -299,13 +299,11 @@ export default function CanvasExtensionSafetyGuide() {
             is the controlling statement, and where this table and the policy
             differ, the policy wins.
           </p>
-          <GuideWide>
-            <ComparisonTable
-              caption={`${SCOPE_PRODUCT_NAME} permissions, read on ${CHECKED_ON}`}
-              columns={["What it is for", "Optional?", "Where the data goes"]}
-              rows={permissionRows}
-            />
-          </GuideWide>
+          <ComparisonTable
+            caption={`${SCOPE_PRODUCT_NAME} permissions, read on ${CHECKED_ON}`}
+            columns={["What it is for", "Optional?", "Where the data goes"]}
+            rows={permissionRows}
+          />
           <h3>The rest of the checklist</h3>
           <GuideList
             terms
@@ -459,7 +457,7 @@ export default function CanvasExtensionSafetyGuide() {
         </GuideSection>
       </GuideArticle>
 
-      <GuideClosing
+      <ArticleClosing
         title="Read the policy first, then decide."
         actions={
           <>
@@ -482,7 +480,7 @@ export default function CanvasExtensionSafetyGuide() {
           version {SCOPE_EXTENSION_VERSION}. If it does not, skip it. The checklist
           works on whatever you pick instead.
         </p>
-      </GuideClosing>
+      </ArticleClosing>
     </PageShell>
   );
 }

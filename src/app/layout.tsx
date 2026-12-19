@@ -9,9 +9,7 @@ import { schibsted } from "@/styles/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.canvascope.org",
-  ),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.canvascope.org"),
   title: {
     default: "Scope",
     template: "%s | Scope",

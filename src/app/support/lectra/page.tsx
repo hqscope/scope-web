@@ -39,15 +39,33 @@ const topics = [
   },
   {
     title: "Delete your account",
-    body: <>You can delete your account in Lectra Notes. The <Link href="/privacy" className="link">privacy policy</Link> explains what happens to your data.</>,
+    body: (
+      <>
+        You can delete your account in Lectra Notes. The{" "}
+        <Link href="/privacy" className="link">
+          privacy policy
+        </Link>{" "}
+        explains what happens to your data.
+      </>
+    ),
   },
 ];
 
 export default function LectraSupportPage() {
   return (
-    <DeskPage active="support" title="Lectra Notes support" image={notebook}
+    <DeskPage
+      active="support"
+      title="Lectra Notes support"
+      image={notebook}
       description="For help on iPhone or iPad, email us with your device model, software version, and what went wrong."
-      actions={<a className="link text-[17px] wrap-anywhere" href={`mailto:${SUPPORT_EMAIL}?subject=Lectra%20Notes%20support`}>{SUPPORT_EMAIL}</a>}
+      actions={
+        <a
+          className="link text-[17px] wrap-anywhere"
+          href={`mailto:${SUPPORT_EMAIL}?subject=Lectra%20Notes%20support`}
+        >
+          {SUPPORT_EMAIL}
+        </a>
+      }
     >
       <JsonLd
         data={[
@@ -62,11 +80,23 @@ export default function LectraSupportPage() {
       <DeskSection id="topics-title" title="Troubleshooting">
         <DetailsList items={topics} />
       </DeskSection>
-      <nav id="closing-title" aria-label="Lectra Notes links" className="flex flex-wrap gap-x-6 gap-y-4">
-        <Link className="link" href={products.lectra.href}>About Lectra Notes</Link>
-        <StoreLink className="link" store="app-store" href={LECTRA_APP_STORE_URL}>App Store</StoreLink>
-        <Link className="link" href="/support">Scope support</Link>
-        <Link className="link" href="/terms">Terms</Link>
+      <nav
+        id="closing-title"
+        aria-label="Lectra Notes links"
+        className="flex flex-wrap gap-x-6 gap-y-4"
+      >
+        <Link className="link" href={products.lectra.href}>
+          About Lectra Notes
+        </Link>
+        <StoreLink className="link" store="app-store" href={LECTRA_APP_STORE_URL}>
+          App Store
+        </StoreLink>
+        <Link className="link" href="/support">
+          Scope support
+        </Link>
+        <Link className="link" href="/terms">
+          Terms
+        </Link>
       </nav>
     </DeskPage>
   );

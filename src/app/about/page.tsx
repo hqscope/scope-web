@@ -21,8 +21,14 @@ export default function AboutPage() {
       description="Scope makes free software for students. Noel Sason started it at UC Berkeley, where it went by Canvascope until 2026."
       actions={
         <>
-          <a className="link" href={`mailto:${site.supportEmail}`}>Email us</a>
-          {site.linkedinUrl && <a className="link" href={site.linkedinUrl}>LinkedIn</a>}
+          <a className="link" href={`mailto:${site.supportEmail}`}>
+            Email us
+          </a>
+          {site.linkedinUrl && (
+            <a className="link" href={site.linkedinUrl}>
+              LinkedIn
+            </a>
+          )}
         </>
       }
     >
@@ -31,36 +37,60 @@ export default function AboutPage() {
           <div className="space-y-4">
             <p>
               It might be in Files. Or Modules. Or attached to an announcement from three weeks ago.
-              With <Link className="link" href={products.extension.href}>Scope for Canvas</Link>,
-              you can search all three in every class at once.
+              With{" "}
+              <Link className="link" href={products.extension.href}>
+                Scope for Canvas
+              </Link>
+              , you can search all three in every class at once.
             </p>
             <p id="today">
               Finding the reading was the first step. Now you can send it to your iPad, write on it
-              in <Link className="link" href={products.lectra.href}>Lectra Notes</Link>, and
-              ask <Link className="link" href={products.polya.href}>Polya</Link> about a passage you’re stuck on.
+              in{" "}
+              <Link className="link" href={products.lectra.href}>
+                Lectra Notes
+              </Link>
+              , and ask{" "}
+              <Link className="link" href={products.polya.href}>
+                Polya
+              </Link>{" "}
+              about a passage you’re stuck on.
             </p>
           </div>
         </DeskSection>
         <DeskSection id="principle" title="What we leave to you">
           <div className="space-y-4">
             <p>
-              We’re happy to find a problem set, move it between devices, and remind you when it’s due.
-              Working through the problem is how you learn. That’s why Polya starts with a hint and
-              why you always have the last word on what you submit.
+              We’re happy to find a problem set, move it between devices, and remind you when it’s
+              due. Working through the problem is how you learn. That’s why Polya starts with a hint
+              and why you always have the last word on what you submit.
             </p>
             <p>
-              You can search your courses and take notes without an account. Scope has no ads.
-              Our <Link className="link" href="/privacy">privacy policy</Link> explains what stays
-              on your device and what changes when you sign in.
+              You can search your courses and take notes without an account. Scope has no ads. Our{" "}
+              <Link className="link" href="/privacy">
+                privacy policy
+              </Link>{" "}
+              explains what stays on your device and what changes when you sign in.
             </p>
           </div>
         </DeskSection>
         <DeskSection id="team" title="Get in touch">
           <p>
-            Read <Link className="link" href="/direction">where Scope is headed</Link> or{" "}
-            <Link className="link" href="/newsroom">what’s new</Link>. If you teach a class and
-            want to try Scope with your students,{" "}
-            <a className="link" href={`mailto:${site.supportEmail}?subject=Scope%20for%20my%20course`}>tell us about your course</a>.
+            Read{" "}
+            <Link className="link" href="/direction">
+              where Scope is headed
+            </Link>{" "}
+            or{" "}
+            <Link className="link" href="/newsroom">
+              what’s new
+            </Link>
+            . If you teach a class and want to try Scope with your students,{" "}
+            <a
+              className="link"
+              href={`mailto:${site.supportEmail}?subject=Scope%20for%20my%20course`}
+            >
+              tell us about your course
+            </a>
+            .
           </p>
         </DeskSection>
       </div>

@@ -1,11 +1,13 @@
 import Link from "next/link";
 
+import illustration from "@/components/desk/lock.webp";
 import JsonLd from "@/components/seo/JsonLd";
 import ArticleShell from "@/components/site/ArticleShell";
-import { privacyOutline } from "@/lib/legal-outlines";
 import ComparisonTable from "@/components/site/ComparisonTable";
+import LegalHighlights from "@/components/site/LegalHighlights";
 import PageHead from "@/components/site/PageHead";
 import PageShell from "@/components/site/PageShell";
+import { privacyOutline } from "@/lib/legal-outlines";
 import { publicPageMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/structured-data";
 import { SUPPORT_EMAIL } from "@/lib/site";
@@ -19,8 +21,6 @@ export const metadata = publicPageMetadata({
 
 const LAST_UPDATED = "December 9, 2026";
 
-// The legal text below is carried over from the previous page byte for byte.
-// Only the page structure around it is new.
 const highlights = [
   {
     title: "Local-first stays the default",
@@ -48,8 +48,6 @@ const highlights = [
   },
 ];
 
-
-
 export default function PrivacyPage() {
   return (
     <PageShell>
@@ -63,47 +61,23 @@ export default function PrivacyPage() {
       />
       <article aria-labelledby="privacy-title">
         <PageHead
-          wide
-          context="Privacy policy"
-          title={<span id="privacy-title">How Scope handles your data.</span>}
+          image={illustration}
+          context={`Last updated ${LAST_UPDATED}`}
+          title={<span id="privacy-title">Privacy policy</span>}
           lede={
-            <>
-              <p>
-                This Privacy Policy explains how the Scope application and website
-                (collectively, &ldquo;Scope,&rdquo; the &ldquo;Service&rdquo;),
-                operated by Noel Jubil Sason, accesses, uses, stores, shares, retains,
-                and protects your data, including data obtained from your Google
-                Account. Scope is local-first where that matters most: course
-                indexing, fast search, and day-to-day retrieval. Connected web and
-                document workflows exist to support you, not to turn academic
-                behavior into an analytics funnel.
-              </p>
-              <p className="text-[14.5px] text-stone">Last updated: {LAST_UPDATED}</p>
-            </>
+            <p>
+              This Privacy Policy explains how the Scope application and website
+              (collectively, &ldquo;Scope,&rdquo; the &ldquo;Service&rdquo;),
+              operated by Noel Jubil Sason, accesses, uses, stores, shares, retains,
+              and protects your data, including data obtained from your Google
+              Account. Scope is local-first where that matters most: course
+              indexing, fast search, and day-to-day retrieval. Connected web and
+              document workflows exist to support you, not to turn academic
+              behavior into an analytics funnel.
+            </p>
           }
         />
-
-        <div className="mx-auto max-w-[1200px] px-5 pb-16 sm:px-8 sm:pb-20">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {highlights.map((section) => (
-              <div key={section.title} className="rounded-[18px] bg-wash p-6">
-                <h2 className="text-[16.5px] font-semibold leading-snug tracking-[-0.015em] text-ink">
-                  {section.title}
-                </h2>
-                <p className="mt-2 text-[15.5px] leading-[1.6] text-stone">
-                  {section.copy === SUPPORT_EMAIL ? (
-                    <a href={`mailto:${SUPPORT_EMAIL}`} className="link wrap-anywhere">
-                      {SUPPORT_EMAIL}
-                    </a>
-                  ) : (
-                    section.copy
-                  )}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
+        <LegalHighlights items={highlights} />
         <ArticleShell outline={privacyOutline}>
           <h2 id="who-we-are">Who we are</h2>
           <p>

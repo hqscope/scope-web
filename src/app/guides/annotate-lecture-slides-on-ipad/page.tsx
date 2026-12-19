@@ -8,7 +8,7 @@ import ComparisonTable from "@/components/site/ComparisonTable";
 import DeviceFrame from "@/components/site/DeviceFrame";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import PageShell from "@/components/site/PageShell";
-import RelatedLinks from "@/components/site/RelatedLinks";
+import RelatedLinks, { ArticleClosing } from "@/components/site/RelatedLinks";
 import { getGuide, guidePath } from "@/lib/guides";
 import { publicPageMetadata } from "@/lib/seo";
 import {
@@ -23,7 +23,7 @@ import {
   guideArticleSchema,
 } from "@/lib/structured-data";
 
-import GuideArticle, { GuideClosing, GuideList, GuideSection, GuideWide } from "../_guide/GuideArticle";
+import GuideArticle, { GuideList, GuideSection } from "../_guide/GuideArticle";
 
 const guide = getGuide("annotate-lecture-slides-on-ipad");
 const path = guidePath(guide);
@@ -295,75 +295,73 @@ export default function AnnotateLectureSlidesGuidePage() {
             Prices and store facts below were read on {CHECKED_ON}. One column is
             ours, and there is one row we could not verify at all, so it says so.
           </p>
-          <GuideWide>
-            <ComparisonTable
-              caption={`Apps for annotating Canvas lecture slides on iPad, checked ${CHECKED_ON}`}
-              columns={["Goodnotes", "Notability", "Apple Notes", "Lectra Notes"]}
-              ours={3}
-              rows={[
-                {
-                  label: "Price",
-                  cells: [
-                    "Free tier capped at 3 files with watermarked exports. Essential $11.99/yr, Pro $35.99/yr, AI Pass +$9.99/mo (goodnotes.com/pricing and App Store).",
-                    "Free Starter plan capped at 5 notes. Lite $14.99/yr, Plus $19.99/yr, Pro $99.99/yr, Classic $49.99 once (App Store). notability.com/pricing showed Plus at $15.99/yr the same day.",
-                    "Free, and already installed on the iPad.",
-                    `Free, with no tiers, file caps, watermarks, or ads. Version ${LECTRA_APP_VERSION}.`,
-                  ],
-                },
-                {
-                  label: "Getting a Canvas PDF in",
-                  cells: [
-                    "Share sheet from Safari, Files, or the Canvas Student app. Its App Store listing also offers importing by emailing documents to a personal Goodnotes address.",
-                    "Share sheet. Its App Store listing describes importing and handwriting on PDFs, documents, and presentations.",
-                    "Share sheet into a note, or drag the file in. PDFs attach inside the note instead of opening as their own paged document.",
-                    "Share sheet, or one tap from the Scope extension while you are on the course page.",
-                  ],
-                },
-                {
-                  label: "Apple Pencil tools",
-                  cells: [
-                    "Polished, well-tuned ink, and it converts handwriting to typed text.",
-                    "Pen, highlighter, and shapes, with handwriting search listed on paid plans.",
-                    "Pencil drawing straight onto an inline PDF, Scribble, and handwriting search. It is capable, but it is not a paged annotation workflow.",
-                    "Pressure-responsive pen, highlighter, eraser, shapes, and a ruler, and ink stays sharp at any zoom. No handwriting-to-text conversion.",
-                  ],
-                },
-                {
-                  label: "Audio recording",
-                  cells: [
-                    "Yes, with recording synced to the moment you wrote. About 20 minutes on the free tier, unlimited on paid plans.",
-                    "Yes, with recording synced to your notes and transcription listed on paid plans. It is the strongest pick here for lecture-heavy classes.",
-                    /* verify: Apple Notes recording with automatic transcripts —
-                       described on Apple's iPadOS feature pages, not re-read on
-                       September 1, 2026. */
-                    "Yes on recent iPadOS versions, with automatic transcripts.",
-                    "Yes, added in version 8.0 on September 1, 2026. It records the lecture while you write, you can tap a stroke to hear what was said at that moment, and transcription runs on the device. It is new and has not been through a full term of use, and Notability and Goodnotes have years of polish here.",
-                  ],
-                },
-                {
-                  label: "Export keeps selectable text?",
-                  cells: [
-                    /* verify: whether Goodnotes, Notability, and Apple Notes
-                       exports preserve the source PDF's text layer — not tested
-                       on September 1, 2026. */
-                    "Not verified for this guide. Export one deck and try selecting a line before you commit. Free-tier exports carry a watermark.",
-                    "Not verified for this guide. Export one deck and try selecting a line before you commit.",
-                    "Not verified for this guide. Export one note and try selecting a line before you commit.",
-                    "Yes. Exports keep the PDF's own text and add a searchable layer over your handwriting.",
-                  ],
-                },
-                {
-                  label: "Works offline",
-                  cells: [
-                    "Writing works offline. Sync, collaboration, and its AI features are cloud services.",
-                    "Writing works offline. Sync and its AI features are cloud services.",
-                    "Yes, and changes sync when you reconnect.",
-                    "Yes. The whole app, including its study tools, runs on the iPad.",
-                  ],
-                },
-              ]}
-            />
-          </GuideWide>
+          <ComparisonTable
+            caption={`Apps for annotating Canvas lecture slides on iPad, checked ${CHECKED_ON}`}
+            columns={["Goodnotes", "Notability", "Apple Notes", "Lectra Notes"]}
+            ours={3}
+            rows={[
+              {
+                label: "Price",
+                cells: [
+                  "Free tier capped at 3 files with watermarked exports. Essential $11.99/yr, Pro $35.99/yr, AI Pass +$9.99/mo (goodnotes.com/pricing and App Store).",
+                  "Free Starter plan capped at 5 notes. Lite $14.99/yr, Plus $19.99/yr, Pro $99.99/yr, Classic $49.99 once (App Store). notability.com/pricing showed Plus at $15.99/yr the same day.",
+                  "Free, and already installed on the iPad.",
+                  `Free, with no tiers, file caps, watermarks, or ads. Version ${LECTRA_APP_VERSION}.`,
+                ],
+              },
+              {
+                label: "Getting a Canvas PDF in",
+                cells: [
+                  "Share sheet from Safari, Files, or the Canvas Student app. Its App Store listing also offers importing by emailing documents to a personal Goodnotes address.",
+                  "Share sheet. Its App Store listing describes importing and handwriting on PDFs, documents, and presentations.",
+                  "Share sheet into a note, or drag the file in. PDFs attach inside the note instead of opening as their own paged document.",
+                  "Share sheet, or one tap from the Scope extension while you are on the course page.",
+                ],
+              },
+              {
+                label: "Apple Pencil tools",
+                cells: [
+                  "Polished, well-tuned ink, and it converts handwriting to typed text.",
+                  "Pen, highlighter, and shapes, with handwriting search listed on paid plans.",
+                  "Pencil drawing straight onto an inline PDF, Scribble, and handwriting search. It is capable, but it is not a paged annotation workflow.",
+                  "Pressure-responsive pen, highlighter, eraser, shapes, and a ruler, and ink stays sharp at any zoom. No handwriting-to-text conversion.",
+                ],
+              },
+              {
+                label: "Audio recording",
+                cells: [
+                  "Yes, with recording synced to the moment you wrote. About 20 minutes on the free tier, unlimited on paid plans.",
+                  "Yes, with recording synced to your notes and transcription listed on paid plans. It is the strongest pick here for lecture-heavy classes.",
+                  /* verify: Apple Notes recording with automatic transcripts —
+                     described on Apple's iPadOS feature pages, not re-read on
+                     September 1, 2026. */
+                  "Yes on recent iPadOS versions, with automatic transcripts.",
+                  "Yes, added in version 8.0 on September 1, 2026. It records the lecture while you write, you can tap a stroke to hear what was said at that moment, and transcription runs on the device. It is new and has not been through a full term of use, and Notability and Goodnotes have years of polish here.",
+                ],
+              },
+              {
+                label: "Export keeps selectable text?",
+                cells: [
+                  /* verify: whether Goodnotes, Notability, and Apple Notes
+                     exports preserve the source PDF's text layer — not tested
+                     on September 1, 2026. */
+                  "Not verified for this guide. Export one deck and try selecting a line before you commit. Free-tier exports carry a watermark.",
+                  "Not verified for this guide. Export one deck and try selecting a line before you commit.",
+                  "Not verified for this guide. Export one note and try selecting a line before you commit.",
+                  "Yes. Exports keep the PDF's own text and add a searchable layer over your handwriting.",
+                ],
+              },
+              {
+                label: "Works offline",
+                cells: [
+                  "Writing works offline. Sync, collaboration, and its AI features are cloud services.",
+                  "Writing works offline. Sync and its AI features are cloud services.",
+                  "Yes, and changes sync when you reconnect.",
+                  "Yes. The whole app, including its study tools, runs on the iPad.",
+                ],
+              },
+            ]}
+          />
         </GuideSection>
 
         <GuideSection id="tips" title="Tips">
@@ -417,7 +415,7 @@ export default function AnnotateLectureSlidesGuidePage() {
         </GuideSection>
       </GuideArticle>
 
-      <GuideClosing
+      <ArticleClosing
         title="Get the deck onto the iPad."
         actions={
           <>
@@ -442,7 +440,7 @@ export default function AnnotateLectureSlidesGuidePage() {
           new, and Notability and Goodnotes have years more polish on audio, as the
           table above says.
         </p>
-      </GuideClosing>
+      </ArticleClosing>
     </PageShell>
   );
 }
