@@ -7,6 +7,10 @@ function underground({ height, rings }: City["buildings"][number]) {
   return height === 11 && rings[0][0] === -122 && rings[0][1] === 55;
 }
 
+// getContext on an HTMLCanvasElement | OffscreenCanvas union can't resolve the
+// "2d" overload, so name the 2D context type explicitly.
+type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
 function groundMap(city: City, atlas: Surface) {
   const size = atlas.width;
   const canvas =
@@ -14,7 +18,9 @@ function groundMap(city: City, atlas: Surface) {
       ? new OffscreenCanvas(size, size)
       : document.createElement("canvas");
   canvas.width = canvas.height = size;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const context = canvas.getContext("2d", {
+    willReadFrequently: true,
+  }) as Context2D | null;
   if (!context) throw new Error("Could not draw the terrain");
   const east = (city.lon + 122.2579) * 87875;
   const north = (city.lat - 37.872) * 111319;
@@ -849,7 +855,7 @@ function cityMesh(
   landmarks();
   const crownsBuffer: number[] = [];
   const size = ground.width;
-  const texture = ground.getContext("2d");
+  const texture = ground.getContext("2d") as Context2D | null;
   if (!texture) throw new Error("Could not sample the vegetation");
   const pixels = texture.getImageData(0, 0, size, size).data;
 
