@@ -33,7 +33,9 @@ vec3 sky(vec3 direction, float blur) {
   uv.x = mix(uv.x,0.48+0.36*(uv.x-.5),overpass);
   vec3 clouds = textureLod(skyMap, uv, blur).rgb;
   clouds = mix(clouds,vec3(.69,.779,.854)+.15*smoothstep(.05,.72,-direction.x), overpass * (1.-smoothstep(.12,.24,direction.y)));
-  return mix(clouds, vec3(0.62, 0.73, 0.83), smoothstep(0.44, 0.94, direction.y));
+  float high=1.-smoothstep(-.03,.084,uv.y);
+  vec3 zenith=mix(vec3(.612,.726,.862),vec3(.589,.73,.846),smoothstep(.53,1.,direction.y));
+  return mix(clouds,zenith,max(high,smoothstep(.47,.92,direction.y)));
 }
 
 float mist(vec2 uv) {
@@ -117,6 +119,7 @@ void main() {
   float airborne = smoothstep(8.0, 180.0, eye.y);
   vec2 aerialUV = (eye.xz + ray.xz * 140.0) * 0.0029;
   float vaporTrail = mist(aerialUV + vec2(0.59, time * 0.001));
+  vaporTrail*=1.-overpass;
   float hazeHeight = ray.y - 0.018 + vapor(ray.xz * 0.5) * 0.035;
   float ground = exp(-18.0 * abs(hazeHeight)) * smoothstep(30.0, 300.0, distanceToSurface);
   float veil = 0.12 + smoothstep(-0.035, 0.60, vaporTrail) * 0.25;

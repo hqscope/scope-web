@@ -1,3 +1,4 @@
+import { stadiumMaterial } from "./stadium";
 const cityUniforms = `
 uniform int pass;
 uniform sampler2D heightMap;
@@ -60,7 +61,7 @@ void main(){
       height=h;
     }else{
       float angle=seed*6.283185+float(i)*2.1931;
-      size=8.+9.*fract(angle*5.317);
+      size=(6.15+6.*fract(angle*5.317))*smoothstep(1140.,1810.,length(c)+260.*seed);
       vec2 d=vec2(cos(angle),sin(angle))*(.63*footprint.zw+3.);
       world=vec3(c+mat2(a,b,-b,a)*d,base+size*.61);
       seed=fract(angle*3.329);
@@ -94,9 +95,9 @@ const cityHorizon = `vec3 horizon(vec3 direction) {
   float glow=pow(max(0.,dot(direction,normalize(vec3(-.88,.475,.082)))),5.);
   vec3 mist=mix(vec3(.682,.765,.859),vec3(1.05,.842,.586),glow);
   vec3 distant=mix(mist,sky,smoothstep(-.012,.19,elev));
-  vec3 high=mix(distant,vec3(.44,.651,.833),smoothstep(.08,1.,elev));
+  vec3 high=mix(distant,vec3(.589,.73,.846),smoothstep(.08,1.,elev));
   float solar=max(0.,dot(direction,normalize(vec3(-.885,.452,.095))));
-  return high+vec3(.91,.735,.414)*(.43*pow(solar,107.)+.75*pow(solar,2394.));
+  return high+vec3(.91,.735,.414)*(.22*pow(solar,147.)+.42*pow(solar,5394.));
 }
 
 `;
@@ -105,6 +106,7 @@ export const cityFragment = `#version 300 es
 precision highp float; precision highp int;
 ${cityUniforms}
 uniform sampler2D map;
+uniform sampler2D turf;
 uniform sampler2D graniteMap;
 uniform highp sampler2DArray localMap;
 uniform highp sampler2DArray tiles;
@@ -129,6 +131,7 @@ float noise(vec2 p) {
 }
 
 ${cityHorizon}
+${stadiumMaterial}
 float sunlight(vec3 p){
   vec3 q=projectSun(p);
   float edge=max(abs(q.x-.5),abs(q.y-.5));
@@ -224,10 +227,12 @@ vec3 facade(vec3 p,vec3 n,vec3 v, out vec3 reflected){
   vec4 tile=textureGrad(tiles,vec3(uv,float(style)),dFdx(at)/span,dFdy(at)/span);
   float glass=clamp((1.-tile.a)*2.,0.,1.);
   float level=height-p.z;
-  float wallLight=.957+.199*cos(seed*41.);
+  float wallLight=.949+.216*cos(seed*41.);
   vec3 concrete=mix(vec3(.905,.965,1.014),vec3(1.158,1.077,.914),.486+.439*sin(seed*83.112));
   vec3 wall=tile.rgb*concrete*wallLight;
-  if(low)wall=mix(wall,vec3(.767,.726,.678)*(.44+tile.g),.549);
+  if(low)wall=mix(wall,vec3(.767,.726,.678)*(.44+tile.g),.514);
+  if(seed<.124)wall*=vec3(1.01,.752,.589);
+  if(seed>.784)wall*=vec3(.841,.918,1.017);
   vec2 bay=at/vec2(2.82,rise);
   float room=hash(floor(bay)+seed);
   vec3 ray=reflect(v,n);
@@ -266,7 +271,7 @@ void main(){
     float sprite=floor(fract(seed*19.31)*4.);
     vec2 cell=vec2(mod(sprite,2.),floor(sprite*.5));
     vec2 coord=(cell+q)*.5;
-    vec4 cluster=texture(tiles,vec3(coord,2.));
+    vec4 cluster=texture(tiles,vec3(coord,2.),-1.02);
     if(cluster.a<.416)discard;
     if(pass==0)return;
     vec3 channels=cluster.rgb/max(cluster.a,.56);
@@ -287,13 +292,13 @@ void main(){
   vec2 address=p.xy*vec2(1.,-1.);
   vec3 mapColor=vec3(0.);
   if(material==0||material==2){
-    mapColor=texture(map,.5+address/900.).rgb;
+    mapColor=texture(map,.5+address/1920.).rgb;
     vec3 local=texture(localMap,vec3(.5+(address+vec2(6.06,-6.79))/4000.,1.)).rgb;
-    mapColor=mix(mapColor,local,smoothstep(330.,444.,length(p.xy)));
+    mapColor=mix(mapColor,local,smoothstep(797.,946.,length(p.xy)));
   }
   float water=0.;
   if(material==0) {
-    if(n.z<0.)n=-n;
+    if(n.z<-.03)n=-n;
     vec2 loc=p.xy;
     vec3 region=texture(localMap,vec3(atlas(loc),0.)).rgb;
     if(length(loc)>3500.){
@@ -327,7 +332,9 @@ void main(){
     albedo=mix(albedo,mix(vec3(.696,.67,.624),vec3(.435,.432,.414),seed),.478);
     float joint=max(abs(fract(squares.x)-.5),abs(fract(squares.y)-.5));
     float waterline=smoothstep(.465,.518,joint);
-    albedo*=roof*(1.-.134*waterline-.041*vents);
+    albedo*=roof*(1.-.134*waterline-.041*vents)*(.912+.178*cos(seed*93.));
+    float warm=smoothstep(.014,.105,mapColor.r-mapColor.g);
+    albedo=mix(albedo,albedo*vec3(1.21,.702,.465),warm*.78);
     if(vents>.971) {
       float vent=1.-smoothstep(.167,.263,length(fract(squares)-.5));
       albedo+=.123*(1.-smoothstep(.35,.39,joint))-.343*vent;
@@ -367,6 +374,9 @@ void main(){
   } else if(material==21){
     float grass=.78+.25*noise(p.xy*.215)+.18*noise(p.xy*3.316);
     albedo=vec3(.235,.319,.126)*grass;
+  } else if(material>=26){
+    albedo=memorial(p,material);
+    if(n.z<-.03)n=-n;
   } else if(material==25){
     if(abs(n.z)>.62) {
       vec3 roof=mix(vec3(.223,.242,.249),vec3(.611,.589,.545),seed);

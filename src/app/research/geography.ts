@@ -11,4 +11,3 @@ export type City = {
   // Distant footprints are packed as east, north, width, depth, heading and height.
   blocks: number[];
 };
-

@@ -1,4 +1,4 @@
-import { smooth } from "./camera";
+import { smooth, interpolate } from "./camera";
 
 import { launchDuration } from "./campus-camera";
 export const sheetWidth = 0.74;
@@ -10,9 +10,9 @@ export type Opening = {
   y: number;
   size: number;
   depth: number;
-  x2:number;
-  y2:number;
-  depth2:number;
+  x2: number;
+  y2: number;
+  depth2: number;
   approach: number;
 };
 
@@ -66,37 +66,42 @@ function hinge([x, y, z]: Point, axis: number, radians: number): Point {
   ];
 }
 
-export function foldPaper(t: number, duration = launchDuration) {
+// Camera-relative center, length, pitch, yaw and roll. The glider leads the camera into each turn.
+const sweep = [
+  [2.15, 0, 0.5, 1, 0.76, 0, -0.06],
+  [2.78, -0.06, 0.431, 0.679, 1.083, -0.213, 0.301],
+  [3.61, -0.132, 0.49, 0.424, 1.182, 0.012, -0.137],
+  [4.82, 0.018, 0.585, 0.367, 1.228, 0.26, -0.44],
+  [5.68, 0.153, 0.541, 0.403, 1.094, 0.04, 0.048],
+  [6.78, 0.083, 0.471, 0.354, 1.204, -0.301, 0.501],
+  [8.11, -0.189, 0.594, 0.337, 1.081, -0.105, 0.082],
+  [8.98, -0.219, 0.544, 0.386, 1.161, 0.184, -0.379],
+  [10.06, -0.143, 0.463, 0.379, 1.233, 0.196, -0.16],
+  [11.18, -0.051, 0.483, 0.283, 1.155, 0.067, 0.115],
+  [launchDuration, 0, 0.5, 0.239, 1.35, 0, 0.018],
+];
+
+function foldPaper(t: number, pitch: number, yaw: number, roll: number) {
   const shut = smooth(1.46, 1.99, t);
   const open = smooth(1.87, 2.43, t);
   const lift = smooth(2.18, 3.45, t);
-  const escape = smooth(duration-1.63, duration-0.09, t);
-  const turn = (sin((t-3.22)*1.7)*0.74+sin((t-3.22)*2.9)*0.26) * lift * (1 - escape);
-  const settle = sin(PI * open);
   const spine = 1.45 * shut - 0.025 * open;
-  const wing = (1.355 + 0.018 * sin(t * 6) * lift) * open + 0.083 * settle;
-
+  const wing =
+    (1.355 + 0.013 * sin(t * 5.41) * lift) * open + 0.083 * sin(PI * open);
   const bank =
-    0.19 * sin(t * 3.5) * (1 - shut) + 0.64 * shut - 0.7 * open - 0.48 * turn;
-  const pitch =
-    0.23 * smooth(0, 1, t) +
-    0.53 * shut +
-    0.27 * lift +
-    0.16 * escape +
-    0.08 * turn;
-  const steering = -cos((t - 3.22) * 1.7) * 0.33 * lift;
-  const heading =
-    (-0.18 * sin(t * 2.3) + 0.21 * shut - 0.27 * open + steering) *
-      (1 - escape);
-
+    0.19 * sin(t * 3.5) * (1 - shut) + 0.64 * shut + (roll - 0.64) * open;
+  const angle = 0.23 * smooth(0, 1, t) + (pitch - 0.23) * shut;
+  const heading = (-0.16 * sin(t * 2.3) + 0.14 * shut) * (1 - open);
   function orient([x, y, z]: Point) {
     const across = x * cos(bank) - z * sin(bank);
     const depth = z * cos(bank) + x * sin(bank);
-    const down = (y - 0.5) * cos(pitch) - depth * sin(pitch);
+    const down = (y - 0.5) * cos(angle) - depth * sin(angle);
+    const back = (y - 0.5) * sin(angle) + depth * cos(angle);
+    const right = across * cos(yaw) - back * sin(yaw);
     return [
-      across * cos(heading) - down * sin(heading),
-      down * cos(heading) + across * sin(heading),
-      (y - 0.5) * sin(pitch) + depth * cos(pitch),
+      right * cos(heading) - down * sin(heading),
+      down * cos(heading) + right * sin(heading),
+      back * cos(yaw) + across * sin(yaw),
     ];
   }
 
@@ -127,15 +132,15 @@ uniform vec3 points[${count}];
 uniform vec2 paper[${count}];
 uniform vec4 framing;
 uniform float distanceToEye;
+uniform float perspective;
 out vec3 position;
 out vec2 sheet;
 void main() {
   position = points[gl_VertexID];
   sheet = paper[gl_VertexID];
-  float w = 1.0 - position.z * 0.57;
+  float w = 1.0 - position.z * perspective;
   float z = -position.z * 0.54;
   if (distanceToEye > 0.0) {
-    w = 1.0 - position.z / distanceToEye;
     z = w - 4.0 / distanceToEye;
   }
   gl_Position = vec4(framing.xy * w + position.xy * framing.zw, z, w);
@@ -181,18 +186,21 @@ void main() {
   vec3 n = normalize(cross(dFdx(position),dFdy(position)));
   if (n.z < 0.0) n *= -1.0;
   float airborne = smoothstep(2.47,3.42,ascent);
-  float space = smoothstep(4.62,5.72,ascent);
-  vec3 light = normalize(mix(vec3(-0.77,-0.65,0.84),vec3(-0.89,-0.19,-0.64+space*0.43),airborne));
+  float sunrise = smoothstep(3.33,4.57,ascent);
+  vec3 light = normalize(mix(vec3(-0.77,-0.65,0.84),vec3(.78,-.419,-.68+sunrise*.093),airborne));
   float curvature = sin(sheet.y * 7.86) * 0.085;
   n = normalize(n + vec3(position.x * 0.34, position.y*0.32+curvature,0.0));
   float direct = max(0.0, dot(n,light));
   float shadow = occlusion(light);
   vec3 ambient = mix(vec3(0.33,0.38,0.42),vec3(0.63,0.725,0.83),0.5 - n.y*0.44);
-  ambient *= 1.0 - 0.18*airborne + 0.095*space;
+  ambient *= 1.0 - .084 * airborne;
   vec3 sun = vec3(0.63,0.53,0.39);
   vec3 rgb = ambient + sun * (0.11 + 0.85 * direct) * (1.0 - 0.90 * shadow);
   rgb += vec3(0.44,0.27,0.14) * max(0.0,-dot(n,light)) * (1.0-shadow);
-  rgb -= 0.055 * position.y + 0.058 * position.x;
+  float diffuse=pow(1.-abs(n.z),1.37);
+  rgb+=sunrise*vec3(.213,.132,.061)*(.28+.52*diffuse);
+  rgb -= 0.067*position.y + 0.043*position.x;
+  rgb *= 1.-.132*airborne*smoothstep(.02,.44,-n.x);
   rgb = min(rgb, 0.88 + 0.12 * (1.0-exp(-max(vec3(0.0),rgb-0.88)*8.33)));
   float grain = random(floor(sheet * vec2(1230.0,2050.0))) - 0.5;
   vec2 q = vec2(abs(sheet.x),sheet.y);
@@ -219,6 +227,7 @@ export function createPaper(
   gl.uniform2fv(gl.getUniformLocation(program, "paper"), uv);
   const points = gl.getUniformLocation(program, "points");
   const framing = gl.getUniformLocation(program, "framing");
+  const perspective = gl.getUniformLocation(program, "perspective");
   const distance = gl.getUniformLocation(program, "distanceToEye");
   const ascent = gl.getUniformLocation(program, "ascent");
 
@@ -229,7 +238,14 @@ export function createPaper(
       if (print) gl.deleteTexture(print);
       print = null;
     },
-    draw(t: number, sheet: Sheet, width: number, height: number, duration: number, target?: Opening) {
+    draw(
+      t: number,
+      sheet: Sheet,
+      width: number,
+      height: number,
+      duration: number,
+      target?: Opening,
+    ) {
       const origin = sheet.bounds;
       if (!print) {
         print = gl.createTexture();
@@ -253,43 +269,47 @@ export function createPaper(
         gl.generateMipmap(gl.TEXTURE_2D);
       }
       const gather = smooth(0, 0.84, t);
-      const lift = smooth(2.17, 3.52, t);
-      const cruise = smooth(3.22, 5.66, t);
-      const escape = target ? 0 : smooth(duration-1.63, duration-0.09, t);
-      const turn = (sin((t-3.22)*1.7)*0.74+sin((t-3.22)*2.9)*0.26) * lift * (1 - escape);
+      const [dx, dy, scale, pitch, yaw, roll] = interpolate(sweep, t);
       const span = Math.min(width * 0.86, height);
+      const escape = duration < launchDuration ? smooth(2.37, duration, t) : 0;
       let x =
         (origin.left + origin.width / 2) * (1 - gather) +
-        gather * (width / 2 + span * (0.135 * escape - 0.11 * turn));
+        gather * (width / 2 + span * (dx + 0.24 * escape));
       let y =
         (origin.top + origin.height / 2) * (1 - gather) +
-        gather * height * (0.5 - 0.056 * turn - 0.31 * escape);
+        gather * height * (dy - 0.47 * escape);
       let size =
         (origin.width / sheetWidth) * (1 - gather) +
-        gather *
-          Math.min(width * 0.88, height * 0.54) *
-          (1 - 0.385 * lift - 0.235 * cruise) *
-          (1 - escape);
-
+        gather * Math.min(width * 0.88, height * 0.54) * scale * (1 - escape);
       let depth = 0;
       if (target) {
         const a = target.approach;
-        const align = smooth(0.22,0.909,a);
-        const inside = smooth(.934,1,a);
-        const aimX=target.x+(target.x2-target.x)*inside;
-        const aimY=target.y+(target.y2-target.y)*inside;
-        x += (width*aimX-x)*align;
-        y += (height*aimY-y)*align + sin(PI*a)*height*0.115*(1-align);
-        const focalLength = target.size * width * target.depth / 11.7;
-        const follow = focalLength/size;
-        const departure = smooth(0.715,0.942,a)**2;
-        depth = follow + (Math.min(23,target.depth)-follow)*departure + inside*(target.depth2-target.depth);
-        size = focalLength/depth;
+        const align = smooth(0.6, 0.943, a);
+        const inside = smooth(0.915, 1, a);
+        const aimX = target.x + (target.x2 - target.x) * inside;
+        const aimY = target.y + (target.y2 - target.y) * inside;
+        x += (width * aimX - x) * align;
+        y += (height * aimY - y) * align;
+        const focal = (target.size * width * target.depth) / 11.7;
+        const follow = focal / size;
+        const arrive = smooth(0.705, 0.913, a) ** 2;
+        depth =
+          follow +
+          (target.depth - follow) * arrive +
+          inside * (target.depth2 - target.depth);
+        size = focal / depth;
       }
       gl.useProgram(program);
-      gl.uniform1f(distance,depth);
+      gl.uniform1f(distance, depth);
+      const parallax = depth
+        ? 1 / depth
+        : (size * (1.11 - 0.238 * smooth(0.65, 1.5, width / height))) / height;
+      gl.uniform1f(
+        perspective,
+        0.57 + (parallax - 0.57) * smooth(1.97, 3.1, t),
+      );
       gl.uniform1f(ascent, t);
-      gl.uniform3fv(points, foldPaper(t,duration));
+      gl.uniform3fv(points, foldPaper(t, pitch, yaw, roll));
       gl.uniform4f(
         framing,
         (2 * x) / width - 1,

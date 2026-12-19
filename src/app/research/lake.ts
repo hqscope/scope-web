@@ -1,13 +1,12 @@
 import { link, decode } from "./program";
-import { launchDuration, lakeRange, type CampusCamera } from "./campus-camera";
+import {
+  lakeOnlyDuration,
+  lakeRange,
+  type CampusCamera,
+} from "./campus-camera";
 import type { createJourney } from "./journey";
 import { camera, smooth } from "./camera";
-import {
-  createPaper,
-  paperVertex,
-  paperFragment,
-  type Sheet,
-} from "./glider";
+import { createPaper, paperVertex, paperFragment, type Sheet } from "./glider";
 import { islandFragment, islandVertex } from "./island-shader";
 import { fragment, vertex } from "./lake-shader";
 import skyMap from "./sky.webp";
@@ -24,7 +23,10 @@ const textures = {
 
 export async function loadTextures() {
   return Promise.all(
-    Object.entries(textures).map(async ([name, asset]) => ({name,image:await decode(asset)})),
+    Object.entries(textures).map(async ([name, asset]) => ({
+      name,
+      image: await decode(asset),
+    })),
   );
 }
 
@@ -44,14 +46,14 @@ function compile(gl: WebGL2RenderingContext, vert: string, frag: string) {
   const time = uniform("time");
   return {
     reflection: uniform("reflection"),
-    use(seconds: number, shot: ReturnType<typeof camera>, clearing=0) {
+    use(seconds: number, shot: ReturnType<typeof camera>, clearing = 0) {
       gl.useProgram(program);
       gl.uniform2f(resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform3fv(eye, shot.eye);
       gl.uniformMatrix3fv(basis, false, shot.basis);
       gl.uniform1f(lens, shot.lens);
       gl.uniform1f(time, seconds);
-      gl.uniform1f(overpass,clearing);
+      gl.uniform1f(overpass, clearing);
     },
     dispose() {
       gl.deleteProgram(program);
@@ -136,31 +138,38 @@ export function createLake(
     prepare() {
       if (loading || gl.isContextLost()) return;
       loading = new AbortController();
-      const {signal}=loading;
-      void import("./journey").then(({createJourney}) =>
-        createJourney(gl,signal)
-      ).then(scene=>{
-        if(signal.aborted)scene.dispose();
-        else journey=scene;
-      }).catch(error=>{
-        if(!signal.aborted) {
-          loading=undefined;
-          console.warn("Berkeley flight unavailable",error);
-        }
-      });
+      const { signal } = loading;
+      void import("./journey")
+        .then(({ createJourney }) => createJourney(gl, signal))
+        .then((scene) => {
+          if (signal.aborted) scene.dispose();
+          else journey = scene;
+        })
+        .catch((error) => {
+          if (!signal.aborted) {
+            loading = undefined;
+            console.warn("Berkeley flight unavailable", error);
+          }
+        });
     },
     release() {
       loading?.abort();
-      loading=undefined;
+      loading = undefined;
       journey?.dispose();
-      journey=undefined;
-      routeActive=false;
+      journey = undefined;
+      routeActive = false;
     },
-    begin(){
-      routeActive=!!journey;
+    begin() {
+      routeActive = !!journey;
       return journey;
     },
-    draw(seconds: number, progress: number, launch = 0, sheet?: Sheet | null) {
+    draw(
+      seconds: number,
+      progress: number,
+      launch = 0,
+      sheet?: Sheet | null,
+      home = 0,
+    ) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
       if (
         width !== gl.drawingBufferWidth ||
@@ -188,40 +197,65 @@ export function createLake(
           height,
         );
       }
-      const background = (phase:number,opacity=1,view?:CampusCamera,mirror?:()=>void) => {
+      const background = (
+        phase: number,
+        opacity = 1,
+        view?: CampusCamera,
+        mirror?: () => void,
+      ) => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
-      const lift=smooth(2.12,2.4,phase);
-      const shot=camera(seconds,progress,width/height,lift,view,view?lakeRange-view.range:0);
-      if (mirror){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);mirror();}
-      else if (shot.eye[1] < 135 && phase < 3.16) {
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        land.use(seconds, shot);
-        drawIsland(true);
-      }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      water.use(seconds,shot,view?smooth(2.22,2.68,phase):0);
-      if (opacity < 1) {
-        gl.enable(gl.BLEND);
-        gl.blendColor(0,0,0,opacity);
-        gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);
-      }
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.disable(gl.BLEND);
-      if (phase < 2.89 && opacity === 1) {
-        land.use(seconds, shot);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        drawIsland(false);
+        const lift = smooth(2.12, 2.4, phase);
+        const shot = camera(
+          seconds,
+          progress,
+          width / height,
+          lift,
+          view,
+          view ? lakeRange - view.range : 0,
+          home,
+        );
+        if (mirror) {
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          mirror();
+        } else if (shot.eye[1] < 135 && phase < 3.16) {
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          land.use(seconds, shot);
+          drawIsland(true);
+        }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        water.use(seconds, shot, view ? smooth(2.22, 2.68, phase) : 0);
+        if (opacity < 1) {
+          gl.enable(gl.BLEND);
+          gl.blendColor(0, 0, 0, opacity);
+          gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+        }
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.disable(gl.BLEND);
-      }
+        if (phase < 2.89 && opacity === 1) {
+          land.use(seconds, shot);
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          drawIsland(false);
+          gl.disable(gl.BLEND);
+        }
       };
-      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       const flight = routeActive ? journey : null;
-      if (flight && launch > 2.4 && launch <=3.35) gl.clear(gl.DEPTH_BUFFER_BIT);
-      const opening = flight && launch > 0 ? flight.draw(launch,seconds,background) : undefined;
+      if (flight && home > 0) {
+        const water = flight.home(home, seconds);
+        if (water > 0) background(0, water);
+        glider.clear();
+        return;
+      }
+      if (flight && launch > 2.4 && launch <= 3.35)
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+      const opening =
+        flight && launch > 0
+          ? flight.draw(launch, seconds, background)
+          : undefined;
       if (!flight || launch <= 0) background(0);
-      const duration = flight?.duration ?? launchDuration;
+      const duration = flight?.duration ?? lakeOnlyDuration;
       if (
         sheet &&
         launch < duration &&

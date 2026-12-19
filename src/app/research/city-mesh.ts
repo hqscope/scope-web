@@ -1,3 +1,4 @@
+import { memorialStadium } from "./stadium";
 import earcut from "earcut";
 import type { City } from "./geography";
 import type { Surface } from "./program";
@@ -9,13 +10,14 @@ function underground({ height, rings }: City["buildings"][number]) {
 
 function groundMap(city: City, atlas: Surface) {
   const size = atlas.width;
-  const canvas =
-    typeof OffscreenCanvas !== "undefined"
-      ? new OffscreenCanvas(size, size)
-      : document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) throw new Error("Could not draw the terrain");
+  const options = { willReadFrequently: true };
+  const context =
+    typeof OffscreenCanvas === "undefined"
+      ? document.createElement("canvas").getContext("2d", options)
+      : new OffscreenCanvas(size, size).getContext("2d", options);
+  if (!context || !("drawImage" in context))
+    throw new Error("Could not draw the terrain");
+  context.canvas.width = context.canvas.height = size;
   const east = (city.lon + 122.2579) * 87875;
   const north = (city.lat - 37.872) * 111319;
   context.drawImage(atlas, (-east * size) / 4000, (north * size) / 4000);
@@ -41,14 +43,10 @@ function groundMap(city: City, atlas: Surface) {
     .map(({ rings }) => rings[0]);
   paths(exclusion, "#a69f92");
   paths(exclusion, "#a69f92", 6);
-  return canvas;
+  return context.getImageData(0, 0, size, size);
 }
 
-function cityMesh(
-  city: City,
-  ground: HTMLCanvasElement | OffscreenCanvas,
-  span: number,
-) {
+function cityMesh(city: City, ground: ImageData, span: number) {
   const vertices: number[] = [],
     indices: number[] = [];
   function section(
@@ -163,6 +161,7 @@ function cityMesh(
     const { rings, height, base } = building;
     if (!rings[0]?.length || height <= base) continue;
     const [x, y] = rings[0];
+    if ((x === 561 && y === -184) || (x === 603 && y === -218)) continue;
     const distance = Math.hypot(x, y);
     if (
       distance > Math.min(span * 0.64, 1380) ||
@@ -288,6 +287,7 @@ function cityMesh(
     }
   }
   waterfront();
+  memorialStadium(section, indices);
 
   function landmarks() {
     const corner = (
@@ -849,9 +849,7 @@ function cityMesh(
   landmarks();
   const crownsBuffer: number[] = [];
   const size = ground.width;
-  const texture = ground.getContext("2d");
-  if (!texture) throw new Error("Could not sample the vegetation");
-  const pixels = texture.getImageData(0, 0, size, size).data;
+  const pixels = ground.data;
 
   function plant(
     x: number,
@@ -978,7 +976,7 @@ function cityMesh(
       (g > 91 && b > 64)
     )
       continue;
-    if (Math.hypot(x, y) < 15) continue;
+    if (Math.hypot(x, y) < 15 || Math.hypot(x - 623, y + 118) < 108) continue;
     const variant = Math.abs(Math.sin(i * 95.83) * 352.2) % 1;
     const tall = variant < 0.225;
     const growth = Math.abs(Math.sin(i * 41.11) * 99.32) % 1;
@@ -1011,9 +1009,9 @@ function cityMesh(
 }
 
 export function buildCity(city: City, atlas: Surface) {
-  const canvas = groundMap(city, atlas);
+  const ground = groundMap(city, atlas);
   const span = 4000;
-  const mesh = cityMesh(city, canvas, span);
+  const mesh = cityMesh(city, ground, span);
   return { mesh };
 }
 

@@ -11,8 +11,8 @@ import {
 
 import Application from "./Application";
 import type { Sheet } from "./glider";
-import { launchDuration } from "./campus-camera";
-import { smooth } from "./camera";
+import { lakeOnlyDuration } from "./campus-camera";
+import { glideHomeDuration } from "./camera";
 import { createLake, loadTextures } from "./lake";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -124,7 +124,10 @@ function Flight({
     const load = async () => {
       try {
         const textures = await loadTextures();
-        if (!active || gl.isContextLost()) return;
+        if (!active || gl.isContextLost()) {
+          for (const { image } of textures) if ("close" in image) image.close();
+          return;
+        }
         renderer = createLake(gl, textures);
         progress.current = location.hash === "#join" ? 1 : 0;
         setLake(renderer);
@@ -136,7 +139,7 @@ function Flight({
     function onLoss(event: Event) {
       event.preventDefault();
       renderer?.dispose();
-      renderer=undefined;
+      renderer = undefined;
       setLake(null);
     }
 
@@ -154,7 +157,10 @@ function Flight({
   useLayoutEffect(() => {
     const element = canvas.current;
     if (!lake || !element) return;
-    if (complete) {progress.current = 0; lake.release();}
+    if (complete) {
+      progress.current = 0;
+      lake.release();
+    }
     const lost = () => {
       if (sheet) onFinish();
     };
@@ -163,20 +169,27 @@ function Flight({
     let previous = 0;
     let destination = 0;
     let journey = sheet ? lake.begin() : undefined;
-    let returnTime=0;
-    let turnAt=0;
+    let returnTime = 0;
     let launch = 0;
-    let returning = false;
+
     const draw = () => {
       lake.draw(
         elapsed.current,
         progress.current,
         launch,
-        returning ? null : sheet,
+        returnTime ? null : sheet,
+        journey ? returnTime : 0,
       );
-      element.toggleAttribute("data-arrived", !!sheet && (returning || launch>=launchDuration-.07));
-      element.toggleAttribute("data-city", !!journey && launch > 5.65);
-      element.toggleAttribute("data-route",!!journey);
+      element.toggleAttribute(
+        "data-arrived",
+        !!sheet && launch >= (journey?.duration ?? lakeOnlyDuration) - 0.07,
+      );
+      element.toggleAttribute(
+        "data-city",
+        !!journey && launch > 5.65 && returnTime < 1.56,
+      );
+      element.toggleAttribute("data-route", !!journey);
+      element.toggleAttribute("data-home", !!journey && returnTime > 2.17);
       element.toggleAttribute("data-flying", progress.current < 0.745);
       element.toggleAttribute(
         "data-sky",
@@ -188,7 +201,7 @@ function Flight({
       const { clientWidth: width, clientHeight: height } = element;
       if (!width || !height) return;
       const scale = Math.min(
-        Math.max(1.5,devicePixelRatio),
+        Math.max(1.5, devicePixelRatio),
         3,
         Math.sqrt(8_300_000 / (width * height)),
       );
@@ -206,17 +219,20 @@ function Flight({
       previous = now;
       elapsed.current += dt;
       if (sheet) {
-        if (!journey && !returning && launch < 2.45) journey=lake.begin();
-        if (!returning && (destination===0 || launch>=launchDuration+1.56 || (!journey && launch>=2.45))) {
-          returning=true;
-          turnAt=Math.min(launch,launchDuration);
+        if (!destination) {
+          onFinish();
+          return;
         }
-        if(returning) {
-          returnTime+=dt;
-          const duration=turnAt*.55;
-          launch=turnAt*(1-smooth(0,Math.max(.01,duration),returnTime));
-          progress.current=1-Math.min(1,Math.max(0,(returnTime-.69*duration)/2.72));
-        }else launch+=dt;
+        if (!journey && launch < 2.12) journey = lake.begin();
+        launch += dt;
+        const duration = journey?.duration ?? lakeOnlyDuration;
+        returnTime = Math.max(0, launch - duration - (journey ? 1.23 : 0));
+        if (journey)
+          progress.current = returnTime
+            ? 0
+            : Math.min(1, progress.current + dt / 3.85);
+        else if (returnTime)
+          progress.current = Math.max(0, progress.current - dt / 2.72);
       } else {
         progress.current =
           destination === 1
@@ -224,7 +240,7 @@ function Flight({
             : Math.max(0, progress.current - dt / 2.72);
       }
       draw();
-      if (returning && progress.current === 0) {
+      if (returnTime >= (journey ? glideHomeDuration : 2.72)) {
         onFinish();
         return;
       }
@@ -271,12 +287,27 @@ function Flight({
         <aside className="neuro-place">
           <span>UC Berkeley</span>
           <small>
-            <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a>
+            <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">
+              OpenFreeMap
+            </a>
             {" · "}
-            <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a>
+            <a
+              href="https://openmaptiles.org/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              © OpenMapTiles
+            </a>
             {" · "}
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>
-            <br/>USGS The National Map / USDA
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+            >
+              © OpenStreetMap
+            </a>
+            <br />
+            USGS The National Map / USDA
           </small>
         </aside>
       )}

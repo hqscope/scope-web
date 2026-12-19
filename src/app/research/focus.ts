@@ -43,43 +43,51 @@ void main() {
 }`;
 
 // Draw both sides of the focus plane against the preserved campus depth.
-export function createFocus(gl:WebGL2RenderingContext) {
-  const program=link(gl,vertex,fragment);
+export function createFocus(gl: WebGL2RenderingContext) {
+  const program = link(gl, vertex, fragment);
   gl.useProgram(program);
-  const uniform=(name:string)=>gl.getUniformLocation(program,name);
+  const uniform = (name: string) => gl.getUniformLocation(program, name);
   const unit = 14;
-  const map=gl.createTexture();
-  let width=0, height=0;
-  gl.uniform1i(uniform("scene"),unit);
-  const plane=uniform("plane"),resolution=uniform("resolution"),aperture=uniform("aperture"),weight=uniform("weight");
+  const map = gl.createTexture();
+  let width = 0,
+    height = 0;
+  gl.uniform1i(uniform("scene"), unit);
+  const plane = uniform("plane"),
+    resolution = uniform("resolution"),
+    aperture = uniform("aperture"),
+    weight = uniform("weight");
   return {
-    draw(t:number,depth:number) {
-      if (t<=.06) return;
-      const {drawingBufferWidth:w,drawingBufferHeight:h}=gl;
-      gl.activeTexture(gl.TEXTURE0+unit);
-      gl.bindTexture(gl.TEXTURE_2D,map);
-      if (w!==width || h!==height) {
-        width=w; height=h;
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-        gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,w,h,0);
-      } else gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h);
+    draw(t: number, depth: number) {
+      if (t <= 0.06) return;
+      const { drawingBufferWidth: w, drawingBufferHeight: h } = gl;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, map);
+      if (w !== width || h !== height) {
+        width = w;
+        height = h;
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, w, h, 0);
+      } else gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
       gl.useProgram(program);
-      gl.uniform1f(plane,depth+18);
-      gl.uniform2f(resolution,w,h);
-      gl.uniform1f(weight,smooth(.06,.52,t));
+      gl.uniform1f(plane, depth + 18);
+      gl.uniform2f(resolution, w, h);
+      gl.uniform1f(weight, smooth(0.06, 0.52, t));
       gl.enable(gl.DEPTH_TEST);
       gl.depthMask(false);
       gl.depthFunc(gl.GEQUAL);
-      gl.uniform1f(aperture,0);
-      gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.uniform1f(aperture, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.depthFunc(gl.LESS);
-      gl.uniform1f(aperture,.094*h/depth);
-      gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.uniform1f(aperture, (0.094 * h) / depth);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.depthMask(true);
       gl.disable(gl.DEPTH_TEST);
     },
-    dispose(){gl.deleteTexture(map);gl.deleteProgram(program);}
+    dispose() {
+      gl.deleteTexture(map);
+      gl.deleteProgram(program);
+    },
   };
 }
