@@ -1,3 +1,4 @@
+import { skyLight, valleyAir } from "./daylight";
 import { cameraUniforms } from "./island-shader";
 
 export const vertex = `#version 300 es
@@ -13,10 +14,14 @@ uniform sampler2D waves;
 uniform sampler2D skyMap;
 uniform sampler2D landscape;
 
+${skyLight}
+${valleyAir}
+uniform float lakeRange;
 uniform float overpass;
+uniform float azimuth;
 out vec4 color;
 
-const vec3 horizon = vec3(0.909, 0.925, 0.934);
+const vec3 mistColor = vec3(0.909, 0.925, 0.934);
 
 float vapor(vec2 uv) {
   return textureLod(waves, uv, 0.0).b - 0.5;
@@ -25,17 +30,19 @@ float vapor(vec2 uv) {
 vec3 sky(vec3 direction, float blur) {
   vec2 ahead = normalize(basis[2].xz);
   vec2 right = vec2(ahead.y, -ahead.x);
+  float angle = atan(dot(direction.xz,right),dot(direction.xz,ahead)) + azimuth;
+  if(overpass>=1.)return daylight(angle,direction.y,blur);
   float depth = max(0.01, dot(direction.xz, ahead));
   vec2 projected = vec2(dot(direction.xz, right), direction.y) / depth;
   float zoom = min(0.59, 0.92 * resolution.y / (resolution.x * lens));
   float pan = (ahead.x + 0.462) * 0.18;
   vec2 uv = vec2(0.5 + pan, 0.858) + projected * vec2(zoom, -min(zoom * 2.6, 1.44));
-  uv.x = mix(uv.x,0.48+0.36*(uv.x-.5),overpass);
   vec3 clouds = textureLod(skyMap, uv, blur).rgb;
-  clouds = mix(clouds,vec3(.69,.779,.854)+.15*smoothstep(.05,.72,-direction.x), overpass * (1.-smoothstep(.12,.24,direction.y)));
-  float high=1.-smoothstep(-.03,.084,uv.y);
+  float high=1.-smoothstep(-.12,.18,uv.y);
   vec3 zenith=mix(vec3(.612,.726,.862),vec3(.589,.73,.846),smoothstep(.53,1.,direction.y));
-  return mix(clouds,zenith,max(high,smoothstep(.47,.92,direction.y)));
+  vec3 natural=mix(clouds,zenith,max(high,smoothstep(.47,.92,direction.y)));
+  if(overpass<=0.)return natural;
+  return mix(natural,daylight(angle,direction.y,blur),overpass);
 }
 
 float mist(vec2 uv) {
@@ -92,7 +99,7 @@ vec3 lake(vec3 ray, float distanceToWater) {
       reflection += .16*(textureLod(landscape,uv+tap,0.0)+textureLod(landscape,uv-tap,0.0));
       tap.y = -tap.y;
       reflection += .16*(textureLod(landscape,uv+tap,0.0)+textureLod(landscape,uv-tap,0.0));
-      float reach = .88 * (1.0-smoothstep(26.0,122.0,eye.y))+overpass*.79;
+      float reach = mix(.88*(1.-smoothstep(26.,122.,eye.y)),.83,overpass);
       mirrored = mix(mirrored,reflection.rgb/max(.15,reflection.a),reflection.a*reach);
     }
   }
@@ -106,7 +113,21 @@ vec3 lake(vec3 ray, float distanceToWater) {
   float light = 0.45 + 0.51 * vapor(surface * 0.009 + vec2(time * 0.006,0.0));
   water += overhead * light * (vec3(0.60,0.70,0.76) * slope + vec3(0.24,0.22,0.18) * glint);
   float sheen = max(0.0, dot(reflected, normalize(vec3(-0.86, 0.15, 0.51))));
-  return water + vec3(0.28,0.25,0.19) * pow(sheen,230.0);
+  water+=vec3(0.28,0.25,0.19)*pow(sheen,230.);
+  if(overpass>0.&&lakeRange>100.) {
+    vec2 ahead=normalize(basis[2].xz);
+    vec2 heading=vec2(sin(azimuth),cos(azimuth));
+    vec2 across=vec2(heading.y,-heading.x);
+    vec2 forward=heading*dot(ray.xz,ahead)+across*dot(ray.xz,vec2(ahead.y,-ahead.x));
+    vec3 pointOnLake=vec3(forward*distanceToWater-heading*lakeRange,0.);
+    vec3 bearing=vec3(forward,ray.y);
+    float glare=pow(max(0.,dot(bearing*vec3(1.,1.,-1.),sun)),76.);
+    water+=amber*(.39+.4*glint)*glare;
+    vec3 bay=aerial(water,bearing,pointOnLake,distanceToWater);
+    float skyline=1.-smoothstep(0.,.086,-ray.y);
+    water=mix(water,mix(bay,horizon(bearing),skyline),overpass);
+  }
+  return water;
 }
 
 
@@ -123,6 +144,6 @@ void main() {
   float hazeHeight = ray.y - 0.018 + vapor(ray.xz * 0.5) * 0.035;
   float ground = exp(-18.0 * abs(hazeHeight)) * smoothstep(30.0, 300.0, distanceToSurface);
   float veil = 0.12 + smoothstep(-0.035, 0.60, vaporTrail) * 0.25;
-  light = mix(light, horizon, veil * mix(ground, 0.46, airborne));
+  light = mix(light, mistColor, (1.-overpass) * veil * mix(ground, 0.46, airborne));
   color = vec4(light + (grain - 0.5) * 0.017, 1.0);
 }`;

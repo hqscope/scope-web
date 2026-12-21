@@ -1,4 +1,4 @@
-import { smooth } from "./camera";
+import { smooth, overTower } from "./camera";
 import { createCity } from "./city";
 import type { City } from "./geography";
 import { prepareCity } from "./prepare-city";
@@ -16,6 +16,8 @@ import elevation from "./elevation.webp";
 import campusMap from "./berkeley.webp";
 import granite from "./granite.webp";
 import grounds from "./grounds.webp";
+import sunset from "./sunset.webp";
+import { skyUnit } from "./daylight";
 import architecture from "./architecture.webp";
 
 async function campus(signal: AbortSignal): Promise<City> {
@@ -27,51 +29,25 @@ async function campus(signal: AbortSignal): Promise<City> {
   return response.json();
 }
 
-function createDistrict(
-  gl: WebGL2RenderingContext,
-  regional: Surface,
-  local: Surface,
-) {
+function terrainMap(gl: WebGL2RenderingContext, image: Surface, unit: number) {
   const map = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE0 + 8);
-  const array = gl.TEXTURE_2D_ARRAY;
-  gl.bindTexture(array, map);
-  const size = regional.width;
-  gl.texStorage3D(
-    array,
-    1 + Math.floor(Math.log2(size)),
-    gl.RGBA8,
-    size,
-    size,
-    2,
-  );
-  [regional, local].forEach((source, layer) =>
-    gl.texSubImage3D(
-      array,
-      0,
-      0,
-      0,
-      layer,
-      size,
-      size,
-      1,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      source,
-    ),
-  );
-  gl.generateMipmap(array);
-  sharpen(gl, array);
-  return {
-    dispose() {
-      gl.deleteTexture(map);
-    },
-  };
+  if (!map) throw new Error("Could not allocate a landscape texture");
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, map);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  if (unit !== skyUnit) {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    sharpen(gl, gl.TEXTURE_2D);
+  }
+  return { dispose: () => gl.deleteTexture(map) };
 }
 
 export async function createJourney(
   gl: WebGL2RenderingContext,
   signal: AbortSignal,
+  landed: Promise<void>,
 ) {
   const load = (asset: { src: string }) => decode(asset, signal);
   const [
@@ -83,6 +59,7 @@ export async function createJourney(
     rock,
     nearby,
     materials,
+    sky,
   ] = await Promise.all([
     campus(signal),
     load(ridge),
@@ -92,44 +69,60 @@ export async function createJourney(
     load(granite),
     load(grounds),
     load(architecture),
+    load(sunset),
   ]);
   const objects: { dispose: () => void }[] = [];
   const dispose = () => objects.splice(0).forEach((item) => item.dispose());
-  async function upload<T extends { dispose: () => void }>(create: () => T) {
+  async function upload<T extends { dispose: () => void }>(
+    create: () => T | Promise<T>,
+  ) {
     await new Promise(requestAnimationFrame);
     signal.throwIfAborted();
-    const object = create();
+    const object = await create();
+    if (signal.aborted) {
+      object.dispose();
+      signal.throwIfAborted();
+    }
     objects.push(object);
     return object;
   }
 
   try {
-    const geometry = await prepareCity(destination, campusImage, signal);
-    const focus = await upload(() => createFocus(gl));
-    const hills = await upload(() => createPass(gl, forest, altitude));
-    await upload(() => createDistrict(gl, eastBayImage, campusImage));
+    const geometry = await prepareCity(
+      destination,
+      campusImage,
+      altitude,
+      signal,
+      landed,
+    );
+    await landed;
+    signal.throwIfAborted();
+    await upload(() => terrainMap(gl, sky, skyUnit));
+    const focus = await upload(() => createFocus(gl, signal));
+    const hills = await upload(() => createPass(gl, signal, forest, altitude));
+    await upload(() => terrainMap(gl, eastBayImage, 8));
+    await upload(() => terrainMap(gl, campusImage, 17));
+    await upload(() => terrainMap(gl, nearby, 11));
     const berkeley = await upload(() =>
-      createCity(gl, geometry, rock, nearby, materials, destination.blocks),
+      createCity(gl, signal, geometry, rock, materials, destination.blocks),
     );
     return {
       duration: launchDuration,
       home(t: number, seconds: number) {
-        const lake = smooth(2.15, 2.47, t);
-        if (lake < 1) {
-          const view = campusCamera(
-            t,
-            gl.drawingBufferWidth / gl.drawingBufferHeight,
-            true,
-          );
-          const opening = berkeley.draw(view, seconds);
-          if (t < 1.85)
-            focus.draw(1 - smooth(0.12, 1.85, t), Math.max(15, opening.depth));
-        }
-        return lake;
+        const view = campusCamera(
+          t,
+          gl.drawingBufferWidth / gl.drawingBufferHeight,
+          true,
+        );
+        if (t >= overTower) return view;
+        const opening = berkeley.draw(view, seconds);
+        if (t < 1.44)
+          focus.draw(1 - smooth(0, 1.44, t), Math.max(15, opening.depth));
       },
       draw(
         t: number,
         seconds: number,
+        view: CampusCamera,
         background: (
           phase: number,
           opacity: number,
@@ -137,18 +130,14 @@ export async function createJourney(
           mirror?: () => void,
         ) => void,
       ) {
-        const view = campusCamera(
-          t,
-          gl.drawingBufferWidth / gl.drawingBufferHeight,
-        );
-        const cover = smooth(3.35, 4.08, t);
+        const cover = smooth(3.83, 4.25, t);
         const opening = cover > 0 ? berkeley.draw(view, seconds) : undefined;
         if (cover < 1)
           background(
             t,
             1 - cover,
             view,
-            t > 2.4 && t < 3.9 ? () => hills.draw(view, true) : undefined,
+            t > 2.4 && cover === 0 ? () => hills.draw(view, true) : undefined,
           );
         if (t > 2.4 && view.range > 448) hills.draw(view);
         if (!opening || t < 6.15) return;
@@ -170,6 +159,7 @@ export async function createJourney(
       rock,
       nearby,
       materials,
+      sky,
     ])
       if ("close" in image) image.close();
   }

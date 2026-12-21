@@ -1,9 +1,44 @@
+import { skyUnit } from "./daylight";
 import { stadiumField } from "./stadium";
 import { neighborhood } from "./neighborhood";
 import type { CityGeometry } from "./city-mesh";
-import type { CampusCamera } from "./campus-camera";
+import { belfry, type CampusCamera } from "./campus-camera";
 import { cityFragment, cityVertex } from "./city-shader";
-import { link, shadowMap, sharpen, type Surface } from "./program";
+import { linkInBackground, shadowMap, sharpen, type Surface } from "./program";
+
+// Highest roof or branch in each half-meter cell. The coarser levels measure
+// how much sky reaches the street as the sampling radius increases.
+function canopyHeight(gl: WebGL2RenderingContext, draw: () => void) {
+  const texture = gl.createTexture();
+  const target = gl.createFramebuffer();
+  if (!texture || !target)
+    throw new Error("Could not allocate the height field");
+  gl.activeTexture(gl.TEXTURE0 + 18);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texStorage2D(gl.TEXTURE_2D, 12, gl.R8, 2048, 2048);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+  gl.framebufferTexture2D(
+    gl.FRAMEBUFFER,
+    gl.COLOR_ATTACHMENT0,
+    gl.TEXTURE_2D,
+    texture,
+    0,
+  );
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  gl.viewport(0, 0, 2048, 2048);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND);
+  gl.blendEquation(gl.MAX);
+  draw();
+  gl.blendEquation(gl.FUNC_ADD);
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.deleteFramebuffer(target);
+  gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return texture;
+}
 
 // Layers 0–1 and 3–7 use ambientCG CC0 Facade018A–019A and 021A–025A, with gloss in alpha.
 // Layer 2 contains four branch clusters, packed as tangent normal, occlusion and coverage.
@@ -41,24 +76,23 @@ function acquireMaterials(gl: WebGL2RenderingContext, image: Surface) {
   return texture;
 }
 
-export function createCity(
+export async function createCity(
   gl: WebGL2RenderingContext,
+  signal: AbortSignal,
   geometry: CityGeometry,
   rock: Surface,
-  detail: Surface,
   materials: Surface,
   blocks: number[],
 ) {
-  const program = link(gl, cityVertex, cityFragment);
+  const program = await linkInBackground(gl, cityVertex, cityFragment, signal);
   const streets = neighborhood(gl, blocks);
   const { mesh } = geometry;
   const vao = gl.createVertexArray(),
     buffer = gl.createBuffer(),
     elements = gl.createBuffer();
-  const map = gl.createTexture(),
-    granite = gl.createTexture(),
+  const granite = gl.createTexture(),
     field = gl.createTexture();
-  if (!granite || !field || !map || !vao || !buffer || !elements)
+  if (!granite || !field || !vao || !buffer || !elements)
     throw new Error("Could not allocate campus geometry");
   const location = (name: string) => gl.getUniformLocation(program, name);
   const pass = location("pass"),
@@ -83,11 +117,13 @@ export function createCity(
   gl.activeTexture(gl.TEXTURE0 + 7);
   const tiles = acquireMaterials(gl, materials);
   gl.uniform1i(location("tiles"), 7);
-  gl.uniform1i(location("localMap"), 8);
+  gl.uniform1i(location("regionalMap"), 8);
+  gl.uniform1i(location("localMap"), 17);
   gl.uniform1i(location("heightMap"), 10);
   gl.uniform1i(location("map"), 11);
-  gl.uniform1i(location("skyMap"), 1);
+  gl.uniform1i(location("environment"), skyUnit);
   gl.uniform1i(location("shade"), 12);
+  gl.uniform1i(location("heights"), 18);
   gl.uniform1i(location("graniteMap"), 13);
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -103,18 +139,6 @@ export function createCity(
   gl.bindTexture(gl.TEXTURE_2D, granite);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rock);
   gl.generateMipmap(gl.TEXTURE_2D);
-  gl.activeTexture(gl.TEXTURE0 + 11);
-  gl.bindTexture(gl.TEXTURE_2D, map);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, detail);
-  gl.texParameteri(
-    gl.TEXTURE_2D,
-    gl.TEXTURE_MIN_FILTER,
-    gl.LINEAR_MIPMAP_LINEAR,
-  );
-  gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  sharpen(gl, gl.TEXTURE_2D);
   gl.bindBuffer(gl.ARRAY_BUFFER, null);
   const triangles = mesh.indices.length,
     foliage = mesh.foliage,
@@ -126,36 +150,17 @@ export function createCity(
   }
   gl.uniform1i(pass, 0);
   const shadow = shadowMap(gl, 12, 2048, drawModels);
+  gl.uniform1i(pass, 6);
+  const heightField = canopyHeight(gl, drawModels);
   gl.bindVertexArray(null);
 
   return {
     draw(view: CampusCamera, seconds: number) {
       gl.useProgram(program);
-      const { sin, cos } = Math;
-      const { range, height, pitch, azimuth, bank } = view;
-      const sa = sin(azimuth),
-        ca = cos(azimuth),
-        c = cos(pitch),
-        s = sin(pitch),
-        cb = cos(bank),
-        sb = sin(bank);
-      const ex = view.focusX - range * sa;
-      const ey = view.focusY - range * ca;
       const aspect = gl.drawingBufferWidth / gl.drawingBufferHeight;
-      const lens = view.lens;
-      gl.uniform1f(optics, lens);
-      gl.uniform3f(eye, ex, ey, height);
-      gl.uniformMatrix3fv(camera, false, [
-        ca * cb + sa * s * sb,
-        -sa * cb + ca * s * sb,
-        c * sb,
-        sa * s * cb - ca * sb,
-        ca * s * cb + sa * sb,
-        c * cb,
-        sa * c,
-        ca * c,
-        -s,
-      ]);
+      gl.uniform1f(optics, view.lens);
+      gl.uniform3fv(eye, view.eye);
+      gl.uniformMatrix3fv(camera, false, view.basis);
       gl.uniform1f(clock, seconds);
       gl.uniform2f(resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform1i(pass, 2);
@@ -171,36 +176,14 @@ export function createCity(
       streets.draw(pass);
       gl.disable(gl.DEPTH_TEST);
 
-      const project = (east: number, north: number, altitude: number) => {
-        const dx = east - ex,
-          dy = north - ey,
-          dz = altitude - height;
-        const lateral = dx * ca - dy * sa,
-          forward = dx * sa + dy * ca;
-        const depth = forward * c - dz * s;
-        const up = forward * s + dz * c;
-        return {
-          x: 0.5 + (lateral * cb + up * sb) / (aspect * depth * lens),
-          y: 0.5 - (up * cb - lateral * sb) / (depth * lens),
-          depth,
-        };
-      };
-      const opening = project(5.45, 0, 66.3);
-      const bell = project(-1.7, 0, 65.25);
-      return {
-        ...opening,
-        size: 11.7 / (aspect * opening.depth * lens),
-        x2: bell.x,
-        y2: bell.y,
-        depth2: bell.depth,
-      };
+      return belfry(view, aspect);
     },
     dispose() {
       streets.dispose();
       gl.deleteTexture(field);
       gl.deleteTexture(tiles);
-      gl.deleteTexture(map);
       gl.deleteTexture(shadow);
+      gl.deleteTexture(heightField);
       gl.deleteTexture(granite);
       gl.deleteVertexArray(vao);
       gl.deleteBuffer(elements);

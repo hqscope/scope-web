@@ -46,7 +46,7 @@ void main() {
   distanceToEye = length(v);
   vec2 projected = v.xy * 2.0 / lens;
   footprint = mix(1.03,0.84,smoothstep(12.0,144.0,eye.y)) * resolution.y / (lens * v.z);
-  gl_PointSize = max(1.3, footprint) * (reflection ? 1.5 : 1.0);
+  gl_PointSize = max(1.3, footprint) * (reflection ? .85 : 1.0);
   gl_Position = vec4(projected.x * resolution.y / resolution.x, projected.y, v.z - 2.0, v.z);
 }`;
 

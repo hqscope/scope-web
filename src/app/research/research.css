@@ -114,7 +114,19 @@
 .neuro-scene:target .neuro-application {
   display: flex;
   pointer-events: none;
+}
+
+.neuro-scene:target .neuro-application::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(105deg, transparent 28%, rgb(1 16 20 / 28%) 86%);
+}
+
+.neuro-application:has(.neuro-form[inert])::before,
+.neuro-application:has(.neuro-form[inert]) ~ .neuro-header {
+  opacity: 0;
+  transition: opacity 0.38s;
 }
 
 .neuro-scene:target .neuro-header,
@@ -139,6 +151,14 @@
   width: min(100%, 390px);
   display: grid;
   gap: 10px;
+}
+
+.neuro-form[inert] {
+  overflow: clip;
+}
+
+.neuro-form[inert] label {
+  backdrop-filter: none;
 }
 
 .neuro-sheet {
@@ -314,7 +334,7 @@
   .neuro-aerial {
     background-position: 27% center;
   }
-  .neuro-scene:target .neuro-application {
+  .neuro-scene:target .neuro-application::before {
     background: #02191958;
   }
   .neuro-form label input,

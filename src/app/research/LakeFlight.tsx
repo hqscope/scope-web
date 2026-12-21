@@ -12,7 +12,7 @@ import {
 import Application from "./Application";
 import type { Sheet } from "./glider";
 import { lakeOnlyDuration } from "./campus-camera";
-import { glideHomeDuration } from "./camera";
+import { glideHomeDuration, overTower } from "./camera";
 import { createLake, loadTextures } from "./lake";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -189,7 +189,10 @@ function Flight({
         !!journey && launch > 5.65 && returnTime < 1.56,
       );
       element.toggleAttribute("data-route", !!journey);
-      element.toggleAttribute("data-home", !!journey && returnTime > 2.17);
+      element.toggleAttribute(
+        "data-home",
+        !!journey && returnTime >= overTower,
+      );
       element.toggleAttribute("data-flying", progress.current < 0.745);
       element.toggleAttribute(
         "data-sky",
@@ -201,9 +204,9 @@ function Flight({
       const { clientWidth: width, clientHeight: height } = element;
       if (!width || !height) return;
       const scale = Math.min(
-        Math.max(1.5, devicePixelRatio),
-        3,
-        Math.sqrt(8_300_000 / (width * height)),
+        Math.max(1.25, devicePixelRatio),
+        2.25,
+        Math.sqrt(4_150_000 / (width * height)),
       );
       const w = Math.round(width * scale);
       const h = Math.round(height * scale);
@@ -251,6 +254,7 @@ function Flight({
       cancelAnimationFrame(frame);
       destination = !complete && location.hash === "#join" ? 1 : 0;
       if (destination && !sheet && !paused) lake.prepare();
+      if (!destination && !sheet && !complete) lake.release();
       previous = 0;
       if (paused) {
         progress.current = destination;

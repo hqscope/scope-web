@@ -1,5 +1,6 @@
 import type { CampusCamera } from "./campus-camera";
 
+export const overTower = 2.25;
 export const glideHomeDuration = 4.3;
 
 export function smooth(start: number, end: number, value: number) {
@@ -45,8 +46,9 @@ export function camera(
   home = 0,
 ) {
   const { sin, cos } = Math;
-  const sky = home > 0 ? 1 - smooth(1.76, glideHomeDuration, home) : 0;
-  const match = (lake: number, ridge = lake) => lake + (ridge - lake) * lift;
+  const sky = home > 0 ? 1 - smooth(overTower, glideHomeDuration, home) : 0;
+  const match = (lake: number, ridge = lake) =>
+    lake + (ridge - lake) * (home ? sky : lift);
   const wide = smooth(0.8, 1.35, aspect);
   const approach = smooth(0, 0.86, progress);
   const climb = smooth(0.18, 0.812, progress);
@@ -69,15 +71,13 @@ export function camera(
     match(
       0.115 * turn * cos(4.5 * progress - 0.73) + 0.025 * drift * settle,
       flight?.bank,
-    ) -
-    0.035 * sky;
-  const pitch =
-    match(
-      Math.atan2(height - 10, range) -
-        (0.038 - 0.03 * takeoff + 0.006 * sin(time * 0.26)) * (1 - approach),
-      flight?.pitch,
-    ) -
-    1.075 * sky;
+    ) +
+    0.043 * Math.sin(Math.PI * sky);
+  const pitch = match(
+    Math.atan2(height - 10, range) -
+      (0.038 - 0.03 * takeoff + 0.006 * sin(time * 0.26)) * (1 - approach),
+    flight?.pitch,
+  );
   const offset =
     (2 * drift + 6) * (1 - approach) -
     19 * turn +
@@ -95,7 +95,7 @@ export function camera(
   return {
     eye: [
       offset * x - (range - advance) * z,
-      match(height, flight?.height) + 13 * sky,
+      home ? height + 13 * sky : match(height, flight?.height),
       -offset * z - (range - advance) * x,
     ],
     // Columns are the camera's right, up and forward axes in world space.

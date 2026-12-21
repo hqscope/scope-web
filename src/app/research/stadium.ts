@@ -12,11 +12,12 @@ export function memorialStadium(section: Section, indices: number[]) {
   ];
   const quad = (a: number, b: number, c: number, d: number) =>
     indices.push(a, b, c, a, c, d);
+  type Level = number | ((angle: number) => number);
   function deck(
     inside: number,
     outside: number,
-    low: number,
-    high: number,
+    low: Level,
+    high: Level,
     material: number,
     start = 0,
     end = 2 * Math.PI,
@@ -30,11 +31,15 @@ export function memorialStadium(section: Section, indices: number[]) {
         r * Math.sign(y) * Math.abs(y) ** 0.87,
       );
     };
-    const ring = (r: number, z: number) => {
-      const rim = [];
-      for (let i = 0; i <= segments; i++)
-        rim.push(...curve(start + ((end - start) * i) / segments, r));
-      return section(rim, z, material, 0);
+    const ring = (r: number, level: Level) => {
+      let first = 0;
+      for (let i = 0; i <= segments; i++) {
+        const a = start + ((end - start) * i) / segments;
+        const z = typeof level === "number" ? level : level(a);
+        const index = section(curve(a, r), z, material, 0);
+        if (i === 0) first = index;
+      }
+      return first;
     };
     const a = ring(inside, low),
       b = ring(outside, high);
@@ -80,6 +85,14 @@ export function memorialStadium(section: Section, indices: number[]) {
   deck(91, 95.4, 26.6, 26.6, 28);
   deck(95.4, 95.4, 26.6, 0, 29);
   deck(95.4, 96.2, 26.6, 27.7, 28);
+  deck(95.2, 96.6, 24.8, 25.2, 28);
+  deck(95.2, 96.1, 16.3, 16.6, 28);
+  // The hillside rises to the concourse on the east side of the bowl.
+  const concourse = (a: number) =>
+    0.35 + 22 * Math.max(0, Math.min(1, Math.sin(a) * 1.86 + 0.15));
+  deck(95, 104, concourse, concourse, 43);
+  deck(104, 124, concourse, -0.1, 21);
+  deck(95, 113, 0.34, 0.19, 20, 3.25, Math.PI * 2 - 0.11, 76);
   const axis = 1.5 * Math.PI;
   const suite = (r: number, R: number, z: number, Z: number, m: number) => {
     deck(r, R, z, Z, m, axis - 0.415, axis + 0.415, 36);
@@ -92,6 +105,11 @@ export function memorialStadium(section: Section, indices: number[]) {
   suite(98, 98, 25.9, 33.4, 29);
   suite(77, 101, 33.3, 34.8, 28);
   suite(77, 77, 32.1, 33.5, 29);
+  for (let i = -8; i <= 8; i++) {
+    const a = axis + i * 0.051;
+    deck(81.7, 81.7, 26.2, 33.4, 28, a - 0.003, a + 0.003, 1);
+    deck(85, 98, 34.4, 35.2, 33, a - 0.004, a + 0.004, 1);
+  }
   for (const side of [-1, 1]) {
     box(side * 117, 0, 1, 12, 26, 34, 30);
     for (const y of [-8, 8]) box(side * 117, y, 0.7, 0.7, 23, 33, 29);
@@ -165,15 +183,21 @@ vec3 memorial(vec3 p,int kind) {
     return mix(vec3(.038,.106,.14),vec3(.49,.542,.571),frame*.64+.29*smoothstep(29.,34.,p.z));
   }
   if(kind==29) {
-    float pilaster=smoothstep(.38,.49,abs(fract(angle*14.01)-.5));
-    float shade=1.-.49*step(mod(p.z,7.),4.1)*(1.-pilaster);
-    return vec3(.648,.577,.482)*shade;
+    float bay=abs(fract(angle*12.7324)-.5)*8.;
+    float arch=length(vec2(bay,max(p.z-12.,0.)));
+    float shade=1.-.72*(1.-smoothstep(2.14,2.78,arch));
+    shade*=1.-.29*(1.-smoothstep(0.,.71,abs(arch-2.84)));
+    float window=max(bay-2.34,abs(p.z-20.7)-2.18);
+    shade*=.91-.62*(1.-smoothstep(-.14,.33,window))+.105*smoothstep(3.1,3.6,bay);
+    return vec3(.718,.646,.542)*shade;
   }
-  float aisle=smoothstep(.408,.476,block);
+  float aisle=smoothstep(.409,.493,block);
   float row=.84+.16*cos(p.z*15.)*(1.-smoothstep(.12,.43,fwidth(p.z)));
-  vec3 seat=vec3(.581,.535,.451)*row*(.90+.12*noise(q*.8));
-  if(q.y<0.&&abs(q.x)<41.)seat=vec3(.243,.29,.362)*row;
-  float passage=smoothstep(.405,.468,block)*(1.-smoothstep(1.,1.5,abs(p.z-15.)));
-  return mix(seat,vec3(.714,.695,.653),aisle)*(1.-.78*passage);
+  vec3 seat=vec3(.672,.635,.559)*row*(.91+.15*noise(q*.8));
+  if(q.y<0.&&abs(q.x)<48.)seat=vec3(.128,.204,.292)*row;
+  float gate=max((.5-block)*12.-1.53,abs(p.z-15.83)-1.34);
+  float passage=1.-smoothstep(-.27,.25,gate);
+  float rail=1.-smoothstep(.07,.55,abs(gate-.44));
+  return mix(seat,vec3(.844,.832,.789),max(aisle,rail))*(1.-.89*passage);
 }
 `;

@@ -1,5 +1,5 @@
 import { smooth } from "./camera";
-import { link } from "./program";
+import { linkInBackground } from "./program";
 
 const vertex = `#version 300 es
 uniform float plane;
@@ -23,9 +23,9 @@ void main() {
     vec2 tap=vec2(.955,.296);
     vec3 sum=source*source;
     float total=1.;
-    for(int i=1;i<=18;++i) {
+    for(int i=1;i<=12;++i) {
       tap=mat2(-.73737,.67549,-.67549,-.73737)*tap;
-      vec2 offset=tap*sqrt(float(i)/18.)*aperture;
+      vec2 offset=tap*sqrt(float(i)/12.)*aperture;
       vec3 s=texture(scene,uv+offset/resolution).rgb;
       float strength=1.+3.2*smoothstep(.69,.95,max(s.r,s.b));
       sum+=s*s*strength;
@@ -43,8 +43,11 @@ void main() {
 }`;
 
 // Draw both sides of the focus plane against the preserved campus depth.
-export function createFocus(gl: WebGL2RenderingContext) {
-  const program = link(gl, vertex, fragment);
+export async function createFocus(
+  gl: WebGL2RenderingContext,
+  signal: AbortSignal,
+) {
+  const program = await linkInBackground(gl, vertex, fragment, signal);
   gl.useProgram(program);
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const unit = 14;
@@ -74,13 +77,17 @@ export function createFocus(gl: WebGL2RenderingContext) {
       gl.uniform1f(plane, depth + 18);
       gl.uniform2f(resolution, w, h);
       gl.uniform1f(weight, smooth(0.06, 0.52, t));
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(false);
-      gl.depthFunc(gl.GEQUAL);
+      const blur = (0.094 * h) / depth;
+      if (blur > 0.58) {
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(false);
+        gl.depthFunc(gl.GEQUAL);
+      }
       gl.uniform1f(aperture, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (blur <= 0.58) return;
       gl.depthFunc(gl.LESS);
-      gl.uniform1f(aperture, (0.094 * h) / depth);
+      gl.uniform1f(aperture, blur * smooth(0.58, 1.3, blur));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.depthMask(true);
       gl.disable(gl.DEPTH_TEST);

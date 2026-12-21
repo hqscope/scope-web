@@ -9,7 +9,7 @@ async function printApplication(
   page: HTMLCanvasElement,
 ) {
   const rect = form.getBoundingClientRect();
-  const ink = page.getContext("2d");
+  const ink = page.getContext("2d", { willReadFrequently: true });
   if (!ink || !rect.width || !rect.height) return null;
 
   const width = Math.min(
@@ -26,12 +26,11 @@ async function printApplication(
     ) - center;
   const drift = (innerWidth / 2 - rect.left - rect.width / 2) * 0.14;
   const timing: KeyframeAnimationOptions = {
-    duration: 590,
-    easing: "cubic-bezier(.5,0,.32,1)",
+    duration: 460,
+    easing: "cubic-bezier(.43,0,.31,1)",
     fill: "forwards",
   };
 
-  const animations: Animation[] = [];
   ink.fillStyle = "#182930";
   ink.font = "500 30px Helvetica Neue, Arial, sans-serif";
   ink.fillText("Scope Neuro", 64, 89);
@@ -44,24 +43,6 @@ async function printApplication(
     );
     if (!field?.value || !label.clientHeight) continue;
     const rows = field instanceof HTMLTextAreaElement ? field.rows + 1 : 1;
-    const box = field.getBoundingClientRect();
-    const dx = rect.left + (64 / page.width) * rect.width - box.left;
-    const dy =
-      rect.top + ((baseline + 32) / page.height) * rect.height - box.top - 15;
-    animations.push(
-      label.animate(
-        [
-          { transform: "none" },
-          {
-            transform: `translate(${dx}px, ${dy}px)`,
-            backgroundColor: "transparent",
-            borderColor: "transparent",
-            color: "#182930",
-          },
-        ],
-        timing,
-      ),
-    );
     ink.globalAlpha = 0.58;
     ink.font = "18px Helvetica Neue, Arial, sans-serif";
     ink.fillText(label.querySelector("span")?.textContent ?? "", 64, baseline);
@@ -90,33 +71,28 @@ async function printApplication(
     baseline += 78 + rows * 32;
   }
 
-  for (const control of form.querySelectorAll("h2, summary, button, p")) {
-    animations.push(
-      control.animate(
-        [{ opacity: 1 }, { opacity: 0, offset: 0.48 }, { opacity: 0 }],
-        timing,
-      ),
-    );
-  }
+  form.inert = true;
+  const controls = form.querySelectorAll(":scope > :not(canvas)");
+  const animations = Array.from(controls, (control) =>
+    control.animate([{ opacity: 0, offset: 0.32 }, { opacity: 0 }], timing),
+  );
   animations.push(
     form.animate(
       [
-        {
-          transform: "none",
-          backgroundColor: "transparent",
-          borderRadius: "10px",
-        },
-        { backgroundColor: "#e6ebed", offset: 0.7 },
+        { transform: "none", borderRadius: "10px" },
         {
           transform: `translate(${drift}px,${lift}px) scale(${width / rect.width}, ${height / rect.height})`,
-          backgroundColor: "#e6ebed",
           borderRadius: "0",
         },
       ],
       timing,
     ),
     page.animate(
-      [{ opacity: 0 }, { opacity: 0, offset: 0.52 }, { opacity: 1 }],
+      [
+        { opacity: 0, offset: 0.32 },
+        { opacity: 1, offset: 0.73 },
+        { opacity: 1 },
+      ],
       timing,
     ),
   );

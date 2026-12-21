@@ -1,4 +1,4 @@
-export function link(gl: WebGL2RenderingContext, vert: string, frag: string) {
+function start(gl: WebGL2RenderingContext, vert: string, frag: string) {
   const program = gl.createProgram();
   function attach(type: number, source: string) {
     const shader = gl.createShader(type);
@@ -11,12 +11,43 @@ export function link(gl: WebGL2RenderingContext, vert: string, frag: string) {
   attach(gl.VERTEX_SHADER, vert);
   attach(gl.FRAGMENT_SHADER, frag);
   gl.linkProgram(program);
+  return program;
+}
+
+function check(gl: WebGL2RenderingContext, program: WebGLProgram) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const message = gl.getProgramInfoLog(program);
     gl.deleteProgram(program);
     throw new Error(`Scene shader failed to link: ${message}`);
   }
   return program;
+}
+
+export function link(gl: WebGL2RenderingContext, vert: string, frag: string) {
+  return check(gl, start(gl, vert, frag));
+}
+
+export async function linkInBackground(
+  gl: WebGL2RenderingContext,
+  vert: string,
+  frag: string,
+  signal: AbortSignal,
+) {
+  signal.throwIfAborted();
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const program = start(gl, vert, frag);
+  // The driver can still query a pending link after the flight is cancelled.
+  while (
+    parallel &&
+    !gl.isContextLost() &&
+    !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)
+  )
+    await new Promise(requestAnimationFrame);
+  if (signal.aborted) {
+    gl.deleteProgram(program);
+    signal.throwIfAborted();
+  }
+  return check(gl, program);
 }
 
 export type Surface = HTMLImageElement | ImageBitmap;
@@ -39,14 +70,17 @@ export async function decode(
   return image;
 }
 
+const filtering = new WeakMap<EXT_texture_filter_anisotropic, number>();
+
 export function sharpen(gl: WebGL2RenderingContext, target: number) {
-  const anisotropy = gl.getExtension("EXT_texture_filter_anisotropic");
-  if (anisotropy)
-    gl.texParameterf(
-      target,
-      anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
-      Math.min(8, gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
-    );
+  const ext = gl.getExtension("EXT_texture_filter_anisotropic");
+  if (!ext) return;
+  let amount = filtering.get(ext);
+  if (amount === undefined) {
+    amount = Math.min(4, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT));
+    filtering.set(ext, amount);
+  }
+  gl.texParameterf(target, ext.TEXTURE_MAX_ANISOTROPY_EXT, amount);
 }
 
 export function shadowMap(

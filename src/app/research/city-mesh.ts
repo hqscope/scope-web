@@ -1,3 +1,5 @@
+import { smooth } from "./camera";
+import { classicalCore, hasModel, site } from "./classical-core";
 import { memorialStadium } from "./stadium";
 import earcut from "earcut";
 import type { City } from "./geography";
@@ -8,8 +10,7 @@ function underground({ height, rings }: City["buildings"][number]) {
   return height === 11 && rings[0][0] === -122 && rings[0][1] === 55;
 }
 
-function groundMap(city: City, atlas: Surface) {
-  const size = atlas.width;
+function drawingSurface(size: number) {
   const options = { willReadFrequently: true };
   const context =
     typeof OffscreenCanvas === "undefined"
@@ -18,6 +19,29 @@ function groundMap(city: City, atlas: Surface) {
   if (!context || !("drawImage" in context))
     throw new Error("Could not draw the terrain");
   context.canvas.width = context.canvas.height = size;
+  return context;
+}
+
+function hillside(heights: Surface) {
+  const size = heights.width / 2;
+  const context = drawingSurface(size);
+  context.drawImage(heights, 0, 0, size, size);
+  const data = context.getImageData(0, 0, size, size).data;
+  return (east: number, north: number) => {
+    if (east < 520) return 0;
+    const x = Math.floor((0.5 + (east - 2000) / 6144) * size);
+    const y = Math.floor((0.5 - (north - 160) / 6144) * size);
+    const height = 2 * data[4 * (x + y * size)] - 98;
+    const rim = Math.hypot(east - 623, north + 118);
+    return (
+      Math.max(0, height) * smooth(360, 1180, east) * smooth(129, 195, rim)
+    );
+  };
+}
+
+function groundMap(city: City, atlas: Surface) {
+  const size = atlas.width;
+  const context = drawingSurface(size);
   const east = (city.lon + 122.2579) * 87875;
   const north = (city.lat - 37.872) * 111319;
   context.drawImage(atlas, (-east * size) / 4000, (north * size) / 4000);
@@ -46,7 +70,12 @@ function groundMap(city: City, atlas: Surface) {
   return context.getImageData(0, 0, size, size);
 }
 
-function cityMesh(city: City, ground: ImageData, span: number) {
+function cityMesh(
+  city: City,
+  ground: ImageData,
+  span: number,
+  elevation: ReturnType<typeof hillside>,
+) {
   const vertices: number[] = [],
     indices: number[] = [];
   function section(
@@ -71,8 +100,9 @@ function cityMesh(city: City, ground: ImageData, span: number) {
     height: number,
     base: number,
     seed: number,
+    altitude: number,
   ) {
-    const facade = 1 + Math.min(0.999, height / 500);
+    const facade = 1 + Math.min(0.999, (height - altitude) / 500);
     const coords: number[] = [],
       holes: number[] = [];
     for (const ring of rings) {
@@ -91,6 +121,7 @@ function cityMesh(city: City, ground: ImageData, span: number) {
     for (const index of triangles) indices.push(index + start);
     if (
       height < 13 ||
+      altitude > 3 ||
       Math.hypot(coords[0], coords[1]) > 820 ||
       coords.length > 260
     )
@@ -157,20 +188,42 @@ function cityMesh(city: City, ground: ImageData, span: number) {
     }
   }
   for (const building of city.buildings) {
-    if (underground(building)) continue;
+    if (hasModel(building)) continue;
     const { rings, height, base } = building;
     if (!rings[0]?.length || height <= base) continue;
     const [x, y] = rings[0];
-    if ((x === 561 && y === -184) || (x === 603 && y === -218)) continue;
     const distance = Math.hypot(x, y);
-    if (
-      distance > Math.min(span * 0.64, 1380) ||
-      (distance < 25 && height > 45)
-    )
-      continue;
+    if (distance > (x > 585 ? 2320 : 1380)) continue;
     const seed = Math.abs(Math.sin(x * 29.36 + y * 18.57) * 12927.37) % 1;
 
-    polygon(rings, height, base, seed);
+    let altitude = 0;
+    if (x > 480) {
+      const outline = rings[0];
+      let east = 0,
+        north = 0;
+      const n = outline.length / 2 - 1;
+      for (let i = 0; i < n; i++) {
+        east += outline[2 * i];
+        north += outline[2 * i + 1];
+      }
+      if (n > 0) {
+        const center = elevation(east / n, north / n);
+        let upper = center;
+        for (let i = 0; i < n; i++)
+          upper = Math.max(
+            upper,
+            elevation(outline[2 * i], outline[2 * i + 1]),
+          );
+        altitude = Math.max(center, upper - 3.4);
+      }
+    }
+    polygon(
+      rings,
+      height + altitude,
+      base + Math.max(0, altitude - 42),
+      seed,
+      altitude,
+    );
   }
 
   function tier(
@@ -278,211 +331,19 @@ function cityMesh(city: City, ground: ImageData, span: number) {
     span(-10870, -8140, 239, 254, 160, 23);
     lathe(-12220, -9146, [0, 42, 228, 40, 304, 27, 326, 13], 23);
     tier(0, 260, 76, 3, 23, -12736, -8547);
-    tier(0, 237, 70, 70, 23, -12260, -9410);
-    for (let i = 0; i < 91; i++) {
-      const x = -12560 + 474 * Math.sin(i * 22.17);
-      const y = -9060 + 814 * Math.cos(i * 9.88);
-      const h = 35 + 127 * Math.abs(Math.sin(i * 42.3));
-      tier(0, h, 68, 57, 23, x, y);
-    }
   }
   waterfront();
   memorialStadium(section, indices);
 
   function landmarks() {
-    const corner = (
-      x: number,
-      y: number,
-      u: number,
-      v: number,
-    ): [number, number] => [
-      x + 0.96152 * u - 0.27473 * v,
-      y + 0.27473 * u + 0.96152 * v,
-    ];
-    function rectangle(
-      x: number,
-      y: number,
-      w: number,
-      d: number,
-      z: number,
-      material: number,
-    ) {
-      return section(
-        [
-          ...corner(x, y, -w, -d),
-          ...corner(x, y, -w, d),
-          ...corner(x, y, w, d),
-          ...corner(x, y, w, -d),
-        ],
-        z,
-        material,
-        0,
-      );
-    }
-    function pavilion(
-      x: number,
-      y: number,
-      w: number,
-      d: number,
-      z: number,
-      cap: number,
-      material: number,
-      topWidth = w,
-      topDepth = d,
-    ) {
-      const start = rectangle(x, y, w, d, z, material);
-      const end = rectangle(x, y, topWidth, topDepth, cap, material);
-      walls(start, end, 4);
-      indices.push(end, end + 1, end + 2, end, end + 2, end + 3);
-    }
-    // The two libraries and Wheeler Hall share the grid along Campanile Way.
-    for (const [cx, cy, w, d, h] of [
-      [-91.6, 20.5, 20.8, 27.6, 19.7],
-      [-146, 12.9, 31.5, 36.9, 20.1],
-      [-117.5, -84, 32.8, 28.4, 15.7],
-    ]) {
-      const wheeler = cy < 0;
-      const hip = wheeler ? 3.2 : 4.4;
-      for (const side of [-1, 1]) {
-        const [x, y] = corner(cx, cy, side * (w - 4.8), 0);
-        const [a, b] = corner(cx, cy, 0, side * (d - 4.8));
-        pavilion(x, y, 4.84, d, 0, h, 18);
-        pavilion(a, b, w - 9.55, 4.84, 0, h, 18);
-        pavilion(x, y, 5.29, d + 0.48, h - 0.67, h, 3);
-        pavilion(a, b, w - 9.45, 5.29, h - 0.67, h, 3);
-        for (let index = -4; index <= 4; index++) {
-          const [sx, sy] = corner(cx, cy, w - 1.4, (index * (d - 3)) / 4.5);
-          pavilion(sx, sy, 1.7, 0.698, h + 0.7, h + 2.7, 16, 1.23, 0.594);
-          pavilion(sx, sy, 1.3, 0.747, h + 2.7, h + 2.86, 19);
-          const [px, py] = corner(
-            cx,
-            cy,
-            (index * (w - 2.1)) / 4.6,
-            side * (d - 1.4),
-          );
-          pavilion(px, py, 0.675, 1.5, h + 0.7, h + 2.62, 16, 0.6, 1.04);
-          pavilion(px, py, 0.708, 1.16, h + 2.62, h + 2.78, 19);
-        }
-      }
-      const eave = rectangle(cx, cy, w + 0.3, d + 0.3, h, 13);
-      const peak = rectangle(cx, cy, w - hip, d - hip, h + 3.85, 13);
-      const inset = rectangle(cx, cy, w - 9.3, d - 9.3, h + 3.82, 2);
-      walls(eave, peak, 4);
-      walls(peak, inset, 4);
-      walls(inset, rectangle(cx, cy, w - 9.3, d - 9.3, h, 18), 4);
-      if (wheeler) continue;
-      pavilion(cx, cy, w * 0.505, d * 0.644, h, h + 4.5, 18);
-      pavilion(
-        cx,
-        cy,
-        w * 0.538,
-        d * 0.67,
-        h + 4.5,
-        h + 7.3,
-        13,
-        w * 0.363,
-        d * 0.446,
-      );
-      pavilion(
-        cx,
-        cy,
-        w * 0.379,
-        d * 0.446,
-        h + 7.3,
-        h + 10.7,
-        14,
-        w * 0.065,
-        d * 0.308,
-      );
-      for (let j = 0; j <= 10; j++) {
-        const [x, y] = corner(cx, cy, w + 0.049, (j - 5) * (d - 2) * 0.191);
-        lathe(
-          x,
-          y,
-          [
-            0.85,
-            0.89,
-            2.5,
-            0.89,
-            2.52,
-            0.63,
-            h - 1.67,
-            0.581,
-            h - 1.46,
-            0.91,
-            h - 0.45,
-            0.92,
-          ],
-          3,
-          10,
-        );
-      }
-    }
-    // South Hall, its slate mansard, stepped entrance and roof dormers.
-    pavilion(-61.5, -80, 8.75, 23.22, 0, 15.63, 1.032);
-    pavilion(-61.5, -80, 9.04, 23.38, 15.63, 19.3, 19, 7.16, 21.11);
-    pavilion(-61.5, -80, 7.24, 21.11, 19.3, 19.71, 2);
-    for (const i of [-1, 0, 1]) {
-      const [x, y] = corner(-61.5, -80, 0, i * 18.04);
-      pavilion(x, y, 9.97, 3.87, 0, 16.53, 1.034);
-      pavilion(x, y, 10.34, 4.19, 16.53, 21.03, 19, 8.37, 2.19);
-      for (const a of [-1, 1]) {
-        const [u, v] = corner(x, y, 7 * a, 2.4);
-        pavilion(u, v, 0.65, 0.56, 17.5, 22.72, 1.044);
-      }
-    }
+    classicalCore(section, walls, lathe, indices);
+
     // Campanile Esplanade and paths around Memorial Glade.
     for (const points of city.green) {
       if (Math.hypot(points[0], points[1]) > 352 || points.length < 8) continue;
       const ring = points.slice(0, -2);
       const above = section(ring, 0.086, 21, 0);
       for (const index of earcut(ring)) indices.push(above + index);
-    }
-    for (const path of city.roads) {
-      for (let i = 0; i < path.length - 2; i += 2) {
-        const x = path[i],
-          y = path[i + 1],
-          dx = path[i + 2] - x,
-          dy = path[i + 3] - y;
-        const distance = Math.hypot(x, y);
-        if (distance > 459) continue;
-        const scale =
-          (distance < 160 ? 1.49 : 2.54) / Math.max(0.001, Math.hypot(dx, dy));
-        const u = -dy * scale,
-          v = dx * scale;
-        const base = section(
-          [
-            x - u,
-            y - v,
-            x + u,
-            y + v,
-            x + dx + u,
-            y + dy + v,
-            x + dx - u,
-            y + dy - v,
-          ],
-          0.149,
-          20,
-          0,
-        );
-        indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-      }
-    }
-    pavilion(-159, -45.5, 155, 4.65, 0.112, 0.181, 20);
-    pavilion(-5, 0, 20.65, 19.5, 0.06, 0.245, 20);
-    for (let i = 0; i < 5; i++)
-      pavilion(
-        0,
-        0,
-        9.97 - 0.63 * i,
-        9.97 - 0.63 * i,
-        0.23 + i * 0.183,
-        0.418 + i * 0.183,
-        3,
-      );
-    for (let k = 0; k < 4; k++) {
-      const [x, y] = corner(-146, 76, (k - 1.5) * 23.2, 0);
-      pavilion(x, y, 5.58, 5.69, 0.08, 0.81, 14, 4.69, 4.62);
     }
     for (let i = 0; i < 16; i++) {
       const x = -34 - 17.7 * i;
@@ -860,7 +721,7 @@ function cityMesh(city: City, ground: ImageData, span: number) {
   ) {
     const distance = Math.hypot(x, y);
     const near = distance < 365;
-    const stems = near ? (conifer ? 11 : 7) : distance < 690 ? 7 : 4;
+    const stems = near ? (conifer ? 15 : 9) : distance < 690 ? 7 : 4;
     const angle = variation * 27.7;
     const bend = h * (conifer ? 0.024 : 0.066);
     const dx = bend * Math.sin(angle),
@@ -903,14 +764,16 @@ function cityMesh(city: City, ground: ImageData, span: number) {
       const phase = k * 2.39996 + angle;
       const ratio = (k + 0.5) / stems;
       const extension = conifer
-        ? 0.035 + 0.156 * ratio
-        : 0.294 * Math.sqrt(ratio);
+        ? 0.009 + 0.088 * ratio
+        : (0.211 + variation * 0.134) * Math.sqrt(ratio);
       const spread = h * extension * (1 + 0.207 * Math.sin(phase * 4.7));
       const az = Math.cos(phase),
         el = Math.sin(phase);
       const z =
         h *
-        (1 - (conifer ? 0.79 : 0.501) * ratio + 0.07 * Math.sin(phase * 3.735));
+        (1 -
+          (conifer ? 0.714 : 0.522) * ratio +
+          0.07 * Math.sin(phase * 3.735));
       const cx = x + (dx * z) / h + az * spread,
         cy = y + (dy * z) / h + el * spread;
       if (near && !conifer && k > 0) {
@@ -933,18 +796,18 @@ function cityMesh(city: City, ground: ImageData, span: number) {
       }
       const sub = near ? (conifer ? 3 : 4) : 1;
       const radius =
-        h * (near ? (conifer ? 0.366 : 0.451) : stems === 4 ? 0.671 : 0.586);
+        h * (near ? (conifer ? 0.251 : 0.386) : stems === 4 ? 0.671 : 0.586);
       for (let m = 0; m < sub; m++) {
         const theta = phase + 2.19 * m;
         const jitter =
           m === 0
             ? 0
-            : radius * (0.25 + 0.206 * Math.abs(Math.cos(theta * 3.01)));
+            : radius * (0.215 + 0.186 * Math.abs(Math.cos(theta * 3.01)));
         const diameter =
           radius *
-          (conifer ? 0.318 + 0.861 * ratio : 1) *
+          (conifer ? 0.213 + 0.958 * Math.sqrt(ratio) : 1) *
           (0.889 + 0.371 * Math.cos(theta * 3.17));
-        const tint = variation * 0.741 + 0.17 * Math.abs(Math.cos(theta));
+        const tint = variation * 0.744 + 0.244 * Math.abs(Math.cos(theta));
         crownsBuffer.push(
           cx + Math.cos(theta) * jitter,
           cy + Math.sin(theta) * jitter,
@@ -976,13 +839,24 @@ function cityMesh(city: City, ground: ImageData, span: number) {
       (g > 91 && b > 64)
     )
       continue;
+    if (Math.hypot(x - 309, y - 177) < 43 || Math.hypot(x - 71, y - 186) < 19)
+      continue;
+    const u = 0.96152 * x + 0.27473 * y,
+      v = -0.27473 * x + 0.96152 * y;
+    if (Math.abs(u) < 24 && v > -22 && v < 90) continue;
     if (Math.hypot(x, y) < 15 || Math.hypot(x - 623, y + 118) < 108) continue;
     const variant = Math.abs(Math.sin(i * 95.83) * 352.2) % 1;
-    const tall = variant < 0.225;
+    const tall = variant < 0.269;
     const growth = Math.abs(Math.sin(i * 41.11) * 99.32) % 1;
     const falloff = 1 - Math.max(0, (Math.hypot(x, y) - 920) / 648);
     if (falloff < 0.2 || growth < 1 - falloff) continue;
-    plant(x, y, (tall ? 14 : 6.6) + growth * (tall ? 13 : 10.4), variant, tall);
+    plant(
+      x,
+      y,
+      (tall ? 15.2 : 7.3) + growth * (tall ? 14.56 : 11.21),
+      variant,
+      tall,
+    );
   }
   for (const side of [-1, 1]) {
     for (let i = 0; i < 21; i++) {
@@ -997,6 +871,151 @@ function cityMesh(city: City, ground: ImageData, span: number) {
       );
     }
   }
+  for (const side of [-1, 1]) {
+    for (const u of [7.7, 13.4, 19.15]) {
+      for (let row = 0; row < 12; row++) {
+        const [x, y] = site(side * u, 13.5 + row * 5.81);
+        plant(
+          x,
+          y,
+          5.39 + 0.82 * Math.sin(row * 5.3 + u),
+          0.56 + 0.31 * Math.cos(row + u),
+          false,
+        );
+      }
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (const [u, v] of [
+      [-35, 14],
+      [-35, 28],
+      [-39, 39],
+      [-56, 13.4],
+      [-95, 10.1],
+      [-183, 19],
+      [-195, 14],
+      [-239, 18],
+    ]) {
+      const [x, y] = site(u, side * v);
+      plant(
+        x,
+        y,
+        18.5 + 4.8 * Math.cos(u * 0.26),
+        0.37 + 0.23 * Math.sin(v),
+        true,
+      );
+    }
+  }
+  for (const [u, v] of [
+    [-98, 110],
+    [-115, 102],
+    [-218, 79],
+    [-198, 71],
+    [-189, 83],
+    [-99, -85],
+    [-197, -53],
+    [-184, -49],
+    [24, -19],
+    [30, 72],
+    [-20, -56],
+    [-27, -46],
+  ]) {
+    const [x, y] = site(u, v);
+    plant(
+      x,
+      y,
+      16.5 + 5.89 * Math.sin(u * 2.35),
+      0.42 + 0.29 * Math.sin(v),
+      false,
+    );
+  }
+  for (const path of city.roads) {
+    for (let i = 0; i < path.length - 2; i += 2) {
+      const x = path[i],
+        y = path[i + 1],
+        dx = path[i + 2] - x,
+        dy = path[i + 3] - y;
+      const length = Math.hypot(dx, dy);
+      if (length < 0.2 || Math.hypot(x, y) > 1320 || x > 660) continue;
+      const u = dx / length,
+        v = dy / length;
+      const across = x * 0.96152 + y * 0.27473,
+        north = y * 0.96152 - x * 0.27473;
+      const outside = across < -547 || north < -343 || north > 374;
+      const radius = outside ? 5.67 : 3.23;
+      const edge = (d: number) =>
+        section(
+          [
+            x - v * d - u * 0.39,
+            y + u * d - v * 0.39,
+            x + dx - v * d + u * 0.39,
+            y + dy + u * d + v * 0.39,
+          ],
+          0.153,
+          outside ? 40 : 41,
+          d,
+        );
+      const a = edge(-radius),
+        b = edge(radius);
+      indices.push(a, a + 1, b, b, a + 1, b + 1);
+      if (!outside || length < 18) continue;
+      for (const side of [-1, 1]) {
+        for (let j = 8; j < length - 7; j += 7.21) {
+          const seed =
+            Math.abs(Math.sin(x + j * 13.5 + y * 14.3 + side) * 139.539) % 1;
+          if (seed > 0.71) continue;
+          const cx = x + u * j - side * v * 3.69,
+            cy = y + v * j + side * u * 3.69;
+          const chassis = (w: number, d: number, z: number, m: number) => {
+            const l = u * w,
+              r = v * w,
+              s = v * d,
+              t = u * d;
+            return section(
+              [
+                cx - l - s,
+                cy - r + t,
+                cx + l - s,
+                cy + r + t,
+                cx + l + s,
+                cy + r - t,
+                cx - l + s,
+                cy - r - t,
+              ],
+              z,
+              m,
+              seed,
+            );
+          };
+          const body = chassis(2.24, 0.916, 0.25, 44);
+          const bonnet = chassis(2.21, 0.911, 0.966, 44);
+          walls(body, bonnet, 4);
+          indices.push(
+            bonnet,
+            bonnet + 1,
+            bonnet + 2,
+            bonnet,
+            bonnet + 2,
+            bonnet + 3,
+          );
+          const glass = chassis(1.57, 0.872, 0.95, 45);
+          const roof = chassis(0.93, 0.767, 1.56, 45);
+          walls(glass, roof, 4);
+          const cap = chassis(0.93, 0.767, 1.56, 44);
+          indices.push(cap, cap + 1, cap + 2, cap, cap + 2, cap + 3);
+          if (seed < 0.26 && j > 11) {
+            plant(
+              cx - v * side * 3.86,
+              cy + u * side * 3.86,
+              6.69 + 16 * seed,
+              seed * 3.6,
+              false,
+            );
+          }
+        }
+      }
+    }
+  }
   const foliage = vertices.length / 5;
   const packed = new Float32Array(vertices.length + crownsBuffer.length);
   packed.set(vertices);
@@ -1008,10 +1027,10 @@ function cityMesh(city: City, ground: ImageData, span: number) {
   };
 }
 
-export function buildCity(city: City, atlas: Surface) {
+export function buildCity(city: City, atlas: Surface, heights: Surface) {
   const ground = groundMap(city, atlas);
   const span = 4000;
-  const mesh = cityMesh(city, ground, span);
+  const mesh = cityMesh(city, ground, span, hillside(heights));
   return { mesh };
 }
 

@@ -1,3 +1,4 @@
+import { sunlight, skyLight } from "./daylight";
 import { stadiumMaterial } from "./stadium";
 const cityUniforms = `
 uniform int pass;
@@ -9,14 +10,15 @@ uniform vec2 resolution;
 uniform mat3 camera;
 uniform vec3 eye;
 uniform float lens;
-const vec3 sun = vec3(0.78,-0.53,0.39);
+
 vec3 projectSun(vec3 p) {
-  return vec3((p.xy - p.z*sun.xy/sun.z)/1480.0+.5,.97-p.z/1120.0);
+  return lightSpace(p)/vec3(1620.,396.,3500.)+vec3(.5,.368,.5);
 }
 `;
 
 export const cityVertex = `#version 300 es
 precision highp float; precision highp int;
+${sunlight}
 ${cityUniforms}
 layout(location=0) in vec3 position;
 layout(location=1) in vec2 surface;
@@ -32,10 +34,12 @@ out vec3 world;
 flat out int material;
 flat out float seed;
 flat out float height;
+out float lane;
 void main(){
   // The fractional channel stores height for walls and diameter for foliage.
   material=int(surface.x);
   seed=surface.y;
+  lane=surface.y;
   height=fract(surface.x)*500.;
   world=position;
   if(pass==2) {
@@ -51,11 +55,16 @@ void main(){
     float h=property.y;
     int i=gl_VertexID;
     float base=ground(c);
+    if(pass==5&&length(c)>7200.){
+      gl_Position=vec4(0.,0.,2.,1.);
+      gl_PointSize=1.;
+      return;
+    }
     seed=fract(dot(c,vec2(.580729,.23717)));
     if(pass==4) {
       vec2 q=vec2((i==1||i==2||i==5||i==6||i==9)?.5:-.5,i>=8?0.:((i&2)!=0?.5:-.5));
       float pitch=(h>13.||footprint.w>26.)?0.:.23*footprint.w;
-      float z=i<4?-4.:(i<8?h:h+pitch);
+      float z=i<4?-max(4.,.27*h):(i<8?h:h+pitch);
       world=vec3(c+mat2(a,b,-b,a)*(q*footprint.zw),base+z);
       material=25;
       height=h;
@@ -78,7 +87,12 @@ void main(){
   }
   if(pass==0) {
     gl_Position=vec4(projectSun(position)*2.-1.,1.);
-    gl_PointSize=size*2048./1480.0;
+    gl_PointSize=size*1.81;
+    return;
+  }
+  if(pass==6) {
+    gl_Position=vec4(position.xy/512.,0.,1.);
+    gl_PointSize=size*2.;
     return;
   }
   vec3 v=(world-eye)*camera;
@@ -87,36 +101,25 @@ void main(){
 }
 `;
 
-const cityHorizon = `vec3 horizon(vec3 direction) {
-  float elev=direction.z;
-  float azimuth=atan(direction.x,direction.y);
-  vec2 uv=vec2(.46+.313*(azimuth+1.313),.405-.521*max(elev,0.));
-  vec3 sky=textureLod(skyMap,uv,0.).rgb;
-  float glow=pow(max(0.,dot(direction,normalize(vec3(-.88,.475,.082)))),5.);
-  vec3 mist=mix(vec3(.682,.765,.859),vec3(1.05,.842,.586),glow);
-  vec3 distant=mix(mist,sky,smoothstep(-.012,.19,elev));
-  vec3 high=mix(distant,vec3(.589,.73,.846),smoothstep(.08,1.,elev));
-  float solar=max(0.,dot(direction,normalize(vec3(-.885,.452,.095))));
-  return high+vec3(.91,.735,.414)*(.22*pow(solar,147.)+.42*pow(solar,5394.));
-}
-
-`;
-
 export const cityFragment = `#version 300 es
 precision highp float; precision highp int;
+${skyLight}
 ${cityUniforms}
 uniform sampler2D map;
 uniform sampler2D turf;
 uniform sampler2D graniteMap;
-uniform highp sampler2DArray localMap;
+uniform sampler2D localMap;
+uniform sampler2D regionalMap;
 uniform highp sampler2DArray tiles;
-uniform sampler2D skyMap;
+
 uniform highp sampler2DShadow shade;
+uniform sampler2D heights;
 uniform float clock;
 in vec3 world;
 flat in int material;
 flat in float seed;
 flat in float height;
+in float lane;
 out vec4 color;
 
 float hash(vec2 p) {
@@ -130,18 +133,33 @@ float noise(vec2 p) {
              mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
 }
 
-${cityHorizon}
 ${stadiumMaterial}
+float skyView(vec3 p,vec3 n){
+  float edge=max(abs(p.x),abs(p.y));
+  if(edge>500.)return 1.;
+  vec2 uv=.5+p.xy/1024.;
+  vec2 axis=vec2(.88,.47);
+  float blocked=0.;
+  for(int i=0;i<4;i++){
+    vec2 d=axis+n.xy*1.34;
+    float wall=textureLod(heights,uv+d*.00185,1.17).r*100.-p.z;
+    float grove=textureLod(heights,uv+d*.0083,3.53).r*100.-p.z;
+    blocked+=.63*smoothstep(.25,4.8,wall)+.37*smoothstep(.72,13.,grove);
+    axis=vec2(axis.y,-axis.x);
+  }
+  return 1.-.161*blocked*(1.-smoothstep(360.,495.,edge));
+}
+
 float sunlight(vec3 p){
   vec3 q=projectSun(p);
   float edge=max(abs(q.x-.5),abs(q.y-.5));
-  if(edge>=.49)return 1.;
-  q.z-=.00045;
+  if(edge>=.49)return .86;
+  q.z-=.00039;
   float light=.25*(texture(shade,q+vec3(-.00015,.00034,0.))
                   +texture(shade,q+vec3(-.00034,-.00015,0.))
                   +texture(shade,q+vec3(.00015,-.00034,0.))
                   +texture(shade,q+vec3(.00034,.00015,0.)));
-  return mix(light,1.,smoothstep(.37,.49,edge));
+  return mix(light,.86,smoothstep(.37,.49,edge));
 }
 
 vec3 tower(vec3 p, vec3 normal, int kind) {
@@ -247,7 +265,7 @@ vec3 facade(vec3 p,vec3 n,vec3 v, out vec3 reflected){
   vec3 reflectedSky=sky*blue*(.77+.27*room)*tint;
   reflectedSky*=1.-.49*city;
   reflectedSky+=vec3(1.32,.984,.642)*beam;
-  float glow=smoothstep(.957,1.,room)*(.159+.405*tile.r);
+  float glow=smoothstep(.88,1.,room)*(.29+.485*tile.r);
   reflected=glass*(reflectedSky+vec3(1.,.734,.459)*glow);
   float cornice=smoothstep(.046,.15,level)*(1.-smoothstep(.33,.653,level));
   return mix(wall,tile.rgb*.618,glass)*(.993-.284*cornice);
@@ -274,6 +292,10 @@ void main(){
     vec4 cluster=texture(tiles,vec3(coord,2.),-1.02);
     if(cluster.a<.416)discard;
     if(pass==0)return;
+    if(pass==6){
+      color=vec4(p.z*.01);
+      return;
+    }
     vec3 channels=cluster.rgb/max(cluster.a,.56);
     vec2 slope=clamp((channels.xy-.5)*vec2(1.91,-1.91),vec2(-1.),vec2(1.));
     vec3 facing=normalize(vec3(slope,-sqrt(max(.061,1.-dot(slope,slope)))));
@@ -289,18 +311,22 @@ void main(){
     reflected=(1.-facing.z)*vec3(.017,.024,.021);
   }
   if(pass==0)return;
+  if(pass==6){
+    color=vec4(p.z*.01);
+    return;
+  }
   vec2 address=p.xy*vec2(1.,-1.);
   vec3 mapColor=vec3(0.);
   if(material==0||material==2){
     mapColor=texture(map,.5+address/1920.).rgb;
-    vec3 local=texture(localMap,vec3(.5+(address+vec2(6.06,-6.79))/4000.,1.)).rgb;
+    vec3 local=texture(localMap,.5+(address+vec2(6.06,-6.79))/4000.).rgb;
     mapColor=mix(mapColor,local,smoothstep(797.,946.,length(p.xy)));
   }
   float water=0.;
   if(material==0) {
     if(n.z<-.03)n=-n;
     vec2 loc=p.xy;
-    vec3 region=texture(localMap,vec3(atlas(loc),0.)).rgb;
+    vec3 region=texture(regionalMap,atlas(loc)).rgb;
     if(length(loc)>3500.){
       vec2 relief=texture(heightMap,atlas(loc)).gb;
       float sea=smoothstep(.024,.104,region.g-region.r);
@@ -309,14 +335,19 @@ void main(){
       vec2 waves=vec2(loc.y*.0029,loc.x*.048);
       float swell=noise(waves+vec2(clock*.14,-clock*.16));
       swell=mix(swell,.5,smoothstep(1.,7.,fwidth(waves.y)));
-      float flash=pow(max(0.,dot(direction,normalize(vec3(-.885,.452,-.071)))),67.);
+      float flash=pow(max(0.,dot(direction,sun*vec3(1.,1.,-1.))),67.);
       float streak=noise(loc*vec2(.00038,.00072)+clock*.007);
-      vec3 reflection=mix(vec3(.152,.298,.38),vec3(.364,.517,.617),streak);
-      reflection+=vec3(1.,.804,.455)*flash*(.22+.82*swell*swell);
+      vec3 reflection=mix(vec3(.172,.282,.366),vec3(.431,.525,.59),streak);
+      reflection+=vec3(1.,.74,.394)*flash*(.44+1.22*swell*swell);
+      reflection+=amber*.27*smoothstep(.58,.77,swell)*flash;
       region=mix(region,reflection,water);
     }
     mapColor=mix(mapColor,region,smoothstep(1230.,1960.,length(loc)));
-    albedo=mapColor*(.79+.19*noise(loc*.317)+.159*noise(loc*1.936));
+    float planted=smoothstep(-.018,.101,mapColor.g-mapColor.r+.49*(mapColor.g-mapColor.b));
+    vec3 street=mix(vec3(.471,.44,.401),vec3(.179,.247,.112),planted);
+    street*=.86+.28*smoothstep(.024,.49,mapColor.g);
+    mapColor=mix(mapColor,street,.824*(1.-smoothstep(594.,1280.,length(loc))));
+    albedo=mapColor*(.713+.22*noise(loc*.317)+.307*noise(loc*1.936));
     vec2 blocks=abs(fract(loc*.46)-.5);
     float paving=smoothstep(.39,.52,max(blocks.x,blocks.y));
     albedo*=1.-.098*paving*(1.-smoothstep(230.,412.,length(p-eye)));
@@ -327,13 +358,13 @@ void main(){
     vec2 squares=p.xy*.39+seed*17.;
     float vents=hash(floor(squares));
     float roof=.82+.12*noise(p.xy*.17)+.06*noise(p.xy*3.);
-    albedo=mix(mapColor,vec3(.69,.644,.535),.35);
+    albedo=mix(vec3(.691,.657,.596),mapColor,.14+.32*smoothstep(382.,830.,length(p.xy)));
 
     albedo=mix(albedo,mix(vec3(.696,.67,.624),vec3(.435,.432,.414),seed),.478);
     float joint=max(abs(fract(squares.x)-.5),abs(fract(squares.y)-.5));
     float waterline=smoothstep(.465,.518,joint);
     albedo*=roof*(1.-.134*waterline-.041*vents)*(.912+.178*cos(seed*93.));
-    float warm=smoothstep(.014,.105,mapColor.r-mapColor.g);
+    float warm=smoothstep(.077,.243,mapColor.r-mapColor.g)*smoothstep(359.,677.,length(p.xy));
     albedo=mix(albedo,albedo*vec3(1.21,.702,.465),warm*.78);
     if(vents>.971) {
       float vent=1.-smoothstep(.167,.263,length(fract(squares)-.5));
@@ -342,28 +373,79 @@ void main(){
     if(abs(n.z)<.75)albedo*=.57;
   } else if(material==13) {
     vec2 tiled=vec2(dot(p.xy,vec2(.962,.275)),dot(p.xy,vec2(-.275,.962)));
-    float seam=abs(sin(tiled.x*11.6+tiled.y*.48));
-    albedo=vec3(.614,.396,.281)*(.688+.15*seam+.17*noise(tiled));
+    vec2 course=abs(dot(n.xy,vec2(.962,.275)))<abs(dot(n.xy,vec2(-.275,.962)))?tiled:tiled.yx;
+    vec2 cell=course*vec2(4.32,3.26);
+    float aa=1.-smoothstep(.18,.89,max(fwidth(cell.x),fwidth(cell.y)));
+    float ridge=sin(6.2832*cell.x);
+    float row=fract(cell.y);
+    float clay=.898+.196*noise(tiled*.41)+.17*aa*(.58*ridge+row-.41);
+    albedo=vec3(.618,.322,.205)*clay;
   } else if(material==14){
     vec2 pane=abs(fract(vec2(dot(p.xy,vec2(.962,.275)),dot(p.xy,vec2(-.275,.962)))*.55)-.5);
     albedo=mix(vec3(.241,.293,.325),vec3(.735,.725,.663),smoothstep(.35,.49,max(pane.x,pane.y)));
   } else if(material==15) {
     albedo=mix(vec3(.292,.303,.323),vec3(.551,.557,.557),smoothstep(.22,.36,abs(fract(p.z*3.)-.5)));
-  } else if(material==18) {
-    vec2 at=vec2(dot(p.xy,vec2(n.y,-n.x)),p.z);
-    vec2 uv=at/vec2(3.56,4.19);
+  } else if(material==18 || material==32 || material==34 || material==37 || material==39){
+    vec2 axes=mat2(.96152,-.27473,.27473,.96152)*p.xy;
+    float face=abs(dot(n.xy,vec2(.96152,.27473)));
+    vec2 at=vec2(face>.707?axes.y:axes.x,p.z);
+    bool brick=material==39;
+    bool modern=material==37||material==34;
+    vec2 pitch=brick?vec2(2.78,4.29):modern?vec2(2.18,3.62):vec2(3.46,4.54);
+    vec2 uv=(at-vec2(0.,1.09))/pitch;
     vec2 edge=abs(fract(uv)-.5);
-    vec2 aa=min(vec2(.24),fwidth(uv)*.69);
-    vec2 frame=1.-smoothstep(vec2(.244,.317)-aa,vec2(.244,.317)+aa,edge);
-    float window=frame.x*frame.y;
-    float muntin=1.-smoothstep(.005,.017+aa.x,edge.x);
+    vec2 aa=min(vec2(.27),fwidth(uv)*.57);
+    vec2 paneSize=modern?vec2(.43,.29):vec2(.253,.338);
+    vec2 panel=1.-smoothstep(paneSize-aa,paneSize+aa,edge);
+    float window=panel.x*panel.y;
+    float grille=smoothstep(.024,.06+aa.x,edge.x)*smoothstep(.016,.041+aa.y,abs(edge.y-.142));
     float variation=hash(floor(uv));
-    vec3 stone=texture(graniteMap,at*.234).rgb*.93;
-    vec3 pane=mix(vec3(.106,.189,.212),vec3(.418,.507,.545),variation);
-    pane*=.71+.29*smoothstep(.015,.063,abs(edge.y-.158));
-    pane+=.118*muntin;
+    vec3 stone=texture(graniteMap,at*.166).rgb;
+    stone*=vec3(.923,.892,.837);
+    if(brick)stone*=vec3(.742,.447,.357);
+    if(material==37)stone*=vec3(.527,.55,.527);
+    vec3 pane=mix(vec3(.104,.165,.205),vec3(.33,.412,.476),variation);
+    pane+=.16*(1.-grille);
+    float side=1.-smoothstep(.01,.084+aa.x,abs(paneSize.x-edge.x));
+    float sill=smoothstep(.465-aa.y,.53+aa.y,edge.y);
     albedo=mix(stone,pane,window);
-    albedo*=1.-.26*smoothstep(.452,.479,edge.y);
+    albedo*=1.-.24*sill-.11*side;
+    reflected=window*mix(vec3(.044,.071,.084),vec3(.88,.528,.211),smoothstep(.862,.993,variation));
+    if(abs(n.z)>.68){albedo=stone*.73;reflected=vec3(0.);}
+    ao=.69+.31*smoothstep(0.,8.,p.z);
+  } else if(material==33) {
+    vec2 uv=abs(n.z)>.5?p.xy:vec2(p.x+p.y,p.z);
+    albedo=texture(graniteMap,uv*.19).rgb*vec3(.891,.861,.816);
+  } else if(material==35) {
+    albedo=mix(vec3(.496,.471,.434),vec3(.813,.809,.748),noise(p.xy*.232));
+  } else if(material==36) {
+    vec2 brick=mat2(.96152,-.27473,.27473,.96152)*p.xy*vec2(3.58,7.2);
+    brick.x+=.5*mod(floor(brick.y),2.);
+    albedo=vec3(.536,.327,.244)*(.75+.25*noise(p.xy*.79)+.11*hash(floor(brick)));
+  } else if(material==38) {
+    albedo=vec3(.103,.196,.091)*(.74+.59*noise(p.xy*5.6));
+  } else if(material==40||material==41) {
+    float width=material==40?4.98:2.7;
+    float aa=clamp(fwidth(lane)*.45,.012,.68);
+    float curb=smoothstep(width-aa,width+aa,abs(lane));
+    float gutter=1.-smoothstep(.0,.15+aa,abs(abs(lane)-width));
+    vec3 concrete=vec3(.594,.567,.516);
+    vec3 asphalt=material==40?vec3(.248,.262,.275):vec3(.349,.343,.337);
+    albedo=mix(asphalt,concrete,curb)*(.83+.28*noise(p.xy*4.21)-.209*gutter);
+    if(material==40){
+      float paint=1.-smoothstep(.013,.18+aa,abs(lane));
+      albedo=mix(albedo,vec3(.854,.658,.395),paint*.65);
+    }
+  } else if(material==42){
+    albedo=mix(vec3(.086,.204,.212),vec3(.175,.398,.436),noise(p.xy*1.64+clock*.24));
+    reflected=vec3(.109,.113,.146);
+  } else if(material==43){
+    albedo=vec3(.461,.424,.386)*(.65+.46*noise(p.xy*1.674));
+  } else if(material==44){
+    albedo=seed<.05?vec3(.576,.196,.121):mix(vec3(.131,.169,.197),vec3(.818,.794,.738),fract(8.71*seed));
+  } else if(material==45){
+    albedo=vec3(.075,.126,.159);
+    reflected=vec3(.136,.118,.081)*seed;
   } else if(material==19){
     float slate=.865+.135*noise(vec2(p.x+p.y,p.z)*3.54);
     albedo=vec3(.245,.249,.256)*slate;
@@ -372,9 +454,9 @@ void main(){
     float joint=smoothstep(.461,.509,max(slabs.x,slabs.y));
     albedo=vec3(.538,.519,.491)*(.871+.145*noise(p.xy*2.18)-.209*joint);
   } else if(material==21){
-    float grass=.78+.25*noise(p.xy*.215)+.18*noise(p.xy*3.316);
+    float grass=.79+.3*noise(p.xy*.215)+.22*noise(p.xy*3.316);
     albedo=vec3(.235,.319,.126)*grass;
-  } else if(material>=26){
+  } else if(material>=26&&material<=31){
     albedo=memorial(p,material);
     if(n.z<-.03)n=-n;
   } else if(material==25){
@@ -387,6 +469,9 @@ void main(){
       vec3 wall=mix(vec3(.419,.462,.485),vec3(.869,.791,.713),fract(seed*17.));
       albedo=wall*(.56+.23*noise(p.xy*.13));
     }
+    if(length(p.xy)>7200.){
+      albedo*=.49+.33*seed;
+    }
     ao=.81+.187*seed;
   } else if(material==22){
     albedo=vec3(.448,.156,.093);
@@ -398,8 +483,23 @@ void main(){
     albedo=tower(p,n,material);
     if(p.z>59.68&&p.z<70.58)ao=.63+.37*smoothstep(4.43,5.5,max(abs(p.x),abs(p.y)));
   }
-  float direct=clamp(dot(n,sun),.0,1.);
-  vec3 light=vec3(.43,.562,.71)*(.68+.29*max(0.,n.z)) + vec3(1.,.77,.50)*1.26*direct*sunlight(p);
+  float exposed=sunlight(p+n*.225);
+  float direct=max(dot(n,sun),0.);
+  float upward=max(0.,n.z);
+  float visibility=skyView(p,n);
+  vec3 skyFill=mix(vec3(.465,.514,.622),vec3(.713,.752,.848),upward);
+  skyFill+=vec3(.118,.059,.034)*max(0.,n.x*.64-n.y*.74);
+  vec3 light=skyFill*visibility+amber*exposed*(.066+1.39*sqrt(direct)*(.57+.47*upward));
+  if(material==8) {
+    float fringe=pow(1.-max(0.,-dot(n,direction)),2.);
+    float through=max(0.,dot(direction,sun));
+    float scatter=through*(.45+1.24*fringe+.57*direct);
+    light+=vec3(1.62,.955,.292)*scatter*exposed;
+    light*=.83+.36*upward;
+    reflected+=vec3(.171,.082,.025)*scatter*exposed*visibility;
+  }else if(material==3||material==4||material==6||material==10) {
+    light+=vec3(.157,.112,.069)*smoothstep(8.,85.,p.z)*visibility;
+  }
   vec3 rgb=(albedo*light+reflected)*ao;
   if(material==16)rgb+=vec3(.08,.081,.089);
   if(material==9){
@@ -411,19 +511,29 @@ void main(){
   rgb=min(rgb,.8+.2*(1.-exp(-max(rgb-.80,vec3(0.))*5.)));
   float distanceToEye=length(p-eye);
   float airMass=distanceToEye/(1.+distanceToEye*.000131);
-  float haze=1.-exp(-airMass*.000244);
+  float haze=1.-exp(-airMass*.000368);
   haze-=water*.073;
-  if(material==22||material==23)haze-=.118;
+  if(material==22||material==23)haze-=.069;
+  if(material==25&&length(p.xy)>7200.)haze-=.071;
+  if(material==25&&length(p.xy)>4400.&&length(p.xy)<6000.)haze+=.069;
+
   vec2 scud=world.xy*.0035+vec2(.062,.025)*clock;
   float billows=noise(scud)+.55*noise(scud*2.92)+.29*noise(scud*9.03);
   float blanket=(.055*billows-.039)*exp(-world.z*.009);
   float edgeDistance=max(abs(p.x+12000.),abs(p.y));
   float fog=material==0?smoothstep(24300.,29900.,edgeDistance):0.;
-  vec3 backdrop=horizon(direction);
-  float sunset=pow(max(0.,dot(direction,normalize(vec3(-.885,.452,.095)))),8.);
-  vec3 air=mix(vec3(.484,.625,.757),vec3(1.02,.759,.513),sunset*.94);
-  backdrop=mix(air,backdrop,.38+.62*smoothstep(17600.,28500.,edgeDistance));
-  if(p.z>44. && material==0)haze*=1.-.31*smoothstep(44.,675.,p.z);
+  vec3 air=airLight(direction);
+  vec3 backdrop=mix(air,daylight(atan(direction.x,direction.y),max(.0,direction.z),3.),.33+.67*smoothstep(15100.,28500.,edgeDistance));
+  if(material==0){
+    float shore=smoothstep(4900.,10200.,length(p.xy))*(1.-smoothstep(18300.,30800.,length(p.xy)));
+    float coast=(1.-water)*shore;
+    backdrop-=vec3(.077,.073,.067)*coast;
+    backdrop+=vec3(.027,.033,.055)*water;
+  }
+  float beam=pow(max(0.,dot(direction,sun)),14.);
+  float scatter=beam*(1.-exp(-distanceToEye*.0029));
+  rgb+=vec3(.443,.214,.079)*scatter;
+  if(material==0)haze*=1.-.31*smoothstep(44.,675.,p.z);
   float veil=clamp(fog+blanket*smoothstep(400.,1400.,length(p.xy)),0.,1.);
   haze=mix(haze,1.,veil);
   backdrop+=vec3(.036,.032,.029)*(1.-haze)*veil*(billows-.55);

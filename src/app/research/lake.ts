@@ -1,5 +1,7 @@
+import { skyUnit } from "./daylight";
 import { link, decode } from "./program";
 import {
+  campusCamera,
   lakeOnlyDuration,
   lakeRange,
   type CampusCamera,
@@ -43,10 +45,18 @@ function compile(gl: WebGL2RenderingContext, vert: string, frag: string) {
   const basis = uniform("basis");
   const lens = uniform("lens");
   const overpass = uniform("overpass");
+  const heading = uniform("azimuth");
+  const distance = uniform("lakeRange");
+  const environment = uniform("environment");
   const time = uniform("time");
   return {
     reflection: uniform("reflection"),
-    use(seconds: number, shot: ReturnType<typeof camera>, clearing = 0) {
+    use(
+      seconds: number,
+      shot: ReturnType<typeof camera>,
+      clearing = 0,
+      view?: CampusCamera,
+    ) {
       gl.useProgram(program);
       gl.uniform2f(resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform3fv(eye, shot.eye);
@@ -54,6 +64,9 @@ function compile(gl: WebGL2RenderingContext, vert: string, frag: string) {
       gl.uniform1f(lens, shot.lens);
       gl.uniform1f(time, seconds);
       gl.uniform1f(overpass, clearing);
+      gl.uniform1f(heading, view?.azimuth ?? 0);
+      gl.uniform1f(distance, view?.range ?? 0);
+      gl.uniform1i(environment, clearing > 0 ? skyUnit : 1);
     },
     dispose() {
       gl.deleteProgram(program);
@@ -131,16 +144,22 @@ export function createLake(
   );
   let width = 0;
   let height = 0;
+  let reflectedWidth = 0;
+  let reflectedHeight = 0;
   let journey: Awaited<ReturnType<typeof createJourney>> | undefined;
   let loading: AbortController | undefined;
+  let atIsland: (() => void) | undefined;
   let routeActive = false;
   return {
     prepare() {
       if (loading || gl.isContextLost()) return;
       loading = new AbortController();
       const { signal } = loading;
+      const landed = new Promise<void>((resolve) => {
+        atIsland = resolve;
+      });
       void import("./journey")
-        .then(({ createJourney }) => createJourney(gl, signal))
+        .then(({ createJourney }) => createJourney(gl, signal, landed))
         .then((scene) => {
           if (signal.aborted) scene.dispose();
           else journey = scene;
@@ -154,6 +173,8 @@ export function createLake(
     },
     release() {
       loading?.abort();
+      atIsland?.();
+      atIsland = undefined;
       loading = undefined;
       journey?.dispose();
       journey = undefined;
@@ -170,6 +191,10 @@ export function createLake(
       sheet?: Sheet | null,
       home = 0,
     ) {
+      if (atIsland && (progress === 1 || sheet)) {
+        atIsland();
+        atIsland = undefined;
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, target);
       if (
         width !== gl.drawingBufferWidth ||
@@ -177,14 +202,16 @@ export function createLake(
       ) {
         width = gl.drawingBufferWidth;
         height = gl.drawingBufferHeight;
+        reflectedWidth = Math.ceil(width / 2);
+        reflectedHeight = Math.ceil(height / 2);
         gl.viewport(0, 0, width, height);
         gl.activeTexture(gl.TEXTURE0 + maps.length);
         gl.texImage2D(
           gl.TEXTURE_2D,
           0,
           gl.RGBA,
-          width,
-          height,
+          reflectedWidth,
+          reflectedHeight,
           0,
           gl.RGBA,
           gl.UNSIGNED_BYTE,
@@ -193,8 +220,8 @@ export function createLake(
         gl.renderbufferStorage(
           gl.RENDERBUFFER,
           gl.DEPTH_COMPONENT24,
-          width,
-          height,
+          reflectedWidth,
+          reflectedHeight,
         );
       }
       const background = (
@@ -211,9 +238,10 @@ export function createLake(
           width / height,
           lift,
           view,
-          view ? lakeRange - view.range : 0,
+          view && !home ? lakeRange - view.range : 0,
           home,
         );
+        gl.viewport(0, 0, reflectedWidth, reflectedHeight);
         if (mirror) {
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           mirror();
@@ -223,7 +251,13 @@ export function createLake(
           drawIsland(true);
         }
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        water.use(seconds, shot, view ? smooth(2.22, 2.68, phase) : 0);
+        gl.viewport(0, 0, width, height);
+        const overpass = home
+          ? 1 - smooth(2.32, 3.13, home)
+          : view
+            ? smooth(2.22, 2.69, phase)
+            : 0;
+        water.use(seconds, shot, overpass, view);
         if (opacity < 1) {
           gl.enable(gl.BLEND);
           gl.blendColor(0, 0, 0, opacity);
@@ -243,16 +277,18 @@ export function createLake(
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       const flight = routeActive ? journey : null;
       if (flight && home > 0) {
-        const water = flight.home(home, seconds);
-        if (water > 0) background(0, water);
+        const view = flight.home(home, seconds);
+        if (view) background(0, 1, view);
         glider.clear();
         return;
       }
-      if (flight && launch > 2.4 && launch <= 3.35)
+      if (flight && launch > 2.4 && launch <= 3.83)
         gl.clear(gl.DEPTH_BUFFER_BIT);
+      const view =
+        flight && launch > 0 ? campusCamera(launch, width / height) : undefined;
       const opening =
-        flight && launch > 0
-          ? flight.draw(launch, seconds, background)
+        flight && view
+          ? flight.draw(launch, seconds, view, background)
           : undefined;
       if (!flight || launch <= 0) background(0);
       const duration = flight?.duration ?? lakeOnlyDuration;
@@ -267,6 +303,7 @@ export function createLake(
           gl.canvas.clientWidth,
           gl.canvas.clientHeight,
           duration,
+          view,
           opening,
         );
       } else glider.clear();
