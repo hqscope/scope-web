@@ -26,7 +26,6 @@ const screens = [
 
 export default function LectraPreview() {
   const [active, setActive] = useState(0);
-  const screen = screens[active];
 
   return (
     <section
@@ -40,7 +39,7 @@ export default function LectraPreview() {
         selected={active}
         onSelect={setActive}
       />
-      <LectraScreen screen={screen} />
+      <LectraScreen screens={screens} active={active} />
     </section>
   );
 }

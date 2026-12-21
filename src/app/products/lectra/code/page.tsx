@@ -130,7 +130,7 @@ export default function LectraCodePage() {
           faqSchema(faqs.map(({ question, answer }) => ({ question, answer }))),
         ]}
       />
-      <LectraScreen screen={editorScreenshot} />
+      <LectraScreen screens={[editorScreenshot]} />
       <DeskSection id="features" title="Working on a project">
         <DetailsList items={features} />
       </DeskSection>
