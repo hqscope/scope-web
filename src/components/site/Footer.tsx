@@ -73,7 +73,7 @@ export default function Footer() {
               <p className="max-w-[76ch] text-[13px] leading-relaxed">
                 Formerly Canvascope. {TRADEMARK_DISCLAIMER}
               </p>
-              <PreferredSource label="Prefer Scope on Google" markedLabel="Preferred on Google" />
+              <PreferredSource />
             </div>
           </div>
         </details>

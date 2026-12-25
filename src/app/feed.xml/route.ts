@@ -13,12 +13,9 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  const latestArticle = newsroomArticles[0];
   const feedUrl = absoluteUrl("/feed.xml");
   const newsroomUrl = absoluteUrl("/newsroom");
-  const lastBuildDate = latestArticle
-    ? new Date(`${latestArticle.date}T00:00:00.000Z`).toUTCString()
-    : new Date().toUTCString();
+  const lastBuildDate = new Date(`${newsroomArticles[0].date}T00:00:00.000Z`).toUTCString();
 
   const items = newsroomArticles
     .map((article) => {

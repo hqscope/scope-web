@@ -155,16 +155,13 @@ const resources: SearchEntry[] = [
   { href: "/feed.xml", title: "Newsroom RSS feed", group: "News", keywords: "subscribe" },
   { href: "/sitemap.xml", title: "Site map", group: "Pages" },
   { href: "/llms.txt", title: "Scope for language models", group: "Pages" },
-];
-
-if (LINKEDIN_COMPANY_URL) {
-  resources.push({
+  {
     href: LINKEDIN_COMPANY_URL,
     title: "Scope on LinkedIn",
     group: "Sites",
     keywords: "social socials",
-  });
-}
+  },
+];
 
 const meshDocs: SearchEntry[] = [
   { href: mesh + "/docs", title: "Mesh documentation", group: "Docs" },

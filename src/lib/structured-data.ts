@@ -1,8 +1,12 @@
-import type { ProductEntityId } from "@/lib/compare";
-import type { NewsroomArticle } from "@/lib/newsroom";
+import {
+  comparePath,
+  productEntityId,
+  type Comparison,
+  type ProductEntityId,
+} from "@/lib/compare";
+import { articlePath, articlePlainText, type NewsroomArticle } from "@/lib/newsroom";
 import {
   CHROME_WEB_STORE_URL,
-  GITHUB_ORG_URL,
   LECTRA_APP_STORE_URL,
   LECTRA_DEFINITION,
   LECTRA_MAC_DOWNLOAD_URL,
@@ -10,16 +14,15 @@ import {
   LINKEDIN_COMPANY_URL,
   SCOPE_DEFINITION,
   SCOPE_PRODUCT_NAME,
+  SITE_URL,
   SUPPORT_EMAIL,
   getConfiguredSiteUrl,
 } from "@/lib/site";
 import { LECTRA_APP_VERSION, SCOPE_EXTENSION_VERSION } from "@/lib/siteRelease";
 
-const FALLBACK_SITE_URL = "https://www.canvascope.org";
-
 /** Absolute origin used for all structured-data URLs. */
 export function siteOrigin(): string {
-  return getConfiguredSiteUrl() ?? FALLBACK_SITE_URL;
+  return getConfiguredSiteUrl() ?? SITE_URL;
 }
 
 /** Build an absolute URL from a site-relative path. */
@@ -48,14 +51,8 @@ export function organizationSchema() {
     // plaster ground — search engines and Google's brand review see one logo.
     logo: absoluteUrl("/brand/scope-mark-plaster-2048.png"),
     email: SUPPORT_EMAIL,
-    // Every public profile that corroborates the entity. Nulls are profiles
-    // that do not exist yet (see src/lib/site.ts).
-    sameAs: [
-      CHROME_WEB_STORE_URL,
-      LECTRA_APP_STORE_URL,
-      LINKEDIN_COMPANY_URL,
-      GITHUB_ORG_URL,
-    ].filter((url): url is string => typeof url === "string"),
+    // Every public profile that corroborates the entity.
+    sameAs: [CHROME_WEB_STORE_URL, LECTRA_APP_STORE_URL, LINKEDIN_COMPANY_URL],
   };
 }
 
@@ -113,16 +110,6 @@ export function faqSchema(entries: FaqEntry[]) {
       },
     })),
   };
-}
-
-function newsroomArticlePath(article: Pick<NewsroomArticle, "slug">): string {
-  return `/newsroom/${article.slug}`;
-}
-
-function newsroomArticlePlainText(article: NewsroomArticle): string {
-  return article.body
-    .flatMap((block) => (block.type === "paragraph" ? [block.text] : block.items))
-    .join(" ");
 }
 
 export function canvascopeSoftwareSchema() {
@@ -223,16 +210,11 @@ export function lectraSoftwareSchema() {
 }
 
 /**
- * WebPage node for a product feature subpage. References the product entity
- * by @id so every page describes one application — never a second
- * SoftwareApplication node with drifting facts.
+ * WebPage node for a Lectra feature subpage (/products/lectra/*). References
+ * the product entity by @id so every page describes one application — never a
+ * second SoftwareApplication node with drifting facts.
  */
-export function productFeaturePageSchema(
-  name: string,
-  path: string,
-  description: string,
-  aboutId: ProductEntityId,
-) {
+export function lectraFeaturePageSchema(name: string, path: string, description: string) {
   const origin = siteOrigin();
 
   return {
@@ -244,18 +226,9 @@ export function productFeaturePageSchema(
     description,
     inLanguage: "en",
     isPartOf: { "@id": `${origin}/#website` },
-    about: { "@id": `${origin}/${aboutId}` },
+    about: { "@id": `${origin}/#lectra-ipad` },
     publisher: { "@id": `${origin}/#organization` },
   };
-}
-
-/** Lectra feature subpages (/products/lectra/*). */
-export function lectraFeaturePageSchema(
-  name: string,
-  path: string,
-  description: string,
-) {
-  return productFeaturePageSchema(name, path, description, "#lectra-ipad");
 }
 
 export function howToSchema(
@@ -283,7 +256,7 @@ export function howToSchema(
  * Article node for an evergreen /compare page. Deliberately not BlogPosting —
  * comparisons are versioned reference pages, not dated newsroom posts.
  */
-export function comparisonArticleSchema(
+function comparisonArticleSchema(
   headline: string,
   path: string,
   description: string,
@@ -308,6 +281,27 @@ export function comparisonArticleSchema(
     author: { "@id": `${origin}/#organization` },
     publisher: { "@id": `${origin}/#organization` },
   };
+}
+
+/** The breadcrumb and Article nodes every /compare page opens with. */
+export function comparisonSchemas(comparison: Comparison) {
+  const path = comparePath(comparison);
+
+  return [
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Compare", path: "/compare" },
+      { name: comparison.title, path },
+    ]),
+    comparisonArticleSchema(
+      comparison.title,
+      path,
+      comparison.description,
+      comparison.datePublished,
+      comparison.dateModified,
+      productEntityId[comparison.product],
+    ),
+  ];
 }
 
 /**
@@ -424,28 +418,9 @@ export function agentWorkspaceSoftwareSchema() {
   };
 }
 
-export function videoObjectSchema(
-  name: string,
-  description: string,
-  thumbnailUrl: string,
-  uploadDate: string,
-  contentUrl: string,
-) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    name,
-    description,
-    thumbnailUrl: absoluteUrl(thumbnailUrl),
-    uploadDate,
-    contentUrl: absoluteUrl(contentUrl),
-  };
-}
-
-
 export function articleSchema(article: NewsroomArticle) {
   const origin = siteOrigin();
-  const path = newsroomArticlePath(article);
+  const path = articlePath(article);
 
   return {
     "@context": "https://schema.org",
@@ -462,7 +437,7 @@ export function articleSchema(article: NewsroomArticle) {
     mainEntityOfPage: absoluteUrl(path),
     // The per-article card rendered by src/app/newsroom/[slug]/opengraph-image.tsx.
     image: absoluteUrl(`${path}/opengraph-image`),
-    articleBody: newsroomArticlePlainText(article),
+    articleBody: articlePlainText(article),
     isPartOf: {
       "@type": "Blog",
       "@id": `${origin}/newsroom#blog`,
@@ -487,10 +462,10 @@ export function newsroomCollectionSchema(articles: NewsroomArticle[]) {
     publisher: { "@id": `${origin}/#organization` },
     blogPost: articles.slice(0, 12).map((article) => ({
       "@type": "BlogPosting",
-      "@id": `${absoluteUrl(newsroomArticlePath(article))}#article`,
+      "@id": `${absoluteUrl(articlePath(article))}#article`,
       headline: article.title,
       datePublished: article.date,
-      url: absoluteUrl(newsroomArticlePath(article)),
+      url: absoluteUrl(articlePath(article)),
     })),
   };
 }

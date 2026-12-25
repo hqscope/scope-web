@@ -26,7 +26,6 @@ export const metadata = publicPageMetadata({
   ],
 });
 
-/* Where the other apps win, each one taken from its comparison page. */
 export default function ComparePage() {
   const scopeComparisons = comparisonsFor("scope");
   const lectraComparisons = comparisonsFor("lectra");

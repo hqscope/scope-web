@@ -3,21 +3,6 @@
 // and route handlers only.
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
-// Human-readable names and, more importantly, what each product's number
-// actually means. These are not all the same kind of measurement and the
-// dashboard says so rather than quietly adding them up.
-export const ACTIVITY_PRODUCTS: Record<string, { label: string; note?: string }> = {
-  scope_extension: { label: "Scope extension" },
-  lectra_ios: { label: "Lectra (iPad/iPhone)" },
-  lectra_mac: {
-    label: "Lectra for Mac",
-    note: "Counts hosts online, not people interacting — the Mac app is a background receiver.",
-  },
-  lectra_receiver_ext: { label: "Lectra Receiver extension" },
-  polya: { label: "Polya" },
-  scope_web: { label: "Scope web app", note: "Not instrumented yet." },
-};
-
 export interface ActivityWindows {
   live: number;
   hourly: number;
@@ -119,12 +104,4 @@ export async function getActivitySnapshot(days = 30): Promise<ActivitySnapshot> 
     generatedAt: new Date().toISOString(),
     error: null,
   };
-}
-
-export function productLabel(product: string): string {
-  return ACTIVITY_PRODUCTS[product]?.label ?? product;
-}
-
-export function productNote(product: string): string | undefined {
-  return ACTIVITY_PRODUCTS[product]?.note;
 }

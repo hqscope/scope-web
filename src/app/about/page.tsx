@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DeskPage, DeskSection } from "@/components/desk/DeskPage";
 import mark from "@/components/desk/scope.webp";
 import { publicPageMetadata } from "@/lib/seo";
-import { products, site } from "@/lib/site";
+import { LINKEDIN_COMPANY_URL, SUPPORT_EMAIL, products } from "@/lib/site";
 
 export const metadata = publicPageMetadata({
   title: "About Scope",
@@ -21,14 +21,12 @@ export default function AboutPage() {
       description="Scope makes free software for students. Noel Sason started it at UC Berkeley, where it went by Canvascope until 2026."
       actions={
         <>
-          <a className="link" href={`mailto:${site.supportEmail}`}>
+          <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>
             Email us
           </a>
-          {site.linkedinUrl && (
-            <a className="link" href={site.linkedinUrl}>
-              LinkedIn
-            </a>
-          )}
+          <a className="link" href={LINKEDIN_COMPANY_URL}>
+            LinkedIn
+          </a>
         </>
       }
     >
@@ -86,7 +84,7 @@ export default function AboutPage() {
             . If you teach a class and want to try Scope with your students,{" "}
             <a
               className="link"
-              href={`mailto:${site.supportEmail}?subject=Scope%20for%20my%20course`}
+              href={`mailto:${SUPPORT_EMAIL}?subject=Scope%20for%20my%20course`}
             >
               tell us about your course
             </a>

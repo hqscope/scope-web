@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { comparePath, type Comparison } from "@/lib/compare";
+
 type PublicPageMetadataInput = {
   /** Page title. Runs through the root "%s | Scope" template unless `absoluteTitle`. */
   title: string;
@@ -90,4 +92,17 @@ export function publicPageMetadata(input: PublicPageMetadataInput): Metadata {
       images: [image],
     },
   };
+}
+
+/** Metadata for a /compare page, read from its registry entry. */
+export function comparisonMetadata(comparison: Comparison): Metadata {
+  return publicPageMetadata({
+    title: comparison.title,
+    description: comparison.description,
+    path: comparePath(comparison),
+    type: "article",
+    keywords: comparison.keywords,
+    publishedTime: comparison.datePublished,
+    modifiedTime: comparison.dateModified,
+  });
 }

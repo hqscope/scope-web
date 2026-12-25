@@ -1,5 +1,3 @@
-import type { CompareProduct } from "@/lib/compare";
-
 /**
  * The registry of /guides pages — evergreen how-tos, as opposed to the dated
  * newsroom. Same role as src/lib/compare.ts: one entry feeds the hub, the
@@ -7,7 +5,6 @@ import type { CompareProduct } from "@/lib/compare";
  */
 export type Guide = {
   slug: string;
-  product: CompareProduct;
   title: string;
   absoluteTitle?: boolean;
   copy: string;
@@ -20,7 +17,6 @@ export type Guide = {
 export const guides: readonly Guide[] = [
   {
     slug: "how-to-search-canvas",
-    product: "scope",
     title: "How to Search Canvas: Every Course, Every File (2026)",
     copy: "Canvas search works one course at a time, and many schools leave it switched off. Here is every way to find a file, page, or old assignment across all your courses.",
     description:
@@ -38,7 +34,6 @@ export const guides: readonly Guide[] = [
   },
   {
     slug: "canvas-extension-safety",
-    product: "scope",
     title: "Are Canvas Chrome Extensions Safe? A 2026 Checklist",
     copy: "After the 2026 Canvas data breach, here is what a browser extension can see, what to check before you install one, and what Scope does and doesn't do.",
     description:
@@ -55,7 +50,6 @@ export const guides: readonly Guide[] = [
   },
   {
     slug: "annotate-lecture-slides-on-ipad",
-    product: "lectra",
     title: "Annotate Canvas Lecture Slides on iPad: Apple Pencil Guide (2026)",
     absoluteTitle: true,
     copy: "Get a lecture PDF from Canvas onto your iPad and mark it up with Apple Pencil, by the share-sheet route or the one-tap route.",
@@ -86,8 +80,4 @@ export function getGuide(slug: string): Guide {
   }
 
   return match;
-}
-
-export function guidesFor(product: CompareProduct): Guide[] {
-  return guides.filter((item) => item.product === product);
 }

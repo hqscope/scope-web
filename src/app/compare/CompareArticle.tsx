@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
+import { buttonClasses } from "@/components/buttons";
 import ruler from "@/components/desk/ruler.webp";
+import StoreLink from "@/components/seo/StoreLink";
 import ArticleShell from "@/components/site/ArticleShell";
 import PageHead from "@/components/site/PageHead";
 import PageShell from "@/components/site/PageShell";
@@ -8,7 +10,7 @@ import RelatedLinks, { ArticleClosing, type RelatedLink } from "@/components/sit
 import type { HeaderCta } from "@/components/site/nav";
 import { comparePath, comparisonsFor } from "@/lib/compare";
 import { getGuide, guidePath } from "@/lib/guides";
-import { LECTRA_APP_STORE_CAMPAIGN_URL } from "@/lib/site";
+import { LECTRA_APP_STORE_URL } from "@/lib/site";
 
 export type ArticleSection = {
   id: string;
@@ -22,9 +24,22 @@ export type ArticleSection = {
 /** Header call to action for the Lectra Notes comparisons. */
 export const lectraCta: HeaderCta = {
   label: "Get Lectra Notes",
-  href: LECTRA_APP_STORE_CAMPAIGN_URL,
+  href: LECTRA_APP_STORE_URL,
   store: "app-store",
 };
+
+/** The App Store button on the Lectra Notes comparisons. */
+export function LectraStoreButton({ children }: { children: ReactNode }) {
+  return (
+    <StoreLink
+      store="app-store"
+      href={LECTRA_APP_STORE_URL}
+      className={buttonClasses("primary", "lg")}
+    >
+      {children}
+    </StoreLink>
+  );
+}
 
 /** The other Lectra Notes comparisons, plus the iPad annotation guide. */
 export function lectraRelatedLinks(slug: string): RelatedLink[] {
@@ -118,20 +133,14 @@ export default function CompareArticle({
   );
 }
 
-/** Where each side wins, in two columns. `ours` is the index of our column. */
-export function WinsGrid({
-  columns,
-  ours,
-}: {
-  columns: { title: string; items: ReactNode[] }[];
-  ours: number;
-}) {
+/** Where each side wins, in two columns. Ours is the second. */
+export function WinsGrid({ columns }: { columns: { title: string; items: ReactNode[] }[] }) {
   return (
     <div className="my-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
       {columns.map((column, index) => (
         <div
           key={column.title}
-          className={index === ours ? "border-t-2 border-ink pt-5" : "border-t border-line pt-5"}
+          className={index === 1 ? "border-t-2 border-ink pt-5" : "border-t border-line pt-5"}
         >
           <h3 className="mt-0 text-[19px]">{column.title}</h3>
           <ul className="mb-0 text-[16px] leading-[1.6]">
@@ -205,7 +214,6 @@ export function FactList({ facts }: { facts: Fact[] }) {
 }
 
 export type Pick = {
-  id?: string;
   name: string;
   /** A short line under the name. */
   role?: ReactNode;
@@ -218,7 +226,7 @@ export function PickList({ picks }: { picks: Pick[] }) {
   return (
     <div className="my-8 space-y-12">
       {picks.map((pick) => (
-        <article key={pick.name} id={pick.id} className="border-t border-line pt-7">
+        <article key={pick.name} className="border-t border-line pt-7">
           <h3 className="mb-0 mt-0 text-[clamp(1.35rem,2.4vw,1.6rem)] leading-[1.15] tracking-[-0.025em]">
             {pick.name}
           </h3>

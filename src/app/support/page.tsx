@@ -124,7 +124,6 @@ export default function SupportPage() {
             details.
           </p>
           <a
-            id="closing-title"
             className="link inline-flex min-h-11 items-center"
             href={mailtoHref}
           >

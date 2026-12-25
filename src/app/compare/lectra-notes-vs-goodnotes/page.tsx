@@ -5,32 +5,27 @@ import ComparisonTable from "@/components/site/ComparisonTable";
 import FaqList from "@/components/site/FaqList";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import JsonLd from "@/components/seo/JsonLd";
-import StoreLink from "@/components/seo/StoreLink";
-import { comparePath, getComparison } from "@/lib/compare";
-import { publicPageMetadata } from "@/lib/seo";
-import { LECTRA_APP_STORE_CAMPAIGN_URL, LECTRA_DEFINITION } from "@/lib/site";
+import { getComparison } from "@/lib/compare";
+import { comparisonMetadata } from "@/lib/seo";
+import { LECTRA_DEFINITION } from "@/lib/site";
 import {
-  breadcrumbSchema,
-  comparisonArticleSchema,
+  comparisonSchemas,
   competitorAppNode,
   faqSchema,
   type FaqEntry,
 } from "@/lib/structured-data";
 
-import CompareArticle, { lectraCta, lectraRelatedLinks, Pen, WinsGrid } from "../CompareArticle";
+import CompareArticle, {
+  lectraCta,
+  lectraRelatedLinks,
+  LectraStoreButton,
+  Pen,
+  WinsGrid,
+} from "../CompareArticle";
 
 const comparison = getComparison("lectra-notes-vs-goodnotes");
 
-export const metadata = publicPageMetadata({
-  title: comparison.title,
-  absoluteTitle: comparison.absoluteTitle,
-  description: comparison.description,
-  path: comparePath(comparison),
-  keywords: comparison.keywords,
-  type: "article",
-  publishedTime: comparison.datePublished,
-  modifiedTime: comparison.dateModified,
-});
+export const metadata = comparisonMetadata(comparison);
 
 const faqs: FaqEntry[] = [
   {
@@ -65,19 +60,7 @@ export default function LectraVsGoodnotesPage() {
     <>
       <JsonLd
         data={[
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Compare", path: "/compare" },
-            { name: comparison.title, path: comparePath(comparison) },
-          ]),
-          comparisonArticleSchema(
-            comparison.title,
-            comparePath(comparison),
-            comparison.description,
-            comparison.datePublished,
-            comparison.dateModified,
-            "#lectra-ipad",
-          ),
+          ...comparisonSchemas(comparison),
           competitorAppNode("Goodnotes", "https://www.goodnotes.com"),
           faqSchema(faqs),
         ]}
@@ -104,13 +87,7 @@ export default function LectraVsGoodnotesPage() {
         }
         actions={
           <>
-            <StoreLink
-              store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
-              className={buttonClasses("primary", "lg")}
-            >
-              Get Lectra Notes for free
-            </StoreLink>
+            <LectraStoreButton>Get Lectra Notes for free</LectraStoreButton>
             <a href="#table" className={buttonClasses("secondary", "lg")}>
               See the comparison
             </a>
@@ -200,7 +177,6 @@ export default function LectraVsGoodnotesPage() {
             outline: "Where each one wins",
             content: (
               <WinsGrid
-                ours={1}
                 columns={[
                   {
                     title: "Where Goodnotes wins",
@@ -262,13 +238,7 @@ export default function LectraVsGoodnotesPage() {
             </p>
           ),
           actions: (
-            <StoreLink
-              store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
-              className={buttonClasses("primary", "lg")}
-            >
-              Lectra Notes on the App Store
-            </StoreLink>
+            <LectraStoreButton>Lectra Notes on the App Store</LectraStoreButton>
           ),
         }}
       />

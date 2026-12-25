@@ -9,29 +9,6 @@ import SiteSearch from "./SiteSearch";
 import { ChevronIcon } from "./Icons";
 import { appLinks, headerLinks, type HeaderCta, type NavSection } from "./nav";
 
-function HeaderAction({ cta }: { cta: HeaderCta }) {
-  const style =
-    "inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-soft";
-
-  if (cta.store) {
-    return (
-      <StoreLink store={cta.store} href={cta.href} className={style}>
-        {cta.label}
-      </StoreLink>
-    );
-  }
-
-  return cta.href.startsWith("/") && !cta.href.startsWith("/downloads/") ? (
-    <Link href={cta.href} className={style}>
-      {cta.label}
-    </Link>
-  ) : (
-    <a href={cta.href} className={style}>
-      {cta.label}
-    </a>
-  );
-}
-
 export default function Header({ active, cta }: { active: NavSection; cta?: HeaderCta }) {
   const menu = useRef<HTMLDetailsElement>(null);
 
@@ -118,7 +95,13 @@ export default function Header({ active, cta }: { active: NavSection; cta?: Head
           )}
           {cta && (
             <div className="max-md:order-first max-[450px]:hidden">
-              <HeaderAction cta={cta} />
+              <StoreLink
+                store={cta.store}
+                href={cta.href}
+                className="inline-flex min-h-9 items-center rounded-full bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-ink-soft"
+              >
+                {cta.label}
+              </StoreLink>
             </div>
           )}
         </nav>

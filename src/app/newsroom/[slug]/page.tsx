@@ -155,23 +155,21 @@ export default async function NewsroomArticlePage({ params }: NewsroomArticlePag
           <Link className="link text-[15px]" href="/newsroom">
             Back to the newsroom
           </Link>
-          <PreferredSource label="Prefer Scope on Google" markedLabel="Preferred on Google" />
+          <PreferredSource />
         </footer>
       </article>
-      {surfacedRelatedArticles.length > 0 && (
-        <section
-          aria-labelledby="post-more-title"
-          className="mx-auto max-w-[980px] px-5 pt-8 pb-20 sm:px-10"
-        >
-          <h2 id="post-more-title" className="mb-4 text-[26px] font-[550] tracking-[-0.04em]">
-            {relatedArticles.length > 0 ? `More in ${article.category}` : "More from the newsroom"}
-          </h2>
-          <NewsList articles={surfacedRelatedArticles} />
-          <a href="/feed.xml" className="link mt-6 inline-block text-[15px]">
-            Subscribe by RSS
-          </a>
-        </section>
-      )}
+      <section
+        aria-labelledby="post-more-title"
+        className="mx-auto max-w-[980px] px-5 pt-8 pb-20 sm:px-10"
+      >
+        <h2 id="post-more-title" className="mb-4 text-[26px] font-[550] tracking-[-0.04em]">
+          {relatedArticles.length > 0 ? `More in ${article.category}` : "More from the newsroom"}
+        </h2>
+        <NewsList articles={surfacedRelatedArticles} />
+        <a href="/feed.xml" className="link mt-6 inline-block text-[15px]">
+          Subscribe by RSS
+        </a>
+      </section>
     </PageShell>
   );
 }

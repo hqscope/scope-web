@@ -11,17 +11,9 @@ export const LECTRA_APP_STORE_URL =
 // not on a page that only re-offers the Chrome extension.
 export const POLYA_LOGIN_URL = "https://askpolya.com/login";
 
-// App Store Connect campaign link for install attribution
-// (`?pt=<providerId>&ct=<campaign>&mt=8`). Until one is created it is the
-// plain listing URL, so links never break while the campaign is unset.
-export const LECTRA_APP_STORE_CAMPAIGN_URL = LECTRA_APP_STORE_URL;
-
-// Public profiles that corroborate the company entity for search engines and
-// answer engines (Organization.sameAs). Leave null until the profile exists;
-// nulls are filtered out of the schema.
-export const LINKEDIN_COMPANY_URL: string | null =
-  "https://www.linkedin.com/company/hqscope/";
-export const GITHUB_ORG_URL: string | null = null;
+// Public profile that corroborates the company entity for search engines and
+// answer engines (Organization.sameAs).
+export const LINKEDIN_COMPANY_URL = "https://www.linkedin.com/company/hqscope/";
 
 /**
  * Product names as they appear on first mention everywhere: titles, ledes,
@@ -69,11 +61,6 @@ export const SUPPORT_EMAIL = "canvascopeextension@gmail.com";
 // this address into Claude, ChatGPT, or Claude Code; /mcp on this site
 // explains it.
 export const SCOPE_CONNECTOR_URL = "https://mcp.canvascope.org/mcp";
-
-// Whether the connector offers Google (Calendar, Drive, Docs, ...). It does
-// only once its Google OAuth client is configured, so the page doesn't
-// promise it before then. Flip with the GOOGLE_CLIENT_ID deploy.
-export const SCOPE_CONNECTOR_GOOGLE_LIVE = true;
 
 // Any origin works as a parsing base; only whether the result stays on it matters.
 const NEXT_PATH_PARSE_BASE = "https://next-path.invalid";
@@ -165,29 +152,16 @@ export const GOOGLE_PREFERRED_SOURCE_URL =
 export const SITE_URL = "https://www.canvascope.org";
 export const DOCS_URL = "https://docs.canvascope.org";
 
-export const site = {
-  name: "Scope",
-  url: SITE_URL,
-  tagline: "The LMS where students actually do the work.",
-  description:
-    "Scope is a free Chrome extension, iPad app, and course tutor for Canvas and Brightspace students. Search every course, mark up readings with Apple Pencil, and get help that starts with a hint.",
-  supportEmail: SUPPORT_EMAIL,
-  docsUrl: DOCS_URL,
-  linkedinUrl: LINKEDIN_COMPANY_URL,
-} as const;
-
 export const products = {
   extension: {
     name: SCOPE_PRODUCT_NAME,
     href: "/products/extension",
     storeUrl: CHROME_WEB_STORE_URL,
-    definition: SCOPE_DEFINITION,
   },
   lectra: {
     name: LECTRA_PRODUCT_NAME,
     href: "/products/lectra",
-    storeUrl: LECTRA_APP_STORE_CAMPAIGN_URL,
-    definition: LECTRA_DEFINITION,
+    storeUrl: LECTRA_APP_STORE_URL,
   },
   polya: {
     name: "Polya",

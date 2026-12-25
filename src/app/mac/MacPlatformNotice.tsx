@@ -2,15 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 
-let cachedIsMac: boolean | undefined;
-
 function readIsMac(): boolean {
-  if (cachedIsMac === undefined) {
-    const ua = `${navigator.userAgent} ${navigator.platform}`;
-    // Treat Mac (but not iPhone/iPad) as the "you're on the right device" case.
-    cachedIsMac = /Mac/i.test(ua) && !/iPhone|iPad|iPod/i.test(ua);
-  }
-  return cachedIsMac;
+  const ua = `${navigator.userAgent} ${navigator.platform}`;
+  // Treat Mac (but not iPhone/iPad) as the "you're on the right device" case.
+  return /Mac/i.test(ua) && !/iPhone|iPad|iPod/i.test(ua);
 }
 
 const emptySubscribe = () => () => {};

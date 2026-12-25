@@ -6,13 +6,12 @@ import ComparisonTable from "@/components/site/ComparisonTable";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import JsonLd from "@/components/seo/JsonLd";
 import StoreLink from "@/components/seo/StoreLink";
-import { comparePath, getComparison, productEntityId } from "@/lib/compare";
-import { publicPageMetadata } from "@/lib/seo";
+import { getComparison } from "@/lib/compare";
+import { comparisonMetadata } from "@/lib/seo";
 import { CHROME_WEB_STORE_URL, SCOPE_DEFINITION } from "@/lib/site";
 import { SCOPE_EXTENSION_VERSION } from "@/lib/siteRelease";
 import {
-  breadcrumbSchema,
-  comparisonArticleSchema,
+  comparisonSchemas,
   competitorAppNode,
 } from "@/lib/structured-data";
 import { LIVE_USERS } from "@/lib/usage";
@@ -20,7 +19,6 @@ import { LIVE_USERS } from "@/lib/usage";
 import CompareArticle, { Pen, WinsGrid } from "../CompareArticle";
 
 const comparison = getComparison("scope-vs-bettercampus");
-const path = comparePath(comparison);
 
 /*
  * BetterCampus facts were read on September 1, 2026 from:
@@ -42,16 +40,7 @@ const path = comparePath(comparison);
  */
 const BETTERCAMPUS_URL = "https://bettercampus.com";
 
-export const metadata = publicPageMetadata({
-  title: comparison.title,
-  absoluteTitle: comparison.absoluteTitle,
-  description: comparison.description,
-  path,
-  type: "article",
-  keywords: comparison.keywords,
-  publishedTime: comparison.datePublished,
-  modifiedTime: comparison.dateModified,
-});
+export const metadata = comparisonMetadata(comparison);
 
 const faqs: FaqItem[] = [
   {
@@ -86,19 +75,7 @@ export default function ScopeVsBetterCampusPage() {
     <>
       <JsonLd
         data={[
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Compare", path: "/compare" },
-            { name: comparison.title, path },
-          ]),
-          comparisonArticleSchema(
-            comparison.title,
-            path,
-            comparison.description,
-            comparison.datePublished,
-            comparison.dateModified,
-            productEntityId[comparison.product],
-          ),
+          ...comparisonSchemas(comparison),
           competitorAppNode("BetterCampus", BETTERCAMPUS_URL),
         ]}
       />
@@ -279,7 +256,6 @@ export default function ScopeVsBetterCampusPage() {
             outline: "Where each one wins",
             content: (
               <WinsGrid
-                ours={1}
                 columns={[
                   {
                     title: "Where BetterCampus wins",

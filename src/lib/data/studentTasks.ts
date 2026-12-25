@@ -27,16 +27,6 @@ export interface StudentTaskSaveInput {
   sourceApp?: string;
 }
 
-export interface StudentTaskUpdateInput {
-  title?: string;
-  notes?: string | null;
-  dueAt?: string | null;
-  status?: StudentTaskStatus;
-  repeatDaily?: boolean;
-  rawText?: string | null;
-  sourceApp?: string;
-}
-
 function normalizeStudentTask(row: StudentTaskRow): StudentTask {
   return {
     id: row.id,
@@ -166,82 +156,6 @@ export async function createStudentTask(
     task: normalizeStudentTask(data as unknown as StudentTaskRow),
     error: null,
   };
-}
-
-export async function updateStudentTask(
-  supabase: SupabaseClient,
-  userId: string,
-  taskId: string,
-  input: StudentTaskUpdateInput,
-): Promise<{ task: StudentTask | null; error: string | null }> {
-  const payload: Record<string, unknown> = {};
-
-  if (typeof input.title === "string") {
-    const title = cleanTitle(input.title);
-    if (!title) {
-      return { task: null, error: "Task title is required." };
-    }
-    payload.title = title;
-  }
-
-  if (input.notes !== undefined) {
-    payload.notes = cleanText(input.notes, 2000);
-  }
-
-  if (input.dueAt !== undefined) {
-    payload.due_at = normalizeDueAt(input.dueAt);
-  }
-
-  if (input.status) {
-    payload.status = input.status;
-  }
-
-  if (typeof input.repeatDaily === "boolean") {
-    payload.repeat_daily = input.repeatDaily;
-  }
-
-  if (input.rawText !== undefined) {
-    payload.raw_text = cleanText(input.rawText, 2000);
-  }
-
-  if (input.sourceApp !== undefined) {
-    payload.source_app = cleanText(input.sourceApp, 120) ?? "canvascope-web";
-  }
-
-  const { data, error } = await supabase
-    .from("student_tasks")
-    .update(payload)
-    .eq("id", taskId)
-    .eq("user_id", userId)
-    .select(baseSelect())
-    .maybeSingle();
-
-  if (error) {
-    return { task: null, error: error.message };
-  }
-
-  if (!data) {
-    return { task: null, error: "Task not found." };
-  }
-
-  return {
-    task: normalizeStudentTask(data as unknown as StudentTaskRow),
-    error: null,
-  };
-}
-
-export async function deleteStudentTask(
-  supabase: SupabaseClient,
-  userId: string,
-  taskId: string,
-): Promise<{ error: string | null }> {
-  const { error } = await supabase
-    .from("student_tasks")
-    .delete()
-    .eq("id", taskId)
-    .eq("user_id", userId);
-
-  return { error: error?.message ?? null };
 }
 
 function getAdminClient() {

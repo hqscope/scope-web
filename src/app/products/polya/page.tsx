@@ -11,7 +11,7 @@ import {
 } from "@/components/desk/DeskPage";
 import problem from "@/components/desk/problem.webp";
 import { publicPageMetadata } from "@/lib/seo";
-import { products, site } from "@/lib/site";
+import { DOCS_URL, products } from "@/lib/site";
 import { breadcrumbSchema, faqSchema, type FaqEntry } from "@/lib/structured-data";
 
 import StudyModes from "./StudyModes";
@@ -99,8 +99,8 @@ export default function PolyaPage() {
       description="An AI tutor that reads along with you. Ask about a slide, get a hint on a problem, or practice for an exam."
       actions={
         <>
-          <PolyaButton variant="primary" />
-          <GuideLink href={`${site.docsUrl}/polya/overview`} />
+          <PolyaButton />
+          <GuideLink href={`${DOCS_URL}/polya/overview`} />
         </>
       }
     >

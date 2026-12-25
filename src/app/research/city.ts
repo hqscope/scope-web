@@ -79,14 +79,13 @@ function acquireMaterials(gl: WebGL2RenderingContext, image: Surface) {
 export async function createCity(
   gl: WebGL2RenderingContext,
   signal: AbortSignal,
-  geometry: CityGeometry,
+  mesh: CityGeometry,
   rock: Surface,
   materials: Surface,
   blocks: number[],
 ) {
   const program = await linkInBackground(gl, cityVertex, cityFragment, signal);
   const streets = neighborhood(gl, blocks);
-  const { mesh } = geometry;
   const vao = gl.createVertexArray(),
     buffer = gl.createBuffer(),
     elements = gl.createBuffer();

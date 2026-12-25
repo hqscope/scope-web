@@ -5,13 +5,11 @@ import ComparisonTable from "@/components/site/ComparisonTable";
 import FaqList from "@/components/site/FaqList";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import JsonLd from "@/components/seo/JsonLd";
-import StoreLink from "@/components/seo/StoreLink";
-import { comparePath, getComparison } from "@/lib/compare";
-import { publicPageMetadata } from "@/lib/seo";
-import { LECTRA_APP_STORE_CAMPAIGN_URL, LECTRA_DEFINITION } from "@/lib/site";
+import { getComparison } from "@/lib/compare";
+import { comparisonMetadata } from "@/lib/seo";
+import { LECTRA_DEFINITION } from "@/lib/site";
 import {
-  breadcrumbSchema,
-  comparisonArticleSchema,
+  comparisonSchemas,
   competitorAppNode,
   faqSchema,
   type FaqEntry,
@@ -20,6 +18,7 @@ import {
 import CompareArticle, {
   lectraCta,
   lectraRelatedLinks,
+  LectraStoreButton,
   Pen,
   Verdict,
   VerdictGrid,
@@ -28,16 +27,7 @@ import CompareArticle, {
 
 const comparison = getComparison("ipad-python-notebook-apps");
 
-export const metadata = publicPageMetadata({
-  title: comparison.title,
-  absoluteTitle: comparison.absoluteTitle,
-  description: comparison.description,
-  path: comparePath(comparison),
-  keywords: comparison.keywords,
-  type: "article",
-  publishedTime: comparison.datePublished,
-  modifiedTime: comparison.dateModified,
-});
+export const metadata = comparisonMetadata(comparison);
 
 const faqs: FaqEntry[] = [
   {
@@ -67,19 +57,7 @@ export default function IpadPythonAppsPage() {
     <>
       <JsonLd
         data={[
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Compare", path: "/compare" },
-            { name: comparison.title, path: comparePath(comparison) },
-          ]),
-          comparisonArticleSchema(
-            comparison.title,
-            comparePath(comparison),
-            comparison.description,
-            comparison.datePublished,
-            comparison.dateModified,
-            "#lectra-ipad",
-          ),
+          ...comparisonSchemas(comparison),
           competitorAppNode("Juno", "https://juno.sh"),
           competitorAppNode("Carnets", "https://github.com/holzschu/Carnets"),
           competitorAppNode("Pythonista 3", "https://omz-software.com/pythonista/"),
@@ -107,13 +85,7 @@ export default function IpadPythonAppsPage() {
         }
         actions={
           <>
-            <StoreLink
-              store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
-              className={buttonClasses("primary", "lg")}
-            >
-              Get Lectra Notes for free
-            </StoreLink>
+            <LectraStoreButton>Get Lectra Notes for free</LectraStoreButton>
             <a href="#table" className={buttonClasses("secondary", "lg")}>
               See the comparison
             </a>
@@ -266,13 +238,7 @@ export default function IpadPythonAppsPage() {
             </p>
           ),
           actions: (
-            <StoreLink
-              store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
-              className={buttonClasses("primary", "lg")}
-            >
-              Lectra Notes on the App Store
-            </StoreLink>
+            <LectraStoreButton>Lectra Notes on the App Store</LectraStoreButton>
           ),
         }}
       />

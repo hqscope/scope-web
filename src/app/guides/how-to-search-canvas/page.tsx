@@ -10,6 +10,7 @@ import MethodologyNote from "@/components/site/MethodologyNote";
 import PageShell from "@/components/site/PageShell";
 import RelatedLinks, { ArticleClosing } from "@/components/site/RelatedLinks";
 import { getGuide, guidePath } from "@/lib/guides";
+import { formatArticleDate } from "@/lib/newsroom";
 import { publicPageMetadata } from "@/lib/seo";
 import {
   CHROME_WEB_STORE_URL,
@@ -52,10 +53,7 @@ const path = guidePath(guide);
 const CHECKED_ON = "September 1, 2026";
 
 /** VERIFIED_ON ("2026-08-27") in the long form this site writes dates in. */
-const LIVE_USERS_CHECKED_ON = new Date(`${VERIFIED_ON}T00:00:00Z`).toLocaleDateString(
-  "en-US",
-  { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" },
-);
+const LIVE_USERS_CHECKED_ON = formatArticleDate(VERIFIED_ON);
 
 export const metadata = publicPageMetadata({
   title: guide.title,

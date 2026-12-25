@@ -15,9 +15,3 @@ export const LECTRA_APP_VERSION = "9.0";
 
 /** The day both versions above were last confirmed against the listings. */
 export const STORE_FACTS_VERIFIED_ON = "2026-09-17";
-
-export const RELEASE_VERSION = `v${SCOPE_EXTENSION_VERSION}`;
-export const RELEASE_LABEL = "Current Release";
-
-export const RELEASE_BADGE_TEXT = `${RELEASE_VERSION} - ${RELEASE_LABEL}`;
-export const RELEASE_PRODUCT_HEADING = `Scope ${RELEASE_VERSION}.`;

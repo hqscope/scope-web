@@ -18,9 +18,8 @@ export const productEntityId: Record<CompareProduct, ProductEntityId> = {
 export type Comparison = {
   slug: string;
   product: CompareProduct;
-  /** Page title; runs through the "%s | Scope" template unless `absoluteTitle`. */
+  /** Page title; runs through the "%s | Scope" template. */
   title: string;
-  absoluteTitle?: boolean;
   /** One-line hub card copy. */
   copy: string;
   /** Meta description and Article.description. */

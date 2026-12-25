@@ -3,14 +3,12 @@ import ComparisonTable from "@/components/site/ComparisonTable";
 import FaqList from "@/components/site/FaqList";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import JsonLd from "@/components/seo/JsonLd";
-import StoreLink from "@/components/seo/StoreLink";
 import { comparePath, getComparison, productEntityId } from "@/lib/compare";
-import { publicPageMetadata } from "@/lib/seo";
-import { LECTRA_APP_STORE_CAMPAIGN_URL, LECTRA_DEFINITION } from "@/lib/site";
+import { comparisonMetadata } from "@/lib/seo";
+import { LECTRA_DEFINITION } from "@/lib/site";
 import {
   appListSchema,
-  breadcrumbSchema,
-  comparisonArticleSchema,
+  comparisonSchemas,
   competitorAppNode,
   faqSchema,
   type AppListItem,
@@ -21,22 +19,14 @@ import CompareArticle, {
   Aside,
   lectraCta,
   lectraRelatedLinks,
+  LectraStoreButton,
   Pen,
   PickList,
 } from "../CompareArticle";
 
 const comparison = getComparison("free-goodnotes-alternatives");
 
-export const metadata = publicPageMetadata({
-  title: comparison.title,
-  absoluteTitle: comparison.absoluteTitle,
-  description: comparison.description,
-  path: comparePath(comparison),
-  keywords: comparison.keywords,
-  type: "article",
-  publishedTime: comparison.datePublished,
-  modifiedTime: comparison.dateModified,
-});
+export const metadata = comparisonMetadata(comparison);
 
 type Alternative = {
   name: string;
@@ -146,19 +136,7 @@ export default function FreeAlternativesPage() {
     <>
       <JsonLd
         data={[
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Compare", path: "/compare" },
-            { name: comparison.title, path: comparePath(comparison) },
-          ]),
-          comparisonArticleSchema(
-            comparison.title,
-            comparePath(comparison),
-            comparison.description,
-            comparison.datePublished,
-            comparison.dateModified,
-            "#lectra-ipad",
-          ),
+          ...comparisonSchemas(comparison),
           appListSchema(comparison.title, comparePath(comparison), appList),
           // Goodnotes is the page's subject, not one of the alternatives, so
           // it keeps its own node rather than a slot in the list.
@@ -186,13 +164,7 @@ export default function FreeAlternativesPage() {
         }
         actions={
           <>
-            <StoreLink
-              store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
-              className={buttonClasses("primary", "lg")}
-            >
-              Get Lectra Notes for free
-            </StoreLink>
+            <LectraStoreButton>Get Lectra Notes for free</LectraStoreButton>
             <a href="#picks" className={buttonClasses("secondary", "lg")}>
               See the six apps
             </a>
@@ -290,13 +262,7 @@ export default function FreeAlternativesPage() {
             </p>
           ),
           actions: (
-            <StoreLink
-              store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
-              className={buttonClasses("primary", "lg")}
-            >
-              Lectra Notes on the App Store
-            </StoreLink>
+            <LectraStoreButton>Lectra Notes on the App Store</LectraStoreButton>
           ),
         }}
       />

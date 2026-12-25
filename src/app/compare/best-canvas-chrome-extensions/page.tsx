@@ -7,14 +7,13 @@ import FaqList, { type FaqItem } from "@/components/site/FaqList";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import JsonLd from "@/components/seo/JsonLd";
 import StoreLink from "@/components/seo/StoreLink";
-import { comparePath, getComparison, productEntityId } from "@/lib/compare";
-import { publicPageMetadata } from "@/lib/seo";
+import { comparePath, getComparison } from "@/lib/compare";
+import { comparisonMetadata } from "@/lib/seo";
 import { CHROME_WEB_STORE_URL, SCOPE_DEFINITION } from "@/lib/site";
 import { SCOPE_EXTENSION_VERSION } from "@/lib/siteRelease";
 import {
   appListSchema,
-  breadcrumbSchema,
-  comparisonArticleSchema,
+  comparisonSchemas,
 } from "@/lib/structured-data";
 import { LIVE_USERS } from "@/lib/usage";
 
@@ -39,16 +38,7 @@ const path = comparePath(comparison);
  */
 const CHECKED_ON = "September 1, 2026";
 
-export const metadata = publicPageMetadata({
-  title: comparison.title,
-  absoluteTitle: comparison.absoluteTitle,
-  description: comparison.description,
-  path,
-  type: "article",
-  keywords: comparison.keywords,
-  publishedTime: comparison.datePublished,
-  modifiedTime: comparison.dateModified,
-});
+export const metadata = comparisonMetadata(comparison);
 
 /* Chrome Web Store listings as read on CHECKED_ON. Third-party links are
    plain anchors: StoreLink records install attempts for our own listing,
@@ -363,19 +353,11 @@ const faqs: FaqItem[] = [
       </p>
     ),
   },
+  // verify: side-by-side test of Scope with the current BetterCampus build and its most popular themes
   {
     question: "Can I run BetterCampus and Scope together?",
     answer:
       "Nothing in either extension is designed to block the other. BetterCampus changes how Canvas looks, and Scope adds a search panel on top of it. We have not tested Scope against every BetterCampus theme, so if a theme hides part of Scope's panel, tell us and we will look at it.",
-    body: (
-      <p>
-        Nothing in either extension is designed to block the other. BetterCampus
-        changes how Canvas looks, and Scope adds a search panel on top of it. We
-        have not tested Scope against every BetterCampus theme, so if a theme hides
-        part of Scope&apos;s panel, tell us and we will look at it.
-        {/* verify: side-by-side test of Scope with the current BetterCampus build and its most popular themes */}
-      </p>
-    ),
   },
   {
     question: "Which extension searches inside PDFs?",
@@ -449,19 +431,7 @@ export default function BestCanvasChromeExtensionsPage() {
     <>
       <JsonLd
         data={[
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Compare", path: "/compare" },
-            { name: comparison.title, path },
-          ]),
-          comparisonArticleSchema(
-            comparison.title,
-            path,
-            comparison.description,
-            comparison.datePublished,
-            comparison.dateModified,
-            productEntityId[comparison.product],
-          ),
+          ...comparisonSchemas(comparison),
           appListSchema("Best Canvas Chrome extensions for students (2026)", path, [
             {
               name: listings.betterCampus.name,

@@ -5,7 +5,7 @@ import books from "@/components/desk/guides.webp";
 import ReadingList from "@/components/desk/ReadingList";
 import JsonLd from "@/components/seo/JsonLd";
 import { guidePath, guides } from "@/lib/guides";
-import { site } from "@/lib/site";
+import { DOCS_URL } from "@/lib/site";
 import { publicPageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, itemListSchema } from "@/lib/structured-data";
 
@@ -35,7 +35,7 @@ export default function GuidesPage() {
       description="Find a file in Canvas, check an extension’s permissions, or take lecture slides to your iPad. Each guide starts with what you can do on your own."
       actions={
         <>
-          <a className="link" href={site.docsUrl}>
+          <a className="link" href={DOCS_URL}>
             Scope documentation
           </a>
           <Link className="link" href="/compare">

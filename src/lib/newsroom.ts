@@ -74,7 +74,6 @@ export const newsroomArticles: NewsroomArticle[] = [
     category: "Notes",
     description:
       "We're exploring what happens when a place to work through problems and a tutor that understands your course come closer together.",
-    lede: "We're exploring what happens when a place to work through problems and a tutor that understands your course come closer together.",
     keywords: [
       "Polya",
       "Lectra Notes",
@@ -2079,12 +2078,6 @@ const articleDateFormatter = new Intl.DateTimeFormat("en", {
 
 export function getNewsroomArticle(slug: string): NewsroomArticle | undefined {
   return articleMap.get(slug);
-}
-
-export function getNewsroomArticlesBySlugs(slugs: string[]): NewsroomArticle[] {
-  return slugs
-    .map((slug) => getNewsroomArticle(slug))
-    .filter((article): article is NewsroomArticle => Boolean(article));
 }
 
 export function formatArticleDate(date: string): string {

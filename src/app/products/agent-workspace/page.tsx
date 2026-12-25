@@ -134,16 +134,10 @@ export default function AgentWorkspacePage() {
           <SessionBoard />
         </DeskSection>
       </div>
-      <div id="aw-ideas-title">
-        <DeskSection id="aw-dives-title" title="Inside the office">
-          <div id="aw-details-title">
-            <DetailsList items={features} />
-          </div>
-        </DeskSection>
-      </div>
-      <div id="faq">
-        <ProductQuestions items={FAQS} id="aw-faq-title" />
-      </div>
+      <DeskSection id="aw-dives-title" title="Inside the office">
+        <DetailsList items={features} />
+      </DeskSection>
+      <ProductQuestions items={FAQS} id="faq" />
       <div id="early-access" className="max-w-xl">
         <DeskSection
           id="aw-closing-title"

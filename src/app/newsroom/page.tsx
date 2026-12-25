@@ -67,7 +67,7 @@ export default async function NewsroomPage({
           <a className="link text-[15px]" href="/feed.xml">
             Subscribe by RSS
           </a>
-          <PreferredSource label="Prefer Scope on Google" markedLabel="Preferred on Google" />
+          <PreferredSource />
         </>
       }
     >
@@ -109,11 +109,7 @@ export default async function NewsroomPage({
             </Link>
           ))}
         </nav>
-        {visibleArticles.length ? (
-          <NewsList articles={visibleArticles} featureFirst />
-        ) : (
-          <p className="py-10 text-stone">There are no posts yet.</p>
-        )}
+        <NewsList articles={visibleArticles} featureFirst />
       </section>
     </DeskPage>
   );

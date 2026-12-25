@@ -9,8 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
-    // Matches viewport.themeColor in layout.tsx, so an installed shortcut and
-    // the browser chrome paint the same espresso desk.
+    // Matches viewport.themeColor in layout.tsx.
     theme_color: "#ffffff",
     categories: ["education", "productivity"],
     icons: [

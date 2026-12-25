@@ -11,7 +11,7 @@ import {
 } from "@/components/desk/DeskPage";
 import notebook from "@/components/desk/notebook.webp";
 import { publicPageMetadata } from "@/lib/seo";
-import { products, site } from "@/lib/site";
+import { DOCS_URL, products } from "@/lib/site";
 import {
   breadcrumbSchema,
   faqSchema,
@@ -23,8 +23,6 @@ import LectraPreview from "./LectraPreview";
 
 const PAGE_PATH = "/products/lectra";
 
-// Open Graph and Twitter images come from the sibling opengraph-image.tsx and
-// twitter-image.tsx routes, which take precedence over config metadata.
 export const metadata: Metadata = {
   ...publicPageMetadata({
     title: "Lectra Notes: Free iPad Note-Taking App for Students",
@@ -142,8 +140,8 @@ export default function LectraPage() {
       description="A free notebook for your iPad. Write on lecture slides, record as you take notes, and run Python offline."
       actions={
         <>
-          <AppStoreButton variant="primary" />
-          <GuideLink href={`${site.docsUrl}/lectra/overview`} />
+          <AppStoreButton />
+          <GuideLink href={`${DOCS_URL}/lectra/overview`} />
         </>
       }
     >

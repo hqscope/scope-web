@@ -136,7 +136,7 @@ flowchart LR
 | `/api/integrations/lectra/*` | `bootstrap`, `link-token`, and `exchange` link Lectra to a Scope account; `reminders` accepts reminders from Lectra |
 | `/api/reminders` | Lists reminders for the signed-in user |
 | `/api/risc-receiver` | Forwards Google Cross-Account Protection events to the Supabase `risc-receiver` function |
-| `/api/public/usage` | A cached, public usage aggregate. Returns `503` instead of a partial total. |
+| `/api/public/usage` | A cached, public usage aggregate, from the hand-checked counts in `src/lib/usage.ts`. |
 | `/api/internal/social-snapshot` | A bearer-token snapshot for the social automation |
 | `/api/admin/metrics` | Activity counts for user IDs in `SCOPE_ADMIN_USER_IDS`; a 404 for everyone else |
 | `/api/waitlist` | Agent Workspace waitlist sign-ups, with a honeypot, a time trap, and a per-instance rate limit |

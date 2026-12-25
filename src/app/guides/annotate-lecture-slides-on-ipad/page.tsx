@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { lectraCta } from "@/app/compare/CompareArticle";
 import { ButtonLink, buttonClasses } from "@/components/buttons";
 import { AppleIcon } from "@/components/icons";
 import JsonLd from "@/components/seo/JsonLd";
@@ -12,7 +13,7 @@ import RelatedLinks, { ArticleClosing } from "@/components/site/RelatedLinks";
 import { getGuide, guidePath } from "@/lib/guides";
 import { publicPageMetadata } from "@/lib/seo";
 import {
-  LECTRA_APP_STORE_CAMPAIGN_URL,
+  LECTRA_APP_STORE_URL,
   LECTRA_DEFINITION,
   SCOPE_PRODUCT_NAME,
 } from "@/lib/site";
@@ -80,11 +81,7 @@ export default function AnnotateLectureSlidesGuidePage() {
   return (
     <PageShell
       active="guides"
-      cta={{
-        label: "Get Lectra Notes",
-        href: LECTRA_APP_STORE_CAMPAIGN_URL,
-        store: "app-store",
-      }}
+      cta={lectraCta}
     >
       <JsonLd
         data={[
@@ -421,7 +418,7 @@ export default function AnnotateLectureSlidesGuidePage() {
           <>
             <StoreLink
               store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
+              href={LECTRA_APP_STORE_URL}
               className={buttonClasses("primary", "lg")}
             >
               <AppleIcon className="size-[18px] -translate-y-px" />

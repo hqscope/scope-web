@@ -43,13 +43,7 @@ function mark() {
  * the reader decides there. The filled star records this browser's visit,
  * never a confirmation from Google, which never reports back.
  */
-export default function PreferredSource({
-  label = "Make Scope a preferred source on Google",
-  markedLabel = "Scope is a preferred source",
-}: {
-  label?: string;
-  markedLabel?: string;
-}) {
+export default function PreferredSource() {
   const marked = useSyncExternalStore(subscribe, isMarked, () => false);
 
   return (
@@ -62,7 +56,7 @@ export default function PreferredSource({
       className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium text-stone ring-1 ring-line transition-colors hover:text-ink hover:ring-[#d6d0c7] data-[marked=true]:text-ink"
     >
       <StarIcon filled={marked} size={15} className={marked ? "text-red" : undefined} />
-      <span>{marked ? markedLabel : label}</span>
+      <span>{marked ? "Preferred on Google" : "Prefer Scope on Google"}</span>
     </a>
   );
 }

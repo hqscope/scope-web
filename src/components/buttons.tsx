@@ -16,7 +16,6 @@ type ButtonLinkProps = {
   children: ReactNode;
   variant?: keyof typeof variants;
   size?: "md" | "lg";
-  className?: string;
 };
 
 const variants = {
@@ -34,19 +33,13 @@ export function ButtonLink({
   children,
   variant = "primary",
   size = "md",
-  className = "",
 }: ButtonLinkProps) {
-  const external =
-    href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("/downloads/");
-  const classes = `${buttonClasses(variant, size)} ${className}`;
+  const external = href.startsWith("http");
+  const classes = buttonClasses(variant, size);
 
   if (external) {
     return (
-      <a
-        href={href}
-        className={classes}
-        {...(href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
-      >
+      <a href={href} className={classes} target="_blank" rel="noopener">
         {children}
       </a>
     );
@@ -58,17 +51,12 @@ export function ButtonLink({
   );
 }
 
-type StoreButtonProps = {
-  variant?: ButtonLinkProps["variant"];
-  size?: ButtonLinkProps["size"];
-};
-
-export function ChromeStoreButton({ variant = "primary", size = "lg" }: StoreButtonProps) {
+export function ChromeStoreButton() {
   return (
     <StoreLink
       store="chrome-web-store"
       href={products.extension.storeUrl}
-      className={buttonClasses(variant, size)}
+      className={buttonClasses("primary", "lg")}
     >
       <ChromeIcon className="size-[18px]" />
       Add to Chrome
@@ -76,12 +64,12 @@ export function ChromeStoreButton({ variant = "primary", size = "lg" }: StoreBut
   );
 }
 
-export function AppStoreButton({ variant = "secondary", size = "lg" }: StoreButtonProps) {
+export function AppStoreButton() {
   return (
     <StoreLink
       store="app-store"
       href={products.lectra.storeUrl}
-      className={buttonClasses(variant, size)}
+      className={buttonClasses("primary", "lg")}
     >
       <AppleIcon className="size-[18px] -translate-y-px" />
       Get Lectra Notes
@@ -89,9 +77,9 @@ export function AppStoreButton({ variant = "secondary", size = "lg" }: StoreButt
   );
 }
 
-export function PolyaButton({ variant = "secondary", size = "lg" }: StoreButtonProps) {
+export function PolyaButton() {
   return (
-    <ButtonLink href={products.polya.appUrl} variant={variant} size={size}>
+    <ButtonLink href={products.polya.appUrl} variant="primary" size="lg">
       Open Polya <ArrowUpRightIcon className="size-4" />
     </ButtonLink>
   );

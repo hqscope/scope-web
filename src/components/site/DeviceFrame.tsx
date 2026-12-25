@@ -6,21 +6,19 @@ export default function DeviceFrame({
   alt,
   width,
   height,
-  sizes = "(max-width: 900px) 100vw, 55vw",
-  priority = false,
+  sizes,
   className,
 }: {
   src: string;
   alt: string;
   width: number;
   height: number;
-  sizes?: string;
-  priority?: boolean;
-  className?: string;
+  sizes: string;
+  className: string;
 }) {
   return (
     <div
-      className={`rounded-[26px] bg-[#1d1915] p-2 shadow-[0_30px_80px_-30px_rgba(36,30,24,0.55)] ${className ?? ""}`}
+      className={`rounded-[26px] bg-[#1d1915] p-2 shadow-[0_30px_80px_-30px_rgba(36,30,24,0.55)] ${className}`}
     >
       <Image
         src={src}
@@ -29,7 +27,6 @@ export default function DeviceFrame({
         height={height}
         quality={90}
         sizes={sizes}
-        priority={priority}
         className="h-auto w-full rounded-[19px]"
       />
     </div>

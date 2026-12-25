@@ -111,7 +111,7 @@ export default function LectraCodePage() {
       actions={
         <>
           <span id="download">
-            <AppStoreButton variant="primary" />
+            <AppStoreButton />
           </span>
           <Link href={products.lectra.href} className="link text-[15px]">
             Lectra Notes
@@ -127,32 +127,28 @@ export default function LectraCodePage() {
             { name: "Code", path: "/products/lectra/code" },
           ]),
           lectraFeaturePageSchema(title, "/products/lectra/code", description),
-          faqSchema(faqs.map(({ question, answer }) => ({ question, answer }))),
+          faqSchema(faqs),
         ]}
       />
       <LectraScreen screens={[editorScreenshot]} />
       <DeskSection id="features" title="Working on a project">
         <DetailsList items={features} />
       </DeskSection>
-      <div id="why">
-        <DeskSection id="why-title" title="From a lab to your iPad">
-          <p className="max-w-[62ch] text-[17px] leading-relaxed text-stone">
-            Clone a repository while you’re online, then edit files and commit changes on the way
-            home. You can also run a{" "}
-            <Link href="/products/lectra/notebooks" className="link">
-              Jupyter notebook
-            </Link>{" "}
-            or open your desktop with{" "}
-            <Link href="/mac" className="link">
-              Lectra for Mac
-            </Link>
-            .
-          </p>
-        </DeskSection>
-      </div>
-      <div id="faq">
-        <ProductQuestions id="faq-title" items={faqs} />
-      </div>
+      <DeskSection id="why" title="From a lab to your iPad">
+        <p className="max-w-[62ch] text-[17px] leading-relaxed text-stone">
+          Clone a repository while you’re online, then edit files and commit changes on the way
+          home. You can also run a{" "}
+          <Link href="/products/lectra/notebooks" className="link">
+            Jupyter notebook
+          </Link>{" "}
+          or open your desktop with{" "}
+          <Link href="/mac" className="link">
+            Lectra for Mac
+          </Link>
+          .
+        </p>
+      </DeskSection>
+      <ProductQuestions id="faq" items={faqs} />
     </DeskPage>
   );
 }

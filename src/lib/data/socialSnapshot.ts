@@ -20,10 +20,9 @@ export interface SocialSnapshot {
   devices: { registered: number; active30d: number };
 }
 
-async function countRegisteredAccounts(): Promise<number> {
-  const admin = createAdminSupabaseClient();
-  if (!admin) throw new Error("Supabase service role key is not configured.");
-
+async function countRegisteredAccounts(
+  admin: NonNullable<ReturnType<typeof createAdminSupabaseClient>>,
+): Promise<number> {
   let page = 1;
   let total = 0;
   while (true) {
@@ -47,7 +46,7 @@ export async function getSocialSnapshot(): Promise<SocialSnapshot> {
   ).toISOString();
 
   const [accounts, activity, documents, devices, activeDevices] = await Promise.all([
-    countRegisteredAccounts(),
+    countRegisteredAccounts(admin),
     admin.rpc("activity_summary_total"),
     admin
       .from("synced_items")

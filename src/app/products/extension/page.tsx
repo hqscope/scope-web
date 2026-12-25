@@ -12,7 +12,7 @@ import {
 } from "@/components/desk/DeskPage";
 import shortcut from "@/components/desk/shortcut.webp";
 import { publicPageMetadata } from "@/lib/seo";
-import { TRADEMARK_DISCLAIMER, products, site } from "@/lib/site";
+import { DOCS_URL, TRADEMARK_DISCLAIMER, products } from "@/lib/site";
 import {
   breadcrumbSchema,
   canvascopeSoftwareSchema,
@@ -105,8 +105,8 @@ export default function ExtensionPage() {
       }
       actions={
         <>
-          <ChromeStoreButton variant="primary" />
-          <GuideLink href={`${site.docsUrl}/chrome/overview`} />
+          <ChromeStoreButton />
+          <GuideLink href={`${DOCS_URL}/chrome/overview`} />
         </>
       }
     >

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getConfiguredSiteUrl } from "@/lib/site";
+import { absoluteUrl } from "@/lib/structured-data";
 
 // Sign-in, auth callbacks, the admin area, API routes, and the counted
 // campus QR links (a crawler following one would add a scan). /login is kept
@@ -36,8 +36,6 @@ const ANSWER_ENGINE_AGENTS = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getConfiguredSiteUrl() ?? "https://www.canvascope.org";
-
   return {
     rules: [
       {
@@ -51,6 +49,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_PATHS,
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

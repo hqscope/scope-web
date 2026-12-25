@@ -7,6 +7,7 @@ import camera from "@/components/desk/camera.webp";
 import { brandAssets } from "@/lib/brand-assets";
 import JsonLd from "@/components/seo/JsonLd";
 import StoreLink from "@/components/seo/StoreLink";
+import { formatArticleDate } from "@/lib/newsroom";
 import { publicPageMetadata } from "@/lib/seo";
 import {
   CHROME_WEB_STORE_URL,
@@ -32,16 +33,6 @@ export const metadata = publicPageMetadata({
     "Facts, definitions, boilerplates, screenshots, and logos for writing about Scope for Canvas and Lectra Notes.",
   path: "/press",
 });
-
-/** "2026-08-27" becomes "August 27, 2026", the form every date on the site uses. */
-function longDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${iso}T00:00:00Z`));
-}
 
 type Boilerplate = { words: number; text: string };
 
@@ -108,8 +99,8 @@ const mailto = `mailto:${SUPPORT_EMAIL}`;
 
 export default function PressPage() {
   const peopleCount = formatUsers(LIVE_USERS);
-  const countedOn = longDate(VERIFIED_ON);
-  const storeFactsOn = longDate(STORE_FACTS_VERIFIED_ON);
+  const countedOn = formatArticleDate(VERIFIED_ON);
+  const storeFactsOn = formatArticleDate(STORE_FACTS_VERIFIED_ON);
 
   return (
     <DeskPage

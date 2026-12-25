@@ -63,7 +63,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { href: "/research", label: "Research" },
       { href: "/press", label: "Press" },
       { href: "/careers", label: "Careers" },
-      ...(LINKEDIN_COMPANY_URL ? [{ href: LINKEDIN_COMPANY_URL, label: "LinkedIn" }] : []),
+      { href: LINKEDIN_COMPANY_URL, label: "LinkedIn" },
     ],
   },
   {
@@ -83,5 +83,5 @@ export type HeaderCta = {
   label: string;
   href: string;
   /** Store links open in a new tab and record a store_click event. */
-  store?: "chrome-web-store" | "app-store";
+  store: "chrome-web-store" | "app-store";
 };

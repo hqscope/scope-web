@@ -81,7 +81,6 @@ export default function LectraSupportPage() {
         <DetailsList items={topics} />
       </DeskSection>
       <nav
-        id="closing-title"
         aria-label="Lectra Notes links"
         className="flex flex-wrap gap-x-6 gap-y-4"
       >

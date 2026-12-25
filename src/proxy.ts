@@ -112,12 +112,8 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  // A signed-in visitor can still land on /login (a bookmark, the back
-  // button, a stale tab). Previously this silently bounced to the marketing
-  // home with no sign of what happened; now /login itself checks the
-  // session and renders a "you're signed in" state instead, so leave the
-  // route alone here.
-
+  // Signed-in visitors stay on /login: the page shows its own signed-in
+  // state, so don't redirect them.
   return supabaseResponse;
 }
 

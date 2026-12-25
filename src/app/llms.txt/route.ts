@@ -10,6 +10,7 @@ import {
   LECTRA_DEFINITION,
   LECTRA_MAC_DOWNLOAD_URL,
   SCOPE_DEFINITION,
+  SITE_URL as SITE,
   SUPPORT_EMAIL,
 } from "@/lib/site";
 import {
@@ -18,8 +19,6 @@ import {
   STORE_FACTS_VERIFIED_ON,
 } from "@/lib/siteRelease";
 import { LIVE_USERS, LIVE_USERS_BREAKDOWN, VERIFIED_ON, formatUsers } from "@/lib/usage";
-
-const SITE = "https://www.canvascope.org";
 
 // The day the store listings were read and the day the user count was
 // checked, written the way the rest of the site writes dates.

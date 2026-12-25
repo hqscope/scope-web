@@ -5,14 +5,12 @@ import ComparisonTable from "@/components/site/ComparisonTable";
 import FaqList from "@/components/site/FaqList";
 import MethodologyNote from "@/components/site/MethodologyNote";
 import JsonLd from "@/components/seo/JsonLd";
-import StoreLink from "@/components/seo/StoreLink";
 import { comparePath, getComparison, productEntityId } from "@/lib/compare";
-import { publicPageMetadata } from "@/lib/seo";
-import { LECTRA_APP_STORE_CAMPAIGN_URL, LECTRA_DEFINITION } from "@/lib/site";
+import { comparisonMetadata } from "@/lib/seo";
+import { LECTRA_DEFINITION } from "@/lib/site";
 import {
   appListSchema,
-  breadcrumbSchema,
-  comparisonArticleSchema,
+  comparisonSchemas,
   faqSchema,
   type AppListItem,
   type FaqEntry,
@@ -21,6 +19,7 @@ import {
 import CompareArticle, {
   lectraCta,
   lectraRelatedLinks,
+  LectraStoreButton,
   Pen,
   PickList,
   WideTable,
@@ -28,16 +27,7 @@ import CompareArticle, {
 
 const comparison = getComparison("best-note-taking-apps-for-cs-students");
 
-export const metadata = publicPageMetadata({
-  title: comparison.title,
-  absoluteTitle: comparison.absoluteTitle,
-  description: comparison.description,
-  path: comparePath(comparison),
-  keywords: comparison.keywords,
-  type: "article",
-  publishedTime: comparison.datePublished,
-  modifiedTime: comparison.dateModified,
-});
+export const metadata = comparisonMetadata(comparison);
 
 type AppPick = {
   name: string;
@@ -140,19 +130,7 @@ export default function CsStudentsPage() {
     <>
       <JsonLd
         data={[
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Compare", path: "/compare" },
-            { name: comparison.title, path: comparePath(comparison) },
-          ]),
-          comparisonArticleSchema(
-            comparison.title,
-            comparePath(comparison),
-            comparison.description,
-            comparison.datePublished,
-            comparison.dateModified,
-            "#lectra-ipad",
-          ),
+          ...comparisonSchemas(comparison),
           appListSchema(comparison.title, comparePath(comparison), appList),
           faqSchema(faqs),
         ]}
@@ -172,13 +150,7 @@ export default function CsStudentsPage() {
         }
         actions={
           <>
-            <StoreLink
-              store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
-              className={buttonClasses("primary", "lg")}
-            >
-              Get Lectra Notes for free
-            </StoreLink>
+            <LectraStoreButton>Get Lectra Notes for free</LectraStoreButton>
             <a href="#picks" className={buttonClasses("secondary", "lg")}>
               See the picks
             </a>
@@ -276,13 +248,7 @@ export default function CsStudentsPage() {
             </p>
           ),
           actions: (
-            <StoreLink
-              store="app-store"
-              href={LECTRA_APP_STORE_CAMPAIGN_URL}
-              className={buttonClasses("primary", "lg")}
-            >
-              Lectra Notes on the App Store
-            </StoreLink>
+            <LectraStoreButton>Lectra Notes on the App Store</LectraStoreButton>
           ),
         }}
       />

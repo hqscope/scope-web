@@ -69,7 +69,6 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       // The standalone blog (blog.canvascope.org) was merged into the newsroom.
-      { source: "/blog", destination: "/newsroom", permanent: true },
       { source: "/blog/:path*", destination: "/newsroom", permanent: true },
       // --- The 2026 site rebuild moved /product/* to /products/* and
       // /mission to /direction. Every one of these URLs is linked from
@@ -130,15 +129,11 @@ const nextConfig: NextConfig = {
       //
       // The stable URL every download CTA points at. Always the newest build,
       // per the appcast. Must stay ahead of the versioned rule.
-      ...(publishedMacApp
-        ? [
-            {
-              source: "/downloads/Lectra.dmg",
-              destination: `${RECEIVER_DOWNLOADS_ORIGIN}/${publishedMacApp.dmgFilename}`,
-              permanent: false,
-            },
-          ]
-        : []),
+      {
+        source: "/downloads/Lectra.dmg",
+        destination: `${RECEIVER_DOWNLOADS_ORIGIN}/${publishedMacApp.dmgFilename}`,
+        permanent: false,
+      },
       // The name the standalone Receiver shipped under. Shipped Receiver builds,
       // the iPad app, and the Chrome extension all link straight to it, so it
       // can never 404 — it now lands on the same Mac download as everything

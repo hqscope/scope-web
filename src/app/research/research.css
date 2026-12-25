@@ -135,11 +135,7 @@
   text-shadow: 0 1px 5px #021e21a8;
 }
 
-.neuro-scene .neuro-canvas[data-sky]:not([hidden]) ~ .neuro-header {
-  color: #20292c;
-  text-shadow: none;
-}
-
+.neuro-scene .neuro-canvas[data-sky]:not([hidden]) ~ .neuro-header,
 .neuro-scene .neuro-confirmation[data-complete="true"] ~ .neuro-header {
   color: #20292c;
   text-shadow: none;

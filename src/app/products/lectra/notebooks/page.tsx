@@ -135,7 +135,7 @@ export default function LectraNotebooksPage() {
       actions={
         <>
           <span id="download">
-            <AppStoreButton variant="primary" />
+            <AppStoreButton />
           </span>
           <Link href={products.lectra.href} className="link text-[15px]">
             Lectra Notes
@@ -151,7 +151,7 @@ export default function LectraNotebooksPage() {
             { name: "Notebooks", path: "/products/lectra/notebooks" },
           ]),
           lectraFeaturePageSchema(title, "/products/lectra/notebooks", description),
-          faqSchema(faqs.map(({ question, answer }) => ({ question, answer }))),
+          faqSchema(faqs),
           howToSchema(
             "How to run a Jupyter notebook on an iPad",
             "/products/lectra/notebooks",
@@ -164,21 +164,17 @@ export default function LectraNotebooksPage() {
       <DeskSection id="features" title="Inside a notebook">
         <DetailsList items={features} />
       </DeskSection>
-      <div id="how">
-        <DeskSection id="how-title" title="Run your first notebook">
-          <DetailsList items={howToSteps.map(({ name, text }) => ({ title: name, body: text }))} />
-          <p className="mt-7 text-stone">
-            For Python scripts and Git, open the{" "}
-            <Link href="/products/lectra/code" className="link">
-              editor and terminal
-            </Link>
-            .
-          </p>
-        </DeskSection>
-      </div>
-      <div id="faq">
-        <ProductQuestions id="faq-title" items={faqs} />
-      </div>
+      <DeskSection id="how" title="Run your first notebook">
+        <DetailsList items={howToSteps.map(({ name, text }) => ({ title: name, body: text }))} />
+        <p className="mt-7 text-stone">
+          For Python scripts and Git, open the{" "}
+          <Link href="/products/lectra/code" className="link">
+            editor and terminal
+          </Link>
+          .
+        </p>
+      </DeskSection>
+      <ProductQuestions id="faq" items={faqs} />
     </DeskPage>
   );
 }

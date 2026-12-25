@@ -95,6 +95,12 @@ function cityMesh(
       indices.push(start + i, start + j, end + j, start + i, end + j, end + i);
     }
   }
+  function face(a: number) {
+    indices.push(a, a + 1, a + 2, a, a + 2, a + 3);
+  }
+  function square(x: number, y: number, r: number) {
+    return [x - r, y - r, x + r, y - r, x + r, y + r, x - r, y + r];
+  }
   function polygon(
     rings: number[][],
     height: number,
@@ -184,7 +190,7 @@ function cityMesh(
       const a = section(edge, height, 2, seed),
         b = section(edge, height + 0.67, 2, seed);
       walls(a, b, 4);
-      indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+      face(b);
     }
   }
   for (const building of city.buildings) {
@@ -235,33 +241,11 @@ function cityMesh(
     x = 0,
     y = 0,
   ) {
-    const square = (r: number) => [
-      x - r,
-      y - r,
-      x + r,
-      y - r,
-      x + r,
-      y + r,
-      x - r,
-      y + r,
-    ];
-    const low = section(square(width / 2), bottom, material, 0);
-    const high = section(square(cap / 2), top, material, 0);
+    const low = section(square(x, y, width / 2), bottom, material, 0);
+    const high = section(square(x, y, cap / 2), top, material, 0);
     walls(low, high, 4);
-    indices.push(
-      low,
-      low + 2,
-      low + 1,
-      low,
-      low + 3,
-      low + 2,
-      high,
-      high + 1,
-      high + 2,
-      high,
-      high + 2,
-      high + 3,
-    );
+    face(low);
+    face(high);
   }
   function lathe(
     x: number,
@@ -401,20 +385,8 @@ function cityMesh(
         const a = section(corners, z, material, 0),
           b = section(corners, cap, material, 0);
         walls(a, b, 4);
-        indices.push(
-          a,
-          a + 1,
-          a + 2,
-          a,
-          a + 2,
-          a + 3,
-          b,
-          b + 1,
-          b + 2,
-          b,
-          b + 2,
-          b + 3,
-        );
+        face(a);
+        face(b);
       }
 
       function marker(
@@ -445,7 +417,7 @@ function cityMesh(
             0,
           );
         }
-        indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
+        face(first);
       }
       const numerals = [
         "XII",
@@ -728,32 +700,9 @@ function cityMesh(
       dy = bend * Math.cos(angle);
     if (distance < 650) {
       const radius = h * (conifer ? 0.012 : 0.019);
-      const root = section(
-        [
-          x - radius,
-          y - radius,
-          x + radius,
-          y - radius,
-          x + radius,
-          y + radius,
-          x - radius,
-          y + radius,
-        ],
-        0,
-        17,
-        variation,
-      );
+      const root = section(square(x, y, radius), 0, 17, variation);
       const crown = section(
-        [
-          x + dx - radius * 0.27,
-          y + dy - radius * 0.27,
-          x + dx + radius * 0.27,
-          y + dy - radius * 0.27,
-          x + dx + radius * 0.27,
-          y + dy + radius * 0.27,
-          x + dx - radius * 0.27,
-          y + dy + radius * 0.27,
-        ],
+        square(x + dx, y + dy, radius * 0.27),
         h * 0.79,
         17,
         variation,
@@ -990,19 +939,12 @@ function cityMesh(
           const body = chassis(2.24, 0.916, 0.25, 44);
           const bonnet = chassis(2.21, 0.911, 0.966, 44);
           walls(body, bonnet, 4);
-          indices.push(
-            bonnet,
-            bonnet + 1,
-            bonnet + 2,
-            bonnet,
-            bonnet + 2,
-            bonnet + 3,
-          );
+          face(bonnet);
           const glass = chassis(1.57, 0.872, 0.95, 45);
           const roof = chassis(0.93, 0.767, 1.56, 45);
           walls(glass, roof, 4);
           const cap = chassis(0.93, 0.767, 1.56, 44);
-          indices.push(cap, cap + 1, cap + 2, cap, cap + 2, cap + 3);
+          face(cap);
           if (seed < 0.26 && j > 11) {
             plant(
               cx - v * side * 3.86,
@@ -1028,10 +970,7 @@ function cityMesh(
 }
 
 export function buildCity(city: City, atlas: Surface, heights: Surface) {
-  const ground = groundMap(city, atlas);
-  const span = 4000;
-  const mesh = cityMesh(city, ground, span, hillside(heights));
-  return { mesh };
+  return cityMesh(city, groundMap(city, atlas), 4000, hillside(heights));
 }
 
 export type CityGeometry = ReturnType<typeof buildCity>;

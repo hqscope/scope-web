@@ -4,13 +4,11 @@ import { comparePath, comparisons } from "@/lib/compare";
 import { guidePath, guides } from "@/lib/guides";
 import { articlePath, newsroomArticles } from "@/lib/newsroom";
 import { publicPages } from "@/lib/public-pages";
-import { getConfiguredSiteUrl } from "@/lib/site";
+import { absoluteUrl } from "@/lib/structured-data";
 
 const MARKETING_LAST_MODIFIED = "2026-12-18";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = getConfiguredSiteUrl() ?? "https://www.canvascope.org";
-
   const comparisonRoutes = comparisons.map((comparison) => ({
     path: comparePath(comparison),
     priority: 0.8,
@@ -38,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...guideRoutes,
     ...articleRoutes,
   ].map((route) => ({
-    url: `${baseUrl}${route.path}`,
+    url: absoluteUrl(route.path),
     lastModified: new Date(`${route.lastModified}T00:00:00.000Z`),
     changeFrequency: route.changeFrequency,
     priority: route.priority,

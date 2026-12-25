@@ -13,8 +13,7 @@ self.onmessage = ({
   const geometry = buildCity(city, image, terrain);
   terrain.close();
   image.close();
-  const { mesh } = geometry;
   self.postMessage(geometry, {
-    transfer: [mesh.indices.buffer, mesh.vertices.buffer],
+    transfer: [geometry.indices.buffer, geometry.vertices.buffer],
   });
 };

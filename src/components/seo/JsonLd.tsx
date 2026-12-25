@@ -13,10 +13,6 @@ function serialize(block: Record<string, unknown>): string {
   return JSON.stringify(block).replace(/</g, "\\u003c");
 }
 
-/**
- * Renders one or more JSON-LD structured-data blocks.
- * Mirrors the inline pattern previously used on the homepage.
- */
 export default function JsonLd({ data }: JsonLdProps) {
   const blocks = Array.isArray(data) ? data : [data];
 
