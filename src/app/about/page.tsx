@@ -4,6 +4,7 @@ import { DeskPage, DeskSection } from "@/components/desk/DeskPage";
 import mark from "@/components/desk/scope.webp";
 import { publicPageMetadata } from "@/lib/seo";
 import { LINKEDIN_COMPANY_URL, SUPPORT_EMAIL, products } from "@/lib/site";
+import { mesh, perch } from "@/lib/sites";
 
 export const metadata = publicPageMetadata({
   title: "About Scope",
@@ -68,6 +69,25 @@ export default function AboutPage() {
                 privacy policy
               </Link>{" "}
               explains what stays on your device and what changes when you sign in.
+            </p>
+          </div>
+        </DeskSection>
+        <DeskSection id="early" title="What we’re trying next">
+          <div className="space-y-4">
+            <p>
+              <a className="link" href={perch}>
+                Perch
+              </a>{" "}
+              is a personal assistant for iPhone. It keeps an eye on your mail, calendar, and
+              classes, and asks before it sends anything. It’s in private beta, so you need an
+              invite.
+            </p>
+            <p>
+              <a className="link" href={mesh}>
+                Scope Mesh
+              </a>{" "}
+              lets your AI assistant make plans with other people’s. Everyone approves what their
+              assistant shares. It’s an early preview, and you can try a sample without an account.
             </p>
           </div>
         </DeskSection>

@@ -48,3 +48,15 @@ test("section titles in a post are headings and still count as its text", () => 
   assert.equal(headings.length, 3);
   assert.ok(articlePlainText(article).includes("A record of how you learned"));
 });
+
+test("the Apps menu says what Perch and Mesh are and that neither is finished", async () => {
+  const { earlyLinks } = await import("../src/components/site/nav.ts");
+  assert.deepEqual(
+    earlyLinks.map(({ href, status }) => [href, status]),
+    [
+      ["https://perch.canvascope.org", "Invite only"],
+      ["https://mesh.canvascope.org", "Early preview"],
+    ],
+  );
+  for (const { name, description } of earlyLinks) assert.ok(description, name);
+});

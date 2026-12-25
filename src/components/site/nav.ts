@@ -1,5 +1,5 @@
 import { DOCS_URL, LINKEDIN_COMPANY_URL, SUPPORT_EMAIL, products } from "@/lib/site";
-import { additionalSites } from "@/lib/sites";
+import { additionalSites, mesh, perch } from "@/lib/sites";
 
 export type NavSection =
   | "home"
@@ -24,6 +24,21 @@ export const appLinks = [
   { ...products.polya, section: "polya", platform: "Web" },
   { ...products.mac, section: "mac", platform: "macOS" },
 ] as const;
+
+export const earlyLinks = [
+  {
+    href: perch,
+    name: "Perch",
+    description: "A personal assistant for iPhone",
+    status: "Invite only",
+  },
+  {
+    href: mesh,
+    name: "Scope Mesh",
+    description: "Your assistant plans with other people’s",
+    status: "Early preview",
+  },
+];
 
 export const headerLinks: NavLink[] = [
   { href: "/research", label: "Research" },

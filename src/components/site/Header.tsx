@@ -7,7 +7,7 @@ import { Logo } from "@/components/logo";
 import StoreLink from "@/components/seo/StoreLink";
 import SiteSearch from "./SiteSearch";
 import { ChevronIcon } from "./Icons";
-import { appLinks, headerLinks, type HeaderCta, type NavSection } from "./nav";
+import { appLinks, earlyLinks, headerLinks, type HeaderCta, type NavSection } from "./nav";
 
 export default function Header({ active, cta }: { active: NavSection; cta?: HeaderCta }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -84,6 +84,22 @@ export default function Header({ active, cta }: { active: NavSection; cta?: Head
                   <span className="text-[13px] font-normal text-stone">{platform}</span>
                 </Link>
               ))}
+              <div className="mt-2 border-t border-line pt-2">
+                {earlyLinks.map(({ href, name, description, status }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    onClick={closeMenu}
+                    className="block rounded-[10px] px-3 py-2 text-ink hover:bg-wash"
+                  >
+                    <span className="flex items-center justify-between gap-3">
+                      {name}
+                      <span className="text-[13px] font-normal text-stone">{status}</span>
+                    </span>
+                    <span className="block text-[13px] font-normal text-stone">{description}</span>
+                  </a>
+                ))}
+              </div>
               <div className="mt-2 border-t border-line pt-2 md:hidden">{pages}</div>
             </div>
           </details>
