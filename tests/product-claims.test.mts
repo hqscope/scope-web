@@ -8,7 +8,6 @@ const src = new URL("../src/", import.meta.url);
 const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
   (path) => /\.tsx?$/.test(path) && !/lib\/(newsroom|siteRelease)\.ts$/.test(path),
 );
-const { headerLinks } = await import("../src/components/site/nav.ts");
 const { products } = await import("../src/lib/site.ts");
 const { links } = await import("../src/lib/search/links.ts");
 const { brandAssets } = await import("../src/lib/brand-assets.ts");
