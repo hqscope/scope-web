@@ -18,10 +18,9 @@ type PublicPageMetadataInput = {
 };
 
 /**
- * The card image for a page. A segment's own opengraph-image file wins over
- * this automatically, but a page that declares its own `openGraph` block does
- * not inherit a parent segment's image file — so nested compare and guide
- * pages have to name the section card explicitly.
+ * The card image for a page. Next uses a segment's own image files only when
+ * the page's metadata names no image, and publicPageMetadata always names one,
+ * so a segment that ships a card has to be listed here for it to be used.
  */
 function cardImageFor(path: string): string {
   // Segments that ship their own opengraph-image route, most specific first.

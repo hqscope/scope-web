@@ -23,7 +23,7 @@ And the current canonical pair:
 
 | URL | What it is | Implemented by |
 | --- | --- | --- |
-| `/mac` | Landing page for Lectra for Mac. | `src/app/mac/page.tsx` (body in `src/components/public/LectraForMacPage.tsx`) |
+| `/mac` | Landing page for Lectra for Mac. | `src/app/mac/page.tsx` (body in `src/app/mac/LectraForMac.tsx`) |
 | `/downloads/Lectra.dmg` | Always the newest build. Every download CTA points here. | 307 redirect in `next.config.ts` |
 
 ## How it works

@@ -2,7 +2,7 @@
 
 Project-specific guidance for AI coding agents.
 
-Public pages use the design system in `docs/DESIGN.md`: white pages, warm ink, Scope red used sparingly, Schibsted Grotesk, drawn product illustrations. It is implemented in `src/app/globals.css` (tokens, `.link`, `.prose-scope`), `src/components/site/*` (page chrome and content primitives), `src/components/page-parts.tsx`, `src/components/buttons.tsx`, and `src/components/mocks/*`. Every public page renders inside `PageShell`. Follow it for any public page.
+Public pages use the design system in `docs/DESIGN.md`: white pages, warm ink, Scope red used sparingly, Schibsted Grotesk, drawn product illustrations. It is implemented in `src/app/globals.css` (tokens, `.link`, `.prose-scope`), `src/components/site/*` (page chrome and content primitives), `src/components/desk/*` (layouts and illustrations), and `src/components/buttons.tsx`. Every public page renders inside `PageShell`. Follow it for any public page.
 
 Backend routes (`src/app/api`, `src/app/auth`, `src/app/login`, `src/proxy.ts`, `src/lib/{auth,data,http,server,supabase}`) are independent of the design. Don't change their behavior as part of page work.
 

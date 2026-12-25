@@ -8,7 +8,7 @@ export default function OpengraphImage() {
   return renderCard({
     label: "Lectra Notes Code",
     title: "A real terminal, Git, and a code editor on your iPad.",
-    subtitle: "A POSIX-style shell, Git and GitHub on the device, SSH, and Python, all offline beside your notes.",
+    subtitle: "A shell, Git, and Python that work offline beside your notes, plus GitHub and SSH.",
     footer: "canvascope.org/products/lectra/code",
     note: "Free on the App Store",
   });

@@ -2,11 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
-function readIsMac(): boolean {
-  const ua = `${navigator.userAgent} ${navigator.platform}`;
-  // Treat Mac (but not iPhone/iPad) as the "you're on the right device" case.
-  return /Mac/i.test(ua) && !/iPhone|iPad|iPod/i.test(ua);
-}
+import { isMacDevice } from "@/lib/platform";
+
+const readIsMac = () => isMacDevice(navigator);
 
 const emptySubscribe = () => () => {};
 

@@ -14,7 +14,7 @@ import LectraScreen, { editorScreenshot } from "../LectraScreen";
 const title = "Lectra Notes: Terminal, Git & Code Editor on iPad";
 
 const description =
-  "Lectra Notes puts a real terminal, on-device Git, a code editor, and SSH on your iPad, beside your notes and PDFs, and all of it works fully offline.";
+  "Lectra Notes puts a real terminal, on-device Git, a code editor, and SSH on your iPad, beside your notes and PDFs. Only SSH, pulling, and pushing need a connection.";
 
 export const metadata: Metadata = {
   title,

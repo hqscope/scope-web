@@ -135,14 +135,24 @@ read -r reply
 # is re-running after a half-finished publish, where the bytes already up there
 # are byte-identical to the ones we were about to send.
 step "Checking $key is not already published"
-# `|| true` because a 404 here is the expected case and -f makes curl exit
-# non-zero for it, which set -e would otherwise treat as fatal.
-published_length="$(
-  { curl -fsI --max-time 20 "$public_url" 2>/dev/null \
-    | sed -n 's/^[Cc]ontent-[Ll]ength:[[:space:]]*\([0-9]*\).*/\1/p' | tr -d '\r'; } || true
-)"
+# Only a real 404 means unpublished. A timeout, a 429 or a 5xx says nothing
+# about what is in the bucket, so stop rather than risk overwriting a release.
+# Without -f, curl fails only when it gets no HTTP answer at all.
+published_head="$(curl -sSI --max-time 20 "$public_url")" \
+  || die "could not reach $public_url to check whether it is published — try again"
+published_status="$(printf '%s\n' "$published_head" \
+  | awk '/^HTTP\// { status = $2 } END { print status }')"
+published_length="$(printf '%s\n' "$published_head" | tr -d '\r' \
+  | awk 'tolower($1) == "content-length:" { size = $2 } END { print size }')"
 
-if [ -n "$published_length" ]; then
+case "$published_status" in
+  404) ;;
+  200) [ -n "$published_length" ] \
+    || die "$public_url is published but reports no size to compare — check it by hand" ;;
+  *) die "$public_url answered ${published_status:-nothing}, so it may already be published — try again" ;;
+esac
+
+if [ "$published_status" = 200 ]; then
   [ "$published_length" = "$(wc -c < "$dmg_src" | tr -d ' ')" ] \
     || die "$public_url already exists with different contents — bump ./VERSION and rebuild"
   step "Identical $key is already in R2 — skipping upload (resuming a previous run)"
@@ -213,5 +223,5 @@ to bump. Review, then commit and deploy:
 After deploying, confirm the contract:
 
   curl -sI https://www.canvascope.org/downloads/Lectra.dmg   # 307 -> ${key}
-  curl -sI https://www.canvascope.org/updates/appcast.xml            # application/xml, max-age=300
+  curl -sI https://www.canvascope.org/updates/$(basename "$appcast_dest")   # application/xml, max-age=300
 EOF

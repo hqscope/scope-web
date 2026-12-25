@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import JsonLd from "@/components/seo/JsonLd";
@@ -6,19 +5,16 @@ import NewsList from "@/components/site/NewsList";
 import { DeskPage } from "@/components/desk/DeskPage";
 import newspaper from "@/components/desk/newspaper.webp";
 import PreferredSource from "@/components/site/PreferredSource";
+import { publicPageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, itemListSchema, newsroomCollectionSchema } from "@/lib/structured-data";
 import { articlePath, newsroomArticles } from "@/lib/newsroom";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "Scope Newsroom",
+  absoluteTitle: true,
   description:
-    "Product updates, engineering notes, launch milestones, and release updates for Scope, Lectra, DropBridge, local-first LMS search, and cited AI study workflows.",
-  alternates: {
-    canonical: "/newsroom",
-    types: {
-      "application/rss+xml": "/feed.xml",
-    },
-  },
+    "Product updates, engineering notes, and release news from the team behind Scope, Lectra Notes, and Polya.",
+  path: "/newsroom",
   keywords: [
     "Scope blog",
     "Scope newsroom",
@@ -29,18 +25,7 @@ export const metadata: Metadata = {
     "on-device AI",
     "student productivity",
   ],
-  openGraph: {
-    title: "Scope Newsroom",
-    description: "Product updates and engineering notes from the team behind Scope and Lectra.",
-    type: "website",
-    url: "/newsroom",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Scope Newsroom",
-    description: "Product updates, engineering notes, and milestones from Scope and Lectra.",
-  },
-};
+});
 
 const categories = Array.from(new Set(newsroomArticles.map((article) => article.category)));
 

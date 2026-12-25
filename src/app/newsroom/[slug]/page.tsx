@@ -148,6 +148,10 @@ export default async function NewsroomArticlePage({ params }: NewsroomArticlePag
               );
             }
 
+            if (block.type === "heading") {
+              return <h2 key={index}>{block.text}</h2>;
+            }
+
             return <p key={index}>{block.text}</p>;
           })}
         </div>

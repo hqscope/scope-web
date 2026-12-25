@@ -131,8 +131,8 @@ export default function ScopeVsTasksForCanvasPage() {
                     label: "Users and rating",
                     cells: [
                       <>
-                        About {LIVE_USERS} people, counted by hand on August 27,
-                        2026 (
+                        About {LIVE_USERS} people across Scope for Canvas and Lectra
+                        Notes, counted by hand on August 27, 2026 (
                         <Link href="/newsroom/how-we-count-people-using-scope">
                           how we count
                         </Link>

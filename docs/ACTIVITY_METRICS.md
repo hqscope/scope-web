@@ -26,7 +26,7 @@ route; there is no database migration or RLS change to reverse.
 |---|---|
 | `activity_installs`, `activity_hours` tables + `activity_summary()` / `activity_summary_total()` / `activity_timeseries()` | `lectra-ios/backend/migrations/20260819120000_product_activity.sql` |
 | `track-activity` edge function (unauthenticated by design) | `lectra-ios/backend/functions/track-activity/` |
-| Dashboard | `/app/admin/metrics` in this repo |
+| Admin counts (JSON) | `/api/admin/metrics` in this repo |
 | Text snapshot for the YC record | `internal-docs/yc/metrics/pull_metrics.py` → `METRICS.md` |
 
 Clients ping only on real interaction. Idle time does not count — see the
@@ -35,20 +35,19 @@ for why that matters and what would break if it changed.
 
 ## Configuration
 
-The dashboard needs two environment variables. **Without either one it fails
-closed** — the page 404s or reports "no service-role key configured" rather
+The endpoint needs two environment variables. **Without either one it fails
+closed** — it 404s or reports "no service-role key configured" rather
 than leaking anything.
 
 | Variable | Value |
 |---|---|
 | `NEXT_PRIVATE_SUPABASE_SERVICE_ROLE_KEY` | The project's service-role key. Required: the activity tables have RLS on with no policies, so there is deliberately no anon or authenticated read path. |
-| `SCOPE_ADMIN_USER_IDS` | Comma-separated Supabase user ids allowed to open `/app/admin/metrics`. Unset means nobody. |
+| `SCOPE_ADMIN_USER_IDS` | Comma-separated Supabase user ids allowed to read `/api/admin/metrics`. Unset means nobody. |
 
 Set both in Vercel (Production and Preview). Never expose either with a
 `NEXT_PUBLIC_` prefix.
 
-There is no navigation link to the dashboard on purpose — a link visible to
-non-admins would advertise a page they cannot open. Go to `/app/admin/metrics`
+No page shows these counts. Sign in as an admin and open `/api/admin/metrics`
 directly.
 
 ## Reading the numbers honestly

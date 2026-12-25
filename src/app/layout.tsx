@@ -4,12 +4,12 @@ import type { ReactNode } from "react";
 import JsonLd from "@/components/seo/JsonLd";
 import SiteAnalytics from "@/components/seo/SiteAnalytics";
 import { SCOPE_DEFINITION } from "@/lib/site";
-import { organizationSchema, websiteSchema } from "@/lib/structured-data";
+import { organizationSchema, siteOrigin, websiteSchema } from "@/lib/structured-data";
 import { schibsted } from "@/styles/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.canvascope.org"),
+  metadataBase: new URL(siteOrigin()),
   title: {
     default: "Scope",
     template: "%s | Scope",

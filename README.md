@@ -150,7 +150,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run lint
 npm run typecheck
-node --test tests/site-search.test.mts
+node --test tests/*.test.mts
 npm run build      # fails if neither feed in public/updates/ has a release
 ```
 

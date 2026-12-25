@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { buttonClasses } from "@/components/buttons";
 import { AGENT_WORKSPACE_WAITLIST_SOURCE } from "@/lib/site";
+import { WAITLIST_MIN_FILL_MS } from "@/lib/waitlist";
 
 type FormPhase = "idle" | "submitting" | "success" | "already" | "error";
 
@@ -13,6 +14,7 @@ const COPY = {
   success: "You're on the list. We'll save you a desk.",
   already: "You're already on the list. Sit tight.",
   invalid: "That email doesn't look right. Could you check it?",
+  notSaved: "We couldn't add you. Please reload the page and type your email in by hand.",
   serverError: "Something went wrong on our end. Please try again in a moment.",
 } as const;
 
@@ -35,7 +37,7 @@ export default function WaitlistForm() {
   const startedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
-    startedAtRef.current = Date.now();
+    startedAtRef.current = performance.now();
   }, []);
 
   const isDone = phase === "success" || phase === "already";
@@ -60,6 +62,14 @@ export default function WaitlistForm() {
     setPhase("submitting");
     setStatusMessage("");
 
+    // The route turns down anything faster than this, autofill included, so
+    // wait out the rest instead of losing the signup.
+    const startedAt = startedAtRef.current ?? performance.now();
+    const remaining = WAITLIST_MIN_FILL_MS - (performance.now() - startedAt);
+    if (remaining > 0) {
+      await new Promise((resolve) => setTimeout(resolve, remaining + 50));
+    }
+
     try {
       const response = await fetch("/api/waitlist", {
         method: "POST",
@@ -69,7 +79,7 @@ export default function WaitlistForm() {
           // Must match the honeypot field name the route reads. Sent under
           // any other key, the trap silently stops working.
           aw_ref_code: honeypot,
-          startedAt: startedAtRef.current ?? Date.now(),
+          elapsedMs: Math.round(performance.now() - startedAt),
           source: AGENT_WORKSPACE_WAITLIST_SOURCE,
         }),
       });
@@ -87,7 +97,13 @@ export default function WaitlistForm() {
       }
 
       setPhase("error");
-      setStatusMessage(response.status === 400 ? COPY.invalid : COPY.serverError);
+      setStatusMessage(
+        response.status === 400
+          ? COPY.invalid
+          : response.status === 422
+            ? COPY.notSaved
+            : COPY.serverError,
+      );
     } catch {
       setPhase("error");
       setStatusMessage(COPY.serverError);
@@ -120,7 +136,7 @@ export default function WaitlistForm() {
               />
               {/* Honeypot: hidden from people, tempting to bots. The name is
                   deliberately meaningless, because password managers autofill a
-                  hidden field called "company" and would drop real signups. */}
+                  hidden field called "company" and would turn away real signups. */}
               <div
                 className="absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]"
                 aria-hidden="true"

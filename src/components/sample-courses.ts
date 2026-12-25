@@ -139,7 +139,7 @@ const materials: CourseItem[] = [
 
 const answers = [
   {
-    match: /midterm|exam/i,
+    match: /\b(?:midterm|exam)s?(?![a-z])/i,
     text: "The STAT 134 midterm is Thursday during lecture. You can bring one double-sided handwritten formula sheet.",
     sources: [midterm],
   },
@@ -149,7 +149,7 @@ const answers = [
     sources: [officeHours],
   },
   {
-    match: /due|homework|\bhw\b|lab/i,
+    match: /\b(?:due|homework|hw|labs?)(?![a-z])/i,
     text: "Lab 5 is due Thursday and Homework 6 is due Friday.",
     sources: [lab, homework],
   },

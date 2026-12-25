@@ -42,7 +42,7 @@ Optional query:
 
 - Exchanges Google code with PKCE verifier.
 - Sets signed `canvascope_session` cookie.
-- Redirects to `return_to` or `/account`.
+- Redirects to `return_to` or `/`.
 
 ### 3) Lectra Link Bootstrap (iOS entry)
 `GET /api/integrations/lectra/bootstrap`

@@ -30,7 +30,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json(await getSocialSnapshot(), {
       headers: { "Cache-Control": "no-store" },
     });
-  } catch {
+  } catch (error) {
+    console.error("[social-snapshot] unavailable", error instanceof Error ? error.message : error);
     return NextResponse.json(
       { error: "Snapshot unavailable" },
       { status: 503, headers: { "Cache-Control": "no-store" } },

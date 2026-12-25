@@ -1,5 +1,6 @@
 export type NewsroomTextBlock =
   | { type: "paragraph"; text: string }
+  | { type: "heading"; text: string }
   | { type: "list"; items: string[] };
 
 export type NewsroomArticle = {
@@ -100,7 +101,7 @@ export const newsroomArticles: NewsroomArticle[] = [
         text: "That's the thinking behind bringing notebooks and Polya closer together.",
       },
       {
-        type: "paragraph",
+        type: "heading",
         text: "Your work should come first",
       },
       {
@@ -120,7 +121,7 @@ export const newsroomArticles: NewsroomArticle[] = [
         text: "Not an AI that finishes your homework. An AI that helps you become better at doing it.",
       },
       {
-        type: "paragraph",
+        type: "heading",
         text: "A record of how you learned",
       },
       {
@@ -136,7 +137,7 @@ export const newsroomArticles: NewsroomArticle[] = [
         text: "We're not claiming that Polya currently reads every handwritten step in Lectra Notes or provides automatic notebook-wide feedback. Connecting these experiences more deeply is a direction we're exploring, not a feature we're announcing as shipped today.",
       },
       {
-        type: "paragraph",
+        type: "heading",
         text: "What we're building toward",
       },
       {
@@ -2090,7 +2091,7 @@ export function articlePath(article: Pick<NewsroomArticle, "slug">): string {
 
 export function articlePlainText(article: NewsroomArticle): string {
   return article.body
-    .flatMap((block) => (block.type === "paragraph" ? [block.text] : block.items))
+    .flatMap((block) => (block.type === "list" ? block.items : [block.text]))
     .join(" ");
 }
 

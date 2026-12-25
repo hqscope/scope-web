@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { comparePath, comparisons } from "@/lib/compare";
 import { guidePath, guides } from "@/lib/guides";
+import { PRIVACY_LAST_UPDATED } from "@/lib/legal-outlines";
 import { publicPages } from "@/lib/public-pages";
 import { articlePath, formatArticleDate, newsroomArticles } from "@/lib/newsroom";
 import {
@@ -76,9 +77,8 @@ ${SCOPE_DEFINITION}
 - Store: ${CHROME_WEB_STORE_URL}
 - Data: search and indexing run entirely on your device; the index lives in
   browser-local storage. Sign-in is optional; if you sign in, synced records
-  (course snapshots, grades, notes, tasks, Student Profile facts; see
-  Privacy) are stored under your account. The extension does not read your
-  clipboard.
+  (such as notes, to-dos, GPA scenarios, and Student Profile facts) are stored
+  under your account. The extension does not read your clipboard.
 
 It searches assignments, files, pages, modules, due dates, notes, and to-dos
 across all courses, including PDF and scanned text, from a Cmd/Ctrl+K overlay;
@@ -180,7 +180,7 @@ opens its terminal. No setup.
 
 ## Privacy
 
-A summary of ${SITE}/privacy (last updated September 17, 2026); the policy governs.
+A summary of ${SITE}/privacy (last updated ${PRIVACY_LAST_UPDATED}); the policy governs.
 
 - Scope does not sell personal data, runs no advertising, and shares
   nothing with data brokers. User content is not used to train or improve

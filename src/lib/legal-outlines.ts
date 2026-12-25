@@ -1,3 +1,6 @@
+/** The date /privacy shows. llms.txt repeats it, so change it here only. */
+export const PRIVACY_LAST_UPDATED = "December 9, 2026";
+
 export const privacyOutline = [
   {
     id: "who-we-are",

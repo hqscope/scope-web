@@ -396,9 +396,10 @@ export default function CanvasExtensionSafetyGuide() {
           <p>
             {/* verify: that search and the local index work without signing in */}
             For Scope, search runs on the pages you open and keeps its index in
-            browser-local storage. If you sign in, the privacy policy describes an
-            account sync path that carries your grades, notes, and tasks.
-            Account-linked features need sign-in, and the local index does not.
+            browser-local storage. If you sign in, some of what
+            you keep in Scope, such as notes, to-dos, and GPA scenarios, syncs to
+            your account. The <Link href="/privacy">privacy policy</Link> covers how
+            account records are handled. Account-linked features need sign-in, and the local index does not.
           </p>
 
           <h3>Is BetterCampus safe?</h3>

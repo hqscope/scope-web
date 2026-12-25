@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { AGENT_WORKSPACE_WAITLIST_SOURCE } from "@/lib/site";
 import { createServerWriteSupabaseClient } from "@/lib/supabase/admin";
+import { WAITLIST_MIN_FILL_MS } from "@/lib/waitlist";
 
 export const runtime = "nodejs";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_HEADER_LENGTH = 512;
-const MIN_FILL_TIME_MS = 2500;
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 
@@ -42,20 +42,19 @@ function isRateLimited(ip: string): boolean {
 }
 
 // The honeypot field's name is deliberately meaningless: password managers
-// autofill hidden fields called "company", which would silently drop real
-// signups.
+// autofill hidden fields called "company", which would turn away real signups.
 const HONEYPOT_FIELD = "aw_ref_code";
 
 interface WaitlistSubmission {
   email: string;
   company: string;
-  startedAt: number | null;
+  elapsedMs: number | null;
   source: string | null;
 }
 
 function parseJsonSubmission(value: unknown): WaitlistSubmission {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return { email: "", company: "", startedAt: null, source: null };
+    return { email: "", company: "", elapsedMs: null, source: null };
   }
 
   const payload = value as Record<string, unknown>;
@@ -65,9 +64,9 @@ function parseJsonSubmission(value: unknown): WaitlistSubmission {
   return {
     email: typeof payload.email === "string" ? payload.email : "",
     company: typeof honeypot === "string" ? honeypot : "",
-    startedAt:
-      typeof payload.startedAt === "number" && Number.isFinite(payload.startedAt)
-        ? payload.startedAt
+    elapsedMs:
+      typeof payload.elapsedMs === "number" && Number.isFinite(payload.elapsedMs)
+        ? payload.elapsedMs
         : null,
     source: typeof payload.source === "string" ? payload.source : null,
   };
@@ -81,7 +80,7 @@ function parseFormSubmission(data: FormData): WaitlistSubmission {
   return {
     email: typeof email === "string" ? email : "",
     company: typeof company === "string" ? company : "",
-    startedAt: null,
+    elapsedMs: null,
     source: typeof source === "string" ? source : null,
   };
 }
@@ -99,10 +98,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   const redirectTo = (path: string) =>
     NextResponse.redirect(new URL(path, request.url), 303);
-  const silentSuccess = () =>
+  // The bot checks can catch a real person, so a signup they turn away is
+  // never reported as saved.
+  const rejected = () =>
     isJson
-      ? NextResponse.json({ status: "subscribed" }, { status: 200 })
-      : redirectTo(CONFIRMED_PATH);
+      ? NextResponse.json({ error: "Signup not saved." }, { status: 422 })
+      : redirectTo(FORM_RETRY_PATH);
   const invalid = (message: string) =>
     isJson
       ? NextResponse.json({ error: message }, { status: 400 })
@@ -140,18 +141,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   // Honeypot: real people never see the "company" field.
   if (submission.company.trim() !== "") {
-    return silentSuccess();
+    return rejected();
   }
 
-  // Time trap (JSON path only): a human takes longer than 2.5s from page
-  // load to submit; a missing or too-fresh timestamp reads as a bot.
-  if (isJson) {
-    if (
-      submission.startedAt === null ||
-      Date.now() - submission.startedAt < MIN_FILL_TIME_MS
-    ) {
-      return silentSuccess();
-    }
+  // Time trap (JSON path only). The form waits out the minimum before it
+  // posts, so a missing or shorter time did not come from the form. It sends
+  // time spent rather than a clock reading, so a wrong device clock is fine.
+  if (
+    isJson &&
+    (submission.elapsedMs === null || submission.elapsedMs < WAITLIST_MIN_FILL_MS)
+  ) {
+    return rejected();
   }
 
   const email = submission.email.trim().toLowerCase();
@@ -183,6 +183,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         ? NextResponse.json({ status: "already_subscribed" }, { status: 200 })
         : redirectTo(CONFIRMED_PATH);
     }
+    console.error("[waitlist] insert failed", { code: error.code, message: error.message });
     // Like every other branch: a plain form post (no JavaScript) gets a
     // page back, never raw JSON.
     return isJson

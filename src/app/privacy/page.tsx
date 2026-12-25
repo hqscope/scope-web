@@ -7,7 +7,7 @@ import ComparisonTable from "@/components/site/ComparisonTable";
 import LegalHighlights from "@/components/site/LegalHighlights";
 import PageHead from "@/components/site/PageHead";
 import PageShell from "@/components/site/PageShell";
-import { privacyOutline } from "@/lib/legal-outlines";
+import { PRIVACY_LAST_UPDATED, privacyOutline } from "@/lib/legal-outlines";
 import { publicPageMetadata } from "@/lib/seo";
 import { breadcrumbSchema } from "@/lib/structured-data";
 import { SUPPORT_EMAIL } from "@/lib/site";
@@ -18,8 +18,6 @@ export const metadata = publicPageMetadata({
     "How Scope and Lectra Notes, operated by Noel Jubil Sason, access, use, store, share, retain, and protect account data, user content, and optional AI requests.",
   path: "/privacy",
 });
-
-const LAST_UPDATED = "December 9, 2026";
 
 const highlights = [
   {
@@ -62,7 +60,7 @@ export default function PrivacyPage() {
       <article aria-labelledby="privacy-title">
         <PageHead
           image={illustration}
-          context={`Last updated ${LAST_UPDATED}`}
+          context={`Last updated ${PRIVACY_LAST_UPDATED}`}
           title={<span id="privacy-title">Privacy policy</span>}
           lede={
             <p>

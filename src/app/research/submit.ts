@@ -64,7 +64,10 @@ export async function submitApplication(
 
   const failed = "We couldn’t save your application. Please try again.";
   const db = createAdminSupabaseClient();
-  if (!db) return failed;
+  if (!db) {
+    console.error("[research] no service-role key; application not saved");
+    return failed;
+  }
   const { error } = await db.from("scope_neuro_applications").insert({
     full_name,
     email,
@@ -73,5 +76,13 @@ export async function submitApplication(
     availability,
     work_url: work_url || null,
   });
-  return error ? failed : null;
+  if (error) {
+    // Never log error.details: it can hold the applicant's row.
+    console.error("[research] application insert failed", {
+      code: error.code,
+      message: error.message,
+    });
+    return failed;
+  }
+  return null;
 }
