@@ -15,9 +15,9 @@ import SessionBoard from "./SessionBoard";
 import WaitlistForm from "./WaitlistForm";
 
 export const metadata = publicPageMetadata({
-  title: "Agent Workspace - Mission Control for AI Coding Agents",
+  title: "Agent Workspace for Mac",
   description:
-    "Agent Workspace is a Mac app that turns every live AI coding session into a worker in an animated office. Claude Code, Codex, and Gemini agents appear the moment they start, typing, thinking, and raising a hand when they need you. Join the early-access waitlist.",
+    "See every AI coding session on your Mac as a worker in a little office, and who needs your attention. For Claude Code, Codex, and Gemini. In development, with a waitlist.",
   path: "/products/agent-workspace",
   keywords: [
     "Agent Workspace",
@@ -68,14 +68,9 @@ const features = [
 
 const FAQS: FaqEntry[] = [
   {
-    question: "What is Agent Workspace?",
-    answer:
-      "It is a little office for your Mac where every AI coding session you run shows up as a worker at a desk. One glance tells you who is typing, who is thinking, and who is waiting on you.",
-  },
-  {
     question: "Which agents does it support?",
     answer:
-      "Claude Code, Codex CLI, and Gemini CLI today, subagents included, and every one of them gets a desk. More agents will move in over time.",
+      "Claude Code, Codex CLI, and Gemini CLI today, subagents included, and each one gets a desk.",
   },
   {
     question: "Do I need to set anything up?",
@@ -95,7 +90,7 @@ const FAQS: FaqEntry[] = [
   {
     question: "When can I use it?",
     answer:
-      "Agent Workspace is still in the workshop. Join the waitlist and you will be among the first through the door, and it is free while it is in beta.",
+      "Agent Workspace is still in development. Join the waitlist and we'll email you when you can try it. The beta is free.",
   },
 ];
 

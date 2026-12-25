@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import AppShelf from "@/components/desk/AppShelf";
-import SiteSearch from "@/components/site/SiteSearch";
 import JsonLd from "@/components/seo/JsonLd";
 import PageShell from "@/components/site/PageShell";
+import { earlyLinks } from "@/components/site/nav";
 import { publicPageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, canvascopeSoftwareSchema } from "@/lib/structured-data";
 
@@ -20,8 +20,17 @@ export default function HomePage() {
       <JsonLd
         data={[breadcrumbSchema([{ name: "Home", path: "/" }]), canvascopeSoftwareSchema()]}
       />
-      <AppShelf subtitle="Free software for students.">
-        <SiteSearch />
+      <AppShelf subtitle="Three free apps for your courses." path="/">
+        <ul className="desk-early" aria-label="Early apps">
+          {earlyLinks.map(({ href, name, description, status }) => (
+            <li key={href}>
+              <a href={href}>
+                <strong>{name}</strong> <span>{status}</span>
+                <p>{description}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
       </AppShelf>
     </PageShell>
   );

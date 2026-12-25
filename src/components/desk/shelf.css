@@ -68,8 +68,9 @@ main:has(> .study-desk) {
   color: var(--color-stone);
 }
 
-.desk-apps article > a:last-child {
+.desk-action {
   margin-top: 1.3rem;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -90,23 +91,67 @@ main:has(> .study-desk) {
   --turn: -5deg;
 }
 
-.desk-demo {
+.desk-more {
   margin-top: clamp(1.25rem, 4svh, 3.5rem);
 }
 
+.desk-send {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .desk-install {
+    display: none;
+  }
+
+  .desk-send {
+    display: block;
+  }
+}
+
+.desk-early {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 4rem;
+  font-size: 0.9375rem;
+  letter-spacing: -0.015em;
+  color: var(--color-stone);
+}
+
+.desk-early a {
+  display: block;
+  padding-block: 0.5rem;
+}
+
+.desk-early strong {
+  font-weight: 550;
+  color: var(--color-ink);
+}
+
+.desk-early span {
+  margin-left: 0.25rem;
+  font-size: 0.8125rem;
+}
+
 @media (hover: hover) {
+  .desk-early a:hover,
+  .desk-early a:hover strong {
+    color: var(--color-red);
+  }
+
   .desk-product:hover img {
     transform: translateY(-0.5rem) rotate(var(--turn, 5deg)) scale(1.055);
   }
 
-  .desk-apps article > a:last-child:hover {
+  .desk-action:hover {
     background: var(--color-ink);
     color: var(--color-paper);
   }
 }
 
 .desk-product:active img,
-.desk-apps article > a:last-child:active {
+.desk-action:active {
   transform: scale(0.97);
 }
 
@@ -116,7 +161,7 @@ main:has(> .study-desk) {
   }
 
   .desk-apps,
-  .desk-demo {
+  .desk-more {
     margin-top: 1rem;
   }
 }
@@ -176,9 +221,16 @@ main:has(> .study-desk) {
     text-wrap: pretty;
   }
 
-  .desk-apps article > a:last-child {
-    margin-top: 0.75rem;
+  .desk-send {
     margin-left: var(--inset);
+  }
+
+  article > .desk-action {
+    margin-left: var(--inset);
+  }
+
+  .desk-action {
+    margin-top: 0.75rem;
     font-size: 0.875rem;
     min-height: 2.375rem;
     padding-inline: 0.875rem;

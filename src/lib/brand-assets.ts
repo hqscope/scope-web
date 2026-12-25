@@ -65,14 +65,6 @@ export const brandAssets: BrandAsset[] = [
       "Lectra Notes marking up an organic chemistry review PDF on iPad, portrait, 2064 × 2752 PNG. Highlighter, pen, and the Scope button visible.",
   },
   {
-    title: "Lectra Notes and Canvascope wordmarks",
-    path: "/brand/lectra-canvascope-lockup.png",
-    width: 1024,
-    height: 1024,
-    description:
-      "The Lectra Notes and Canvascope wordmarks side by side, 1024 × 1024 PNG. It carries the previous company name, so use it only when the older branding is the subject.",
-  },
-  {
     title: "Lectra Notes app icon",
     path: "/brand/lectra-mark.png",
     width: 1024,

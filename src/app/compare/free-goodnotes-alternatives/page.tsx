@@ -127,7 +127,7 @@ const faqs: FaqEntry[] = [
   {
     question: "What do free apps give up compared to Goodnotes?",
     answer:
-      "Goodnotes still leads on handwriting-to-text conversion, ink intelligence, its template marketplace, and years of cross-platform polish. Honest examples from this list: Lectra Notes' lecture recording is brand new (version 8.0, September 1, 2026) and it lacks cross-device annotation sync, Apple Notes lacks a paged PDF workflow, OneNote flattens PDFs, and Flexcil's free caps are tight.",
+      "Goodnotes still leads on handwriting-to-text conversion, ink intelligence, its template marketplace, and years of cross-platform polish. Examples from this list: Lectra Notes' lecture recording is brand new (version 8.0, September 1, 2026) and it lacks cross-device annotation sync, Apple Notes lacks a paged PDF workflow, OneNote flattens PDFs, and Flexcil's free caps are tight.",
   },
 ];
 
@@ -215,7 +215,7 @@ export default function FreeAlternativesPage() {
           },
           {
             id: "picks",
-            title: "The six free alternatives.",
+            title: "The six free alternatives",
             outline: "The six apps",
             content: (
               <PickList
@@ -244,17 +244,17 @@ export default function FreeAlternativesPage() {
           },
           {
             id: "faq",
-            title: "Free note apps, answered.",
+            title: "Questions",
             outline: "Questions",
             content: <FaqList items={faqs} />,
           },
         ]}
         related={{
-          title: "More comparisons.",
+          title: "More comparisons",
           links: lectraRelatedLinks(comparison.slug),
         }}
         closing={{
-          title: "Free shouldn't mean a three-file cap.",
+          title: "Free shouldn't mean a three-file cap",
           body: (
             <p>
               Lectra Notes has unlimited documents, full markup, notebooks, and a

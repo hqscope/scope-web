@@ -96,7 +96,7 @@ export default function LectraVsGoodnotesPage() {
         sections={[
           {
             id: "table",
-            title: "Feature by feature.",
+            title: "Feature by feature",
             outline: "Feature by feature",
             content: (
               <ComparisonTable
@@ -156,7 +156,7 @@ export default function LectraVsGoodnotesPage() {
                   {
                     label: "Sync and backup",
                     cells: [
-                      "Offline-first. Documents back up when you sign in, with an optional iCloud mirror. Annotations do not yet sync between devices.",
+                      "Offline-first. Sign in to back up a PDF copy of your pages. Annotations do not yet sync between devices.",
                       "iCloud sync across Apple devices. Goodnotes Cloud sync across platforms is a Pro feature.",
                     ],
                   },
@@ -173,7 +173,7 @@ export default function LectraVsGoodnotesPage() {
           },
           {
             id: "verdict",
-            title: "Where each one wins.",
+            title: "Where each one wins",
             outline: "Where each one wins",
             content: (
               <WinsGrid
@@ -219,17 +219,17 @@ export default function LectraVsGoodnotesPage() {
           },
           {
             id: "faq",
-            title: "Lectra Notes vs Goodnotes, answered.",
+            title: "Questions",
             outline: "Questions",
             content: <FaqList items={faqs} />,
           },
         ]}
         related={{
-          title: "More comparisons.",
+          title: "More comparisons",
           links: lectraRelatedLinks(comparison.slug),
         }}
         closing={{
-          title: "Try the free one first.",
+          title: "Try the free one first",
           body: (
             <p>
               Lectra Notes is free with everything included, now with lecture

@@ -10,15 +10,13 @@ import { breadcrumbSchema, itemListSchema } from "@/lib/structured-data";
 export const metadata = publicPageMetadata({
   title: "Direction",
   description:
-    "Learning management systems became systems of record: files in, grades out. The actual work of learning happens somewhere else. We think the course itself should be the workspace, and we're building toward that in the open.",
+    "Where Scope is going: a place where students find an assignment and do the work, and later one where a school can run the whole course.",
   path: "/direction",
   keywords: [
     "Scope direction",
     "Scope mission",
-    "next LMS",
     "course-grounded AI",
     "local-first student software",
-    "LMS replacement",
   ],
 });
 

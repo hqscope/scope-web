@@ -104,11 +104,9 @@ export default function Header({ active, cta }: { active: NavSection; cta?: Head
             </div>
           </details>
           <div className="hidden items-center gap-9 md:flex">{pages}</div>
-          {active !== "home" && (
-            <div className="order-first md:order-none md:-ml-4">
-              <SiteSearch compact />
-            </div>
-          )}
+          <div className="order-first md:order-none md:-ml-4">
+            <SiteSearch />
+          </div>
           {cta && (
             <div className="max-md:order-first max-[450px]:hidden">
               <StoreLink

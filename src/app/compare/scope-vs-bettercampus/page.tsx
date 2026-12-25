@@ -9,12 +9,17 @@ import StoreLink from "@/components/seo/StoreLink";
 import { getComparison } from "@/lib/compare";
 import { comparisonMetadata } from "@/lib/seo";
 import { CHROME_WEB_STORE_URL, SCOPE_DEFINITION } from "@/lib/site";
-import { SCOPE_EXTENSION_VERSION } from "@/lib/siteRelease";
+import {
+  SCOPE_EXTENSION_UPDATED,
+  SCOPE_EXTENSION_VERSION,
+  SCOPE_STORE_RATING,
+  SCOPE_STORE_USERS,
+  STORE_FACTS_CHECKED_ON,
+} from "@/lib/siteRelease";
 import {
   comparisonSchemas,
   competitorAppNode,
 } from "@/lib/structured-data";
-import { LIVE_USERS } from "@/lib/usage";
 
 import CompareArticle, { Pen, WinsGrid } from "../CompareArticle";
 
@@ -34,9 +39,8 @@ const comparison = getComparison("scope-vs-bettercampus");
  *   - its Firefox listing: version 5.12.0, last updated October 21, 2024.
  * bettercampus.com itself returned 403 to our fetches, and the rename has no
  * published date we could find. better-lms.com is a separate directory site
- * ("© 2026 Better LMS"), not the product's home. Scope's own listing the same
- * day: 94 users, 5.0 stars from 6 ratings, version 11.0.5, updated August 30,
- * 2026. Re-check all of these when the date in the copy moves.
+ * ("© 2026 Better LMS"), not the product's home. Scope's own
+ * listing facts come from src/lib/siteRelease.ts. Re-check all of these when the date in the copy moves.
  */
 const BETTERCAMPUS_URL = "https://bettercampus.com";
 
@@ -56,7 +60,7 @@ const faqs: FaqItem[] = [
   {
     question: "Can I use Scope and BetterCampus at the same time?",
     answer:
-      "They do different jobs, and we know of no conflict between them. BetterCampus restyles Canvas pages and adds its own panels to the dashboard, while Scope opens from a keyboard shortcut into its own panel and does not change how Canvas looks. We have not tested every BetterCampus theme and every Canvas layout with both installed, so if you see the two overlap, tell us and we will look into it.",
+      "They do different jobs, and we know of no conflict between them. BetterCampus restyles Canvas pages and adds its own panels to the dashboard, while Scope opens from a keyboard shortcut into its own panel. Scope also has a Paper theme of its own, so leave Scope on Canvas Default if BetterCampus is doing the styling. We have not tested every BetterCampus theme and every Canvas layout with both installed, so if you see the two overlap, tell us and we will look into it.",
   },
   {
     question: "What is a good Better Canvas alternative?",
@@ -86,7 +90,7 @@ export default function ScopeVsBetterCampusPage() {
         lede={
           <>
             These two do different jobs and, as far as we know, do not conflict.
-            BetterCampus changes how Canvas looks and adds a to-do list and GPA
+            BetterCampus restyles Canvas and adds a to-do list and GPA
             tools. Scope for Canvas indexes every course on your device so you can
             search it and ask cited questions. If you want one, pick by the job,
             and <Pen>most students can run both</Pen>.
@@ -118,7 +122,7 @@ export default function ScopeVsBetterCampusPage() {
         sections={[
           {
             id: "table",
-            title: "Feature by feature.",
+            title: "Feature by feature",
             outline: "Feature by feature",
             content: (
               <ComparisonTable
@@ -129,7 +133,7 @@ export default function ScopeVsBetterCampusPage() {
                   {
                     label: "What it is",
                     cells: [
-                      "Search across every course, cited answers from your own materials, a planner, and a grade calculator, opened with a keyboard shortcut from any Canvas or Brightspace page. It does not change how Canvas looks.",
+                      "Search across every course, cited answers from your own materials, a planner, and a grade calculator, opened with a keyboard shortcut from any Canvas or Brightspace page.",
                       "A restyling and planning layer for Canvas: dark mode, a library of community themes, custom course cards, a to-do panel on the dashboard, a Planner, grade tools, and study tools, with a study pet on the side.",
                     ],
                   },
@@ -143,22 +147,14 @@ export default function ScopeVsBetterCampusPage() {
                   {
                     label: "Users and rating",
                     cells: [
-                      <>
-                        About {LIVE_USERS} people across Scope for Canvas and Lectra
-                        Notes, counted by hand on August 27, 2026 (
-                        <Link href="/newsroom/how-we-count-people-using-scope">
-                          how we count
-                        </Link>
-                        ). The Chrome Web Store shows 94 users and 5.0 stars from 6
-                        ratings as of September 1, 2026.
-                      </>,
+                      `${SCOPE_STORE_USERS} users and ${SCOPE_STORE_RATING} on the Chrome Web Store, as of ${STORE_FACTS_CHECKED_ON}.`,
                       "2,000,000 users and 4.7 stars from about 4,300 ratings on the Chrome Web Store, as of September 1, 2026.",
                     ],
                   },
                   {
                     label: "Canvas customization",
                     cells: [
-                      "None. No dark mode, no themes, no dashboard changes.",
+                      "A little. One Paper theme, card density, grades on dashboard cards, and controls to hide parts of the page. There is no dark mode and no theme library.",
                       "Yes, and it is the core feature. Dark mode, a library of community-made themes, a theme creator, custom fonts and cursors, stickers, and course-card customization on the dashboard.",
                     ],
                   },
@@ -239,10 +235,7 @@ export default function ScopeVsBetterCampusPage() {
                   {
                     label: "Last updated",
                     cells: [
-                      <>
-                        Version {SCOPE_EXTENSION_VERSION}, updated August 30, 2026,
-                        per its Chrome Web Store listing on September 1, 2026.
-                      </>,
+                      `Version ${SCOPE_EXTENSION_VERSION}, updated ${SCOPE_EXTENSION_UPDATED}, per its Chrome Web Store listing on ${STORE_FACTS_CHECKED_ON}.`,
                       "Version 9.8.6, updated August 27, 2026, per its Chrome Web Store listing on September 1, 2026. Started in 2020 as Better Canvas.",
                     ],
                   },
@@ -252,7 +245,7 @@ export default function ScopeVsBetterCampusPage() {
           },
           {
             id: "verdict",
-            title: "Where each one wins.",
+            title: "Where each one wins",
             outline: "Where each one wins",
             content: (
               <WinsGrid
@@ -260,9 +253,9 @@ export default function ScopeVsBetterCampusPage() {
                   {
                     title: "Where BetterCampus wins",
                     items: [
-                      "Customization. Dark mode, community themes, custom course cards, fonts, cursors, and stickers. Scope changes nothing about how Canvas looks.",
+                      "Customization. Dark mode, community themes, custom course cards, fonts, cursors, and stickers. Scope has one Paper theme and a few display settings.",
                       "Maturity. Six years of releases since 2020, on Chrome with an older Firefox build, across five school platforms. Scope reached the Chrome Web Store in 2026.",
-                      "Install base and review depth. Two million users and a 4.7-star rating from about 4,300 ratings, as of September 1, 2026. Scope has about a hundred users and six ratings.",
+                      "Install base and review depth. Two million users and a 4.7-star rating from about 4,300 ratings, as of September 1, 2026. Scope has about two hundred users and six ratings.",
                       "Breadth. Google Classroom, Blackboard, and Moodle on top of Canvas and Brightspace, lecture recording that turns into notes, flashcards, quizzes, and games, and a cumulative GPA calculator. Scope does none of these.",
                     ],
                   },
@@ -328,13 +321,13 @@ export default function ScopeVsBetterCampusPage() {
           },
           {
             id: "faq",
-            title: "Scope vs BetterCampus, answered.",
+            title: "Questions",
             outline: "Questions",
             content: <FaqList items={faqs} />,
           },
         ]}
         related={{
-          title: "More on Canvas extensions.",
+          title: "More on Canvas extensions",
           links: [
             {
               href: "/compare/best-canvas-chrome-extensions",

@@ -9,16 +9,20 @@ import MethodologyNote from "@/components/site/MethodologyNote";
 import PageShell from "@/components/site/PageShell";
 import RelatedLinks, { ArticleClosing } from "@/components/site/RelatedLinks";
 import { getGuide, guidePath } from "@/lib/guides";
-import { formatArticleDate } from "@/lib/newsroom";
 import { publicPageMetadata } from "@/lib/seo";
 import {
   CHROME_WEB_STORE_URL,
   SCOPE_DEFINITION,
   SCOPE_PRODUCT_NAME,
 } from "@/lib/site";
-import { SCOPE_EXTENSION_VERSION } from "@/lib/siteRelease";
+import {
+  SCOPE_EXTENSION_UPDATED,
+  SCOPE_EXTENSION_VERSION,
+  SCOPE_STORE_RATING,
+  SCOPE_STORE_USERS,
+  STORE_FACTS_CHECKED_ON,
+} from "@/lib/siteRelease";
 import { breadcrumbSchema, guideArticleSchema } from "@/lib/structured-data";
-import { LIVE_USERS, VERIFIED_ON } from "@/lib/usage";
 
 import GuideArticle, { GuideList, GuideSection } from "../_guide/GuideArticle";
 
@@ -27,9 +31,6 @@ const path = guidePath(guide);
 
 /** The day every fact on this page was read from its source. */
 const CHECKED_ON = "September 1, 2026";
-
-/** VERIFIED_ON ("2026-08-27") in the long form this site writes dates in. */
-const LIVE_USERS_CHECKED_ON = formatArticleDate(VERIFIED_ON);
 
 const BREACH_SOURCE_URL = "https://en.wikipedia.org/wiki/2026_Canvas_data_breach";
 
@@ -45,7 +46,7 @@ export const metadata = publicPageMetadata({
 });
 
 /*
- * Scope for Canvas, permission by permission. Read on CHECKED_ON from the
+ * Scope for Canvas, permission by permission. Read on STORE_FACTS_CHECKED_ON from the
  * extension's declared permissions (version SCOPE_EXTENSION_VERSION), its
  * Chrome Web Store listing, and the privacy policy. The policy is the
  * controlling statement. The "Permissions at a glance" table on /privacy
@@ -55,7 +56,7 @@ const permissionRows: ComparisonRow[] = [
   {
     label: "Canvas and Brightspace pages",
     cells: [
-      "Reads the course pages you open to build the search index, and adds the search bar and the Send to iPad button to them. Scope also runs on Gradescope, Kaltura lecture-video pages, and Berkeley’s course scheduler. It stays off login, logout, and single-sign-on pages.",
+      "Reads the course pages you open to build the search index, and adds the search bar and the Send to iPad button to them. Scope also runs on Gradescope, Pensive, Kaltura lecture-video pages, and Berkeley’s course scheduler. It stays off login, logout, and single-sign-on pages.",
       "Needed for search.",
       "The index stays in browser-local storage on your device.",
     ],
@@ -98,7 +99,7 @@ const permissionRows: ComparisonRow[] = [
   {
     label: "Google Calendar",
     cells: [
-      "Writes selected course dates to your Google Calendar when you run the syllabus or planner sync. Scope keeps the access token so later writes work until you disconnect or it expires.",
+      "Reads your list of calendars, and writes selected course dates to your Google Calendar when you run the syllabus or planner sync. Scope keeps the access token so later writes work until you disconnect or it expires.",
       "Optional, and asked for only when you use that feature.",
       "Your Google Calendar. Scope holds the token.",
     ],
@@ -266,7 +267,7 @@ export default function CanvasExtensionSafetyGuide() {
           <GuideList items={checklist} />
         </GuideSection>
 
-        <GuideSection id="local-first" title="The honest limits of local-first">
+        <GuideSection id="local-first" title="What local-first does not cover">
           <p>
             Local-first limits what an extension adds to your exposure. If the index
             stays in your browser, a breach of the publisher&apos;s servers cannot
@@ -293,12 +294,12 @@ export default function CanvasExtensionSafetyGuide() {
           <p>
             Here is the checklist applied to version {SCOPE_EXTENSION_VERSION}, read
             from its Chrome Web Store listing, its declared permissions, and the{" "}
-            <Link href="/privacy">privacy policy</Link> on {CHECKED_ON}. The policy
+            <Link href="/privacy">privacy policy</Link> on {STORE_FACTS_CHECKED_ON}. The policy
             is the controlling statement, and where this table and the policy
             differ, the policy wins.
           </p>
           <ComparisonTable
-            caption={`${SCOPE_PRODUCT_NAME} permissions, read on ${CHECKED_ON}`}
+            caption={`${SCOPE_PRODUCT_NAME} permissions, read on ${STORE_FACTS_CHECKED_ON}`}
             columns={["What it is for", "Optional?", "Where the data goes"]}
             rows={permissionRows}
           />
@@ -320,8 +321,8 @@ export default function CanvasExtensionSafetyGuide() {
                 title: "Last updated",
                 copy: (
                   <>
-                    August 30, 2026, version {SCOPE_EXTENSION_VERSION}, as shown on the
-                    Chrome Web Store on {CHECKED_ON}.
+                    {SCOPE_EXTENSION_UPDATED}, version {SCOPE_EXTENSION_VERSION}, as shown on
+                    the Chrome Web Store on {STORE_FACTS_CHECKED_ON}.
                   </>
                 ),
               },
@@ -329,15 +330,9 @@ export default function CanvasExtensionSafetyGuide() {
                 title: "Reviews",
                 copy: (
                   <>
-                    5.0 from 6 ratings and 94 users on the Chrome Web Store on{" "}
-                    {CHECKED_ON}. Six ratings is not a track record, so read them, then
-                    read the policy. Counting Lectra Notes on iPad, {LIVE_USERS} people
-                    were using Scope when we last counted by hand, on{" "}
-                    {LIVE_USERS_CHECKED_ON} (
-                    <Link className="link" href="/newsroom/how-we-count-people-using-scope">
-                      how we count
-                    </Link>
-                    ).
+                    {SCOPE_STORE_RATING} and {SCOPE_STORE_USERS} users on the Chrome Web Store on{" "}
+                    {STORE_FACTS_CHECKED_ON}. Six ratings is not a track record, so read them,
+                    then read the policy.
                   </>
                 ),
               },
@@ -448,10 +443,9 @@ export default function CanvasExtensionSafetyGuide() {
         <GuideSection id="methodology" title="How this was checked">
           <MethodologyNote product="scope" dateChecked={CHECKED_ON} />
           <p className="text-[14.5px] leading-[1.6] text-stone">
-            Last verified {CHECKED_ON} against the Chrome Web Store listing (version{" "}
-            {SCOPE_EXTENSION_VERSION}, updated August 30, 2026), the extension&apos;s
-            declared permissions, the privacy policy, and
-            Wikipedia&apos;s entry on the 2026 Canvas data breach.
+            Scope&apos;s listing (version {SCOPE_EXTENSION_VERSION}), declared permissions, and
+            privacy policy were last read on {STORE_FACTS_CHECKED_ON}, and Wikipedia&apos;s entry
+            on the 2026 Canvas data breach on {CHECKED_ON}.
           </p>
         </GuideSection>
       </GuideArticle>

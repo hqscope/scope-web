@@ -9,12 +9,17 @@ import StoreLink from "@/components/seo/StoreLink";
 import { getComparison } from "@/lib/compare";
 import { comparisonMetadata } from "@/lib/seo";
 import { CHROME_WEB_STORE_URL, SCOPE_DEFINITION } from "@/lib/site";
-import { SCOPE_EXTENSION_VERSION } from "@/lib/siteRelease";
+import {
+  SCOPE_EXTENSION_UPDATED,
+  SCOPE_EXTENSION_VERSION,
+  SCOPE_STORE_RATING,
+  SCOPE_STORE_USERS,
+  STORE_FACTS_CHECKED_ON,
+} from "@/lib/siteRelease";
 import {
   comparisonSchemas,
   competitorAppNode,
 } from "@/lib/structured-data";
-import { LIVE_USERS } from "@/lib/usage";
 
 import CompareArticle, { Pen, WinsGrid } from "../CompareArticle";
 
@@ -25,8 +30,8 @@ const comparison = getComparison("scope-vs-tasks-for-canvas");
  * September 1, 2026: 1,000,000 users, 4.6 stars from about 700 ratings, version
  * 1.6.3, updated August 17, 2026, offered by BetterCampus, supporting Canvas,
  * Blackboard, and D2L Brightspace. tasksforcanvas.info redirects to
- * bettercampus.com. Scope's own listing the same day: 94 users, 5.0 stars from
- * 6 ratings, version 11.0.5, updated August 30, 2026. Re-check all of these
+ * bettercampus.com. Scope's own listing facts come from
+ * src/lib/siteRelease.ts. Re-check all of these
  * when the date in the copy moves.
  */
 const TASKS_FOR_CANVAS_URL =
@@ -101,7 +106,7 @@ export default function ScopeVsTasksForCanvasPage() {
         sections={[
           {
             id: "table",
-            title: "Feature by feature.",
+            title: "Feature by feature",
             outline: "Feature by feature",
             content: (
               <ComparisonTable
@@ -130,15 +135,7 @@ export default function ScopeVsTasksForCanvasPage() {
                   {
                     label: "Users and rating",
                     cells: [
-                      <>
-                        About {LIVE_USERS} people across Scope for Canvas and Lectra
-                        Notes, counted by hand on August 27, 2026 (
-                        <Link href="/newsroom/how-we-count-people-using-scope">
-                          how we count
-                        </Link>
-                        ). The Chrome Web Store shows 94 users and 5.0 stars from 6
-                        ratings as of September 1, 2026.
-                      </>,
+                      `${SCOPE_STORE_USERS} users and ${SCOPE_STORE_RATING} on the Chrome Web Store, as of ${STORE_FACTS_CHECKED_ON}.`,
                       "1,000,000 users and 4.6 stars from about 700 ratings on the Chrome Web Store, as of September 1, 2026.",
                     ],
                   },
@@ -225,10 +222,7 @@ export default function ScopeVsTasksForCanvasPage() {
                   {
                     label: "Last updated",
                     cells: [
-                      <>
-                        Version {SCOPE_EXTENSION_VERSION}, updated August 30, 2026,
-                        per its Chrome Web Store listing on September 1, 2026.
-                      </>,
+                      `Version ${SCOPE_EXTENSION_VERSION}, updated ${SCOPE_EXTENSION_UPDATED}, per its Chrome Web Store listing on ${STORE_FACTS_CHECKED_ON}.`,
                       "Version 1.6.3, updated August 17, 2026, per its Chrome Web Store listing on September 1, 2026.",
                     ],
                   },
@@ -238,7 +232,7 @@ export default function ScopeVsTasksForCanvasPage() {
           },
           {
             id: "verdict",
-            title: "Where each one wins.",
+            title: "Where each one wins",
             outline: "Where each one wins",
             content: (
               <WinsGrid
@@ -290,13 +284,13 @@ export default function ScopeVsTasksForCanvasPage() {
           },
           {
             id: "faq",
-            title: "Scope vs Tasks for Canvas, answered.",
+            title: "Questions",
             outline: "Questions",
             content: <FaqList items={faqs} />,
           },
         ]}
         related={{
-          title: "More on Canvas extensions.",
+          title: "More on Canvas extensions",
           links: [
             {
               href: "/compare/best-canvas-chrome-extensions",

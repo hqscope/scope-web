@@ -98,7 +98,7 @@ export default function LectraVsNotabilityPage() {
         sections={[
           {
             id: "table",
-            title: "Feature by feature.",
+            title: "Feature by feature",
             outline: "Feature by feature",
             content: (
               <ComparisonTable
@@ -163,7 +163,7 @@ export default function LectraVsNotabilityPage() {
                   {
                     label: "Sync and backup",
                     cells: [
-                      "Offline-first. Documents back up when you sign in, with an optional iCloud mirror. Annotations do not yet sync between devices.",
+                      "Offline-first. Sign in to back up a PDF copy of your pages. Annotations do not yet sync between devices.",
                       "Free Notability Cloud sync across iOS, Android, Mac, and web, with version history from 7 to 90 days by tier.",
                     ],
                   },
@@ -173,7 +173,7 @@ export default function LectraVsNotabilityPage() {
           },
           {
             id: "verdict",
-            title: "Where each one wins.",
+            title: "Where each one wins",
             outline: "Where each one wins",
             content: (
               <WinsGrid
@@ -219,13 +219,13 @@ export default function LectraVsNotabilityPage() {
           },
           {
             id: "faq",
-            title: "Lectra Notes vs Notability, answered.",
+            title: "Questions",
             outline: "Questions",
             content: <FaqList items={faqs} />,
           },
         ]}
         related={{
-          title: "More comparisons.",
+          title: "More comparisons",
           links: lectraRelatedLinks(comparison.slug),
         }}
         closing={{

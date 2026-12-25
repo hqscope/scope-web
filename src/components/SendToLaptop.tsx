@@ -3,15 +3,19 @@
 import { track } from "@vercel/analytics";
 import { useState } from "react";
 
-import { buttonClasses } from "@/components/buttons";
-
 /**
  * Scope for Canvas is a Chrome extension, so a student who scans a flyer on
- * their phone can't add it there. This hands them the link to open later on
+ * their phone or iPad can't add it there. This hands them the link to open later on
  * their laptop: the share sheet where there is one (AirDrop, Messages, email
  * to self), otherwise a copy to the clipboard.
  */
-export default function SendToLaptop({ url }: { url: string }) {
+export default function SendToLaptop({
+  url,
+  className,
+}: {
+  url: string;
+  className: string;
+}) {
   const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
 
   async function send() {
@@ -42,10 +46,10 @@ export default function SendToLaptop({ url }: { url: string }) {
 
   return (
     <div>
-      <button type="button" onClick={send} className={buttonClasses("primary", "md")}>
-        Send this to my laptop
+      <button type="button" onClick={send} className={className}>
+        Send to my laptop
       </button>
-      <div role="status" className="mt-2">
+      <div role="status" className="text-[14px] text-stone not-empty:mt-2">
         {status === "copied" && "Link copied"}
         {status === "manual" && (
           <p>

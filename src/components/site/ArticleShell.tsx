@@ -69,7 +69,7 @@ export default function ArticleShell({
     <div className="reading-width pb-14 md:pb-20">
       <div className="grid gap-y-8 border-t border-line pt-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start lg:gap-x-16 lg:pt-12">
         <details className="group border-b border-line pb-5 lg:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between text-[15px] font-medium [&::-webkit-details-marker]:hidden">
             On this page
             <ChevronIcon className="transition-transform group-open:rotate-180" />
           </summary>

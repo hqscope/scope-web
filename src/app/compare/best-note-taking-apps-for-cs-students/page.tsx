@@ -159,7 +159,7 @@ export default function CsStudentsPage() {
         sections={[
           {
             id: "glance",
-            title: "At a glance.",
+            title: "At a glance",
             outline: "At a glance",
             content: (
               <WideTable>
@@ -177,7 +177,7 @@ export default function CsStudentsPage() {
           },
           {
             id: "picks",
-            title: "The picks.",
+            title: "The picks",
             outline: "The picks",
             content: (
               <PickList
@@ -207,7 +207,7 @@ export default function CsStudentsPage() {
           },
           {
             id: "faq",
-            title: "Note apps for CS, answered.",
+            title: "Questions",
             outline: "Questions",
             content: (
               <FaqList
@@ -236,11 +236,11 @@ export default function CsStudentsPage() {
           },
         ]}
         related={{
-          title: "More comparisons.",
+          title: "More comparisons",
           links: lectraRelatedLinks(comparison.slug),
         }}
         closing={{
-          title: "Notes and code, one app.",
+          title: "Notes and code, one app",
           body: (
             <p>
               Lectra Notes is free, works offline, and is built for the courses

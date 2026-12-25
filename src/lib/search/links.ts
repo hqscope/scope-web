@@ -7,8 +7,10 @@ import {
 } from "../site.ts";
 import { CAMPUS_LINKS, campusLandingPath } from "../campus-links.ts";
 import { brandAssets } from "../brand-assets.ts";
-import { additionalSites, connector, mesh, perch, polya } from "../sites.ts";
+import { additionalSites, connector, mesh, perch } from "../sites.ts";
 import type { SearchEntry } from "./rank.ts";
+
+const polya = products.polya.appUrl;
 
 const sites: SearchEntry[] = [
   {
@@ -18,10 +20,10 @@ const sites: SearchEntry[] = [
     keywords: "docs manuals help chrome lectra polya mesh",
   },
   {
-    href: products.polya.appUrl,
+    href: polya,
     title: "Open Polya",
     group: "Sites",
-    keywords: "sign in tutor login launch",
+    keywords: "askpolya website sign in tutor login launch",
   },
   ...additionalSites.map(({ href, label, keywords }) => ({
     href,

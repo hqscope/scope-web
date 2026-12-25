@@ -172,7 +172,7 @@ export function lectraSoftwareSchema() {
     downloadUrl: LECTRA_APP_STORE_URL,
     installUrl: LECTRA_APP_STORE_URL,
     sameAs: [LECTRA_APP_STORE_URL],
-    image: absoluteUrl("/brand/lectra-canvascope-lockup.png"),
+    image: absoluteUrl("/brand/lectra-mark.png"),
     description: `${LECTRA_DEFINITION} It also includes a code editor, SSH remote development, remote desktop to your Mac through the free Lectra for Mac app, private on-device study intelligence, and an offline-first library.`,
     // Read off the App Store listing; see src/lib/siteRelease.ts.
     softwareVersion: LECTRA_APP_VERSION,
@@ -358,7 +358,7 @@ export function lectraMacSoftwareSchema() {
     operatingSystem: "macOS 13 or later",
     url: absoluteUrl("/mac"),
     downloadUrl: absoluteUrl(LECTRA_MAC_DOWNLOAD_URL),
-    image: absoluteUrl("/brand/lectra-canvascope-lockup.png"),
+    image: absoluteUrl("/brand/lectra-mark.png"),
     description:
       "Lectra for Mac is a free, notarized menu bar app from Scope that appears on macOS as Lectra Receiver. It lets Lectra Notes on iPad open the Mac's screen, control it with touch, a trackpad, or a keyboard, send it files, copy text between the two, and wake it from sleep. It doesn't open or mark up documents, and it doesn't include notebooks, Python, or a terminal.",
     featureList: [

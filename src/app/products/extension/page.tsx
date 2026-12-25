@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
-import { ChromeStoreButton } from "@/components/buttons";
+import { ChromeStoreButton, buttonClasses } from "@/components/buttons";
+import SendToLaptop from "@/components/SendToLaptop";
 import { CommandPaletteDemo } from "@/components/command-palette-demo";
 import SearchShortcut from "@/components/site/SearchShortcut";
 import {
@@ -12,7 +13,7 @@ import {
 } from "@/components/desk/DeskPage";
 import shortcut from "@/components/desk/shortcut.webp";
 import { publicPageMetadata } from "@/lib/seo";
-import { DOCS_URL, TRADEMARK_DISCLAIMER, products } from "@/lib/site";
+import { DOCS_URL, SITE_URL, TRADEMARK_DISCLAIMER, products } from "@/lib/site";
 import {
   breadcrumbSchema,
   canvascopeSoftwareSchema,
@@ -105,7 +106,16 @@ export default function ExtensionPage() {
       }
       actions={
         <>
-          <ChromeStoreButton />
+          <div className="pointer-coarse:hidden">
+            <ChromeStoreButton />
+          </div>
+          <div className="hidden pointer-coarse:block">
+            <SendToLaptop
+              url={`${SITE_URL}/products/extension`}
+              className={`cursor-pointer ${buttonClasses("primary", "lg")}`}
+            />
+            <p className="mt-2 text-[14px] text-stone">For Chrome on a computer</p>
+          </div>
           <GuideLink href={`${DOCS_URL}/chrome/overview`} />
         </>
       }

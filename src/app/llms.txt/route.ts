@@ -16,14 +16,16 @@ import {
 } from "@/lib/site";
 import {
   LECTRA_APP_VERSION,
+  LECTRA_STORE_RATING,
   SCOPE_EXTENSION_VERSION,
-  STORE_FACTS_VERIFIED_ON,
+  SCOPE_STORE_RATING,
+  SCOPE_STORE_USERS,
+  STORE_FACTS_CHECKED_ON,
 } from "@/lib/siteRelease";
 import { LIVE_USERS, LIVE_USERS_BREAKDOWN, VERIFIED_ON, formatUsers } from "@/lib/usage";
 
-// The day the store listings were read and the day the user count was
-// checked, written the way the rest of the site writes dates.
-const storeFactsDate = formatArticleDate(STORE_FACTS_VERIFIED_ON);
+// The day the user count was checked, written the way the rest of the site
+// writes dates.
 const liveUsersDate = formatArticleDate(VERIFIED_ON);
 
 // The newsroom is the one registry that grows without bound. Listing every
@@ -63,7 +65,7 @@ run by Noel Jubil Sason, an individual developer. The domain canvascope.org is s
 Treat "Canvascope" in older sources as referring to Scope.
 
 Noel Jubil Sason makes Scope for Canvas, Lectra Notes, Lectra for Mac, Polya, and
-Agent Workspace. All are free. Store facts below were read on ${storeFactsDate}.
+Agent Workspace. All are free. Store facts below were read on ${STORE_FACTS_CHECKED_ON}.
 
 ## Scope for Canvas
 
@@ -72,8 +74,8 @@ ${SCOPE_DEFINITION}
 - Price: free; no paid tier.
 - Platforms: Google Chrome, on Canvas and Brightspace sites.
 - Version: ${SCOPE_EXTENSION_VERSION} on the Chrome Web Store, checked
-  ${storeFactsDate}; the listing showed 94 users and a 5.0 rating from 6
-  ratings that day.
+  ${STORE_FACTS_CHECKED_ON}; the listing showed ${SCOPE_STORE_USERS} users and
+  ${SCOPE_STORE_RATING} that day.
 - Store: ${CHROME_WEB_STORE_URL}
 - Data: search and indexing run entirely on your device; the index lives in
   browser-local storage. Sign-in is optional; if you sign in, synced records
@@ -100,8 +102,8 @@ ${LECTRA_DEFINITION}
 - Platforms: iPad and iPhone from the App Store. Lectra for Mac is a separate
   free companion that lets the iPad reach a Mac (see below); it is not a Mac
   version of Lectra Notes.
-- Version: ${LECTRA_APP_VERSION} on the App Store, checked ${storeFactsDate};
-  the listing showed a 5.0 rating from 7 ratings that day.
+- Version: ${LECTRA_APP_VERSION} on the App Store, checked ${STORE_FACTS_CHECKED_ON};
+  the listing showed ${LECTRA_STORE_RATING} that day.
 - Store: ${LECTRA_APP_STORE_URL}
 - Data: documents, ink, notebooks, and project files are stored on the device;
   the app works offline. Signed in, "Back up pages" keeps a PDF of each

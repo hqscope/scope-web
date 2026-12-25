@@ -187,7 +187,7 @@ export function CommandPaletteDemo() {
           <button
             key={term}
             type="button"
-            className="cursor-pointer font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+            className="min-h-6 min-w-6 cursor-pointer font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
             onClick={() => {
               update(term);
               input.current?.focus();

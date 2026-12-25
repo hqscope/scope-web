@@ -419,7 +419,7 @@ export default function HowToSearchCanvasGuidePage() {
             </li>
           </ul>
           <p>
-            On privacy, here are the two honest sentences. Search and indexing run
+            Search and indexing run
             entirely on your device. AI answers try Chrome&apos;s on-device model
             first, and when it is unavailable, an optional, clearly marked cloud
             fallback is used.

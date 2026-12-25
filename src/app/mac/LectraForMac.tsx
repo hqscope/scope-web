@@ -60,21 +60,6 @@ const faqs: FaqEntry[] = [
       "No. Lectra for Mac is a companion that connects your Mac to Lectra on your iPad. It doesn't open, mark up, or store documents, and it doesn't include notebooks, Python, or the terminal. You do that work in Lectra on your iPad.",
   },
   {
-    question: "Why is it called Lectra Receiver on my Mac?",
-    answer:
-      "That's the app's name on macOS. Lectra on your iPad calls it Lectra for Mac, and they're the same app. The Chrome extension named Lectra Receiver is a different app.",
-  },
-  {
-    question: "Do I need an iPad?",
-    answer:
-      "Yes. The Mac app has nothing to show on its own. It's there so Lectra on your iPad can reach your Mac.",
-  },
-  {
-    question: "How do I open my Mac from my iPad?",
-    answer:
-      "In Lectra on your iPad, open the Mac section in the sidebar, find your Mac, and tap Connect.",
-  },
-  {
     question: "Which account do I sign in with?",
     answer:
       "The same Google account you use for Lectra on your iPad. The Mac app signs in with Google only, so if you signed in on your iPad with Apple, it can't reach that account yet.",
@@ -88,15 +73,6 @@ const faqs: FaqEntry[] = [
     question: "Do my documents sync between my iPad and my Mac?",
     answer:
       "No. Your Lectra library stays in Lectra on your iPad. To put a file on your Mac, send it during a session.",
-  },
-  {
-    question: "Is Lectra for Mac free?",
-    answer: "Yes. It's free, with nothing to buy.",
-  },
-  {
-    question: "What do I need to run it?",
-    answer:
-      "A Mac with macOS 13 Ventura or later, on Apple silicon or Intel. It's a direct download from this page, signed and notarized by Apple, and it isn't on the Mac App Store.",
   },
 ];
 
@@ -151,8 +127,8 @@ export default function LectraForMac() {
         </h2>
         <p className="mt-2 max-w-[76ch] leading-relaxed text-stone">
           It’s the free menu bar companion to Lectra Notes on iPad. Your documents, notebooks, and
-          code stay in the iPad app. The Mac app requires macOS 13 or later and is signed and
-          notarized by Apple.
+          code stay in the iPad app. The Mac app is free, requires macOS 13 or later on Apple silicon
+          or Intel, and is signed and notarized by Apple.
         </p>
       </section>
       <div id="setup">

@@ -3,6 +3,11 @@ import DeskMessage from "@/components/desk/DeskMessage";
 import compass from "@/components/desk/compass.webp";
 import { DOCS_URL } from "@/lib/site";
 
+export const metadata = {
+  title: "Page not found",
+  description: "This page doesn’t exist or has moved.",
+};
+
 export default function NotFound() {
   return (
     <DeskMessage image={compass} title="Page not found">

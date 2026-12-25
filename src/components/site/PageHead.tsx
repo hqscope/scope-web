@@ -21,12 +21,12 @@ export default function PageHead({
     <header className="reading-width grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 pt-4 pb-9 md:grid-cols-[minmax(0,1fr)_28%] md:gap-x-12 md:gap-y-5 md:py-14">
       <div className="space-y-2 text-sm leading-relaxed text-stone">
         {section && (
-          <nav className="flex gap-2" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-ink">
+          <nav className="flex items-center gap-2" aria-label="Breadcrumb">
+            <Link href="/" className="py-1 hover:text-ink">
               Home
             </Link>
             <span aria-hidden="true">/</span>
-            <Link href={section.href} className="font-medium text-ink hover:text-red">
+            <Link href={section.href} className="py-1 font-medium text-ink hover:text-red">
               {section.label}
             </Link>
           </nav>

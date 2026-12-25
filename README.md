@@ -31,7 +31,7 @@
 
 ## What this site has to say
 
-Students can use Scope for Canvas to find coursework, Lectra Notes to read and annotate it on iPad, and Polya to study with a tutor. The homepage links directly to each product and its installation or sign-in page. Company direction lives in `../internal-docs/ROADMAP.md`.
+Students can use Scope for Canvas to find coursework, Lectra Notes to read and annotate it on iPad, and Polya to study with a tutor. The homepage links directly to each product and its installation page or web app, with a quiet line for Perch and Scope Mesh below. Company direction lives in `../internal-docs/ROADMAP.md`.
 
 > [!NOTE]
 > **Naming.** Page copy and metadata are renamed to Scope. The remaining "Canvascope" strings in `src/app/layout.tsx` and in the `src/app/products/extension/page.tsx` keywords are **intentional** SEO keyword retention, so the former name still resolves. Leave them. The domain is still `canvascope.org`; changing it is a sequenced decision, not a find-and-replace.

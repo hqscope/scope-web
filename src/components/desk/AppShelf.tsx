@@ -3,7 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppleIcon, ArrowUpRightIcon, ChromeIcon } from "@/components/icons";
 import StoreLink from "@/components/seo/StoreLink";
-import { products } from "@/lib/site";
+import SendToLaptop from "@/components/SendToLaptop";
+import { SITE_URL, products } from "@/lib/site";
 
 import notebook from "./notebook.webp";
 import problem from "./problem.webp";
@@ -15,9 +16,13 @@ const apps = [
     id: "scope",
     product: products.extension,
     image: shortcut,
-    description: "Search Canvas and Brightspace.",
+    description: "Search all your Canvas and Brightspace courses. For Chrome on a computer.",
     action: (
-      <StoreLink store="chrome-web-store" href={products.extension.storeUrl}>
+      <StoreLink
+        store="chrome-web-store"
+        href={products.extension.storeUrl}
+        className="desk-action desk-install"
+      >
         <ChromeIcon className="size-4" />
         Add to Chrome
       </StoreLink>
@@ -27,9 +32,9 @@ const apps = [
     id: "lectra",
     product: products.lectra,
     image: notebook,
-    description: "Take notes on your iPad.",
+    description: "Write on PDFs and take notes on your iPad or iPhone.",
     action: (
-      <StoreLink store="app-store" href={products.lectra.storeUrl}>
+      <StoreLink store="app-store" href={products.lectra.storeUrl} className="desk-action">
         <AppleIcon className="size-4 -translate-y-px" />
         Get Lectra Notes
       </StoreLink>
@@ -39,9 +44,14 @@ const apps = [
     id: "polya",
     product: products.polya,
     image: problem,
-    description: "Get a hint from your course notes.",
+    description: "Get hints from your own course materials, in any browser.",
     action: (
-      <a href={products.polya.appUrl} target="_blank" rel="noreferrer">
+      <a
+        href={products.polya.appUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="desk-action"
+      >
         Open Polya
         <ArrowUpRightIcon className="size-4" />
       </a>
@@ -51,9 +61,11 @@ const apps = [
 
 export default function AppShelf({
   subtitle,
+  path,
   children,
 }: {
   subtitle: string;
+  path: string;
   children: ReactNode;
 }) {
   return (
@@ -77,10 +89,15 @@ export default function AppShelf({
               <p>{description}</p>
             </Link>
             {action}
+            {id === "scope" && (
+              <div className="desk-send">
+                <SendToLaptop url={`${SITE_URL}${path}#scope`} className="desk-action" />
+              </div>
+            )}
           </article>
         ))}
       </div>
-      <div className="desk-demo">{children}</div>
+      <div className="desk-more">{children}</div>
     </section>
   );
 }

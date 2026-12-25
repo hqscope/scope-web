@@ -11,14 +11,13 @@ import MethodologyNote from "@/components/site/MethodologyNote";
 import PageShell from "@/components/site/PageShell";
 import RelatedLinks, { ArticleClosing } from "@/components/site/RelatedLinks";
 import { getGuide, guidePath } from "@/lib/guides";
-import { formatArticleDate } from "@/lib/newsroom";
 import { publicPageMetadata } from "@/lib/seo";
 import {
   LECTRA_APP_STORE_URL,
   LECTRA_DEFINITION,
   SCOPE_PRODUCT_NAME,
 } from "@/lib/site";
-import { LECTRA_APP_VERSION, STORE_FACTS_VERIFIED_ON } from "@/lib/siteRelease";
+import { LECTRA_APP_VERSION, STORE_FACTS_CHECKED_ON } from "@/lib/siteRelease";
 import {
   breadcrumbSchema,
   competitorAppNode,
@@ -40,7 +39,6 @@ const path = guidePath(guide);
 const CHECKED_ON = "September 1, 2026";
 
 /** Lectra Notes' own version is read off its listing on a later day. */
-const LECTRA_CHECKED_ON = formatArticleDate(STORE_FACTS_VERIFIED_ON);
 
 export const metadata = publicPageMetadata({
   title: guide.title,
@@ -147,7 +145,7 @@ export default function AnnotateLectureSlidesGuidePage() {
               {
                 href: "/compare/free-goodnotes-alternatives",
                 label: "Free Goodnotes alternatives",
-                copy: "What each genuinely free note app includes without paying, and what it gives up.",
+                copy: "What each free note app includes without paying, and what it gives up.",
               },
               {
                 href: "/products/extension",
@@ -260,7 +258,7 @@ export default function AnnotateLectureSlidesGuidePage() {
                 copy: (
                   <>
                     Nothing. Lectra Notes {LECTRA_APP_VERSION} is free with no tiers, file
-                    caps, or watermarks (App Store, checked {LECTRA_CHECKED_ON}). The extension is
+                    caps, or watermarks (App Store, checked {STORE_FACTS_CHECKED_ON}). The extension is
                     free too.
                   </>
                 ),
@@ -307,7 +305,7 @@ export default function AnnotateLectureSlidesGuidePage() {
                   "Free tier capped at 3 files with watermarked exports. Essential $11.99/yr, Pro $35.99/yr, AI Pass +$9.99/mo (goodnotes.com/pricing and App Store).",
                   "Free Starter plan capped at 5 notes. Lite $14.99/yr, Plus $19.99/yr, Pro $99.99/yr, Classic $49.99 once (App Store). notability.com/pricing showed Plus at $15.99/yr the same day.",
                   "Free, and already installed on the iPad.",
-                  `Free, with no tiers, file caps, watermarks, or ads. Version ${LECTRA_APP_VERSION}, checked ${LECTRA_CHECKED_ON}.`,
+                  `Free, with no tiers, file caps, watermarks, or ads. Version ${LECTRA_APP_VERSION}, checked ${STORE_FACTS_CHECKED_ON}.`,
                 ],
               },
               {
@@ -405,7 +403,7 @@ export default function AnnotateLectureSlidesGuidePage() {
             day from goodnotes.com/pricing, notability.com/pricing, and the App Store
             listings for Goodnotes, Notability, Apple Notes, Keynote, Microsoft
             PowerPoint, and Lectra Notes. The Lectra Notes version was read again on{" "}
-            {LECTRA_CHECKED_ON}. Stores change prices and tiers without
+            {STORE_FACTS_CHECKED_ON}. Stores change prices and tiers without
             notice, and the export row above says plainly that we did not test it.
           </p>
           <MethodologyNote

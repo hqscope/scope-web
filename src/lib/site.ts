@@ -6,10 +6,9 @@ export const CHROME_WEB_STORE_URL =
 export const LECTRA_APP_STORE_URL =
   "https://apps.apple.com/us/app/lectra-notes/id6759754531";
 
-// Polya is a separate web app that this site doesn't host — every "try
-// Polya" CTA has to leave this site and land a visitor on Polya's own sign-in,
-// not on a page that only re-offers the Chrome extension.
-export const POLYA_LOGIN_URL = "https://askpolya.com/login";
+// Polya is a separate web app that this site doesn't host. Its home page lets
+// people try a problem before they sign in.
+export const POLYA_URL = "https://askpolya.com";
 
 // Public profile that corroborates the company entity for search engines and
 // answer engines (Organization.sameAs).
@@ -166,7 +165,7 @@ export const products = {
   polya: {
     name: "Polya",
     href: "/products/polya",
-    appUrl: POLYA_LOGIN_URL,
+    appUrl: POLYA_URL,
     definition:
       "Polya is a course-aware AI tutor that answers from your own course materials and shows the source behind every answer.",
   },

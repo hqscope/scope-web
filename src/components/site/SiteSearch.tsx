@@ -17,7 +17,6 @@ import type { SearchEntry } from "@/lib/search/rank";
 import { products, SITE_URL } from "@/lib/site";
 
 import { ArrowUpRightIcon, CloseIcon, DownloadIcon, SearchIcon } from "./Icons";
-import SearchShortcut from "./SearchShortcut";
 
 const filters = ["All", "Pages", "Sites", "Downloads", "Docs", "News"] as const;
 type Filter = (typeof filters)[number];
@@ -108,7 +107,7 @@ const Result = memo(function Result({
   );
 });
 
-export default function SiteSearch({ compact = false }: { compact?: boolean }) {
+export default function SiteSearch() {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -183,29 +182,12 @@ export default function SiteSearch({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         onClick={show}
-        aria-label={compact ? "Search Scope" : undefined}
+        aria-label="Search Scope"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        className={
-          compact
-            ? "inline-flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-wash hover:text-ink"
-            : "inline-flex min-h-10 cursor-pointer items-center gap-2 text-[14px] text-stone hover:text-ink"
-        }
+        className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full hover:bg-wash hover:text-ink"
       >
-        {compact ? (
-          <SearchIcon size={19} />
-        ) : (
-          <>
-            Search Scope
-            <span
-              aria-hidden="true"
-              className="hidden rounded-md border border-line px-1.5 py-0.5 text-[13px] sm:inline"
-            >
-              <SearchShortcut />
-            </span>
-            <SearchIcon size={16} className="sm:hidden" />
-          </>
-        )}
+        <SearchIcon size={19} />
       </button>
       <dialog
         ref={dialog}

@@ -10,12 +10,17 @@ import StoreLink from "@/components/seo/StoreLink";
 import { comparePath, getComparison } from "@/lib/compare";
 import { comparisonMetadata } from "@/lib/seo";
 import { CHROME_WEB_STORE_URL, SCOPE_DEFINITION } from "@/lib/site";
-import { SCOPE_EXTENSION_VERSION } from "@/lib/siteRelease";
+import {
+  SCOPE_EXTENSION_UPDATED,
+  SCOPE_EXTENSION_VERSION,
+  SCOPE_STORE_RATING,
+  SCOPE_STORE_USERS,
+  STORE_FACTS_CHECKED_ON,
+} from "@/lib/siteRelease";
 import {
   appListSchema,
   comparisonSchemas,
 } from "@/lib/structured-data";
-import { LIVE_USERS } from "@/lib/usage";
 
 import CompareArticle, {
   Aside,
@@ -118,8 +123,8 @@ const picks: ExtensionPick[] = [
     ),
     scopeNote: (
       <>
-        Scope does not change how Canvas looks. It has no dark mode, no themes, and
-        no dashboard editing. If that is the job, install BetterCampus. Most
+        Scope has one Paper theme and a few display settings, and no dark mode. If
+        restyling Canvas is the job, install BetterCampus. Most
         students can run both, and the details are in{" "}
         <Link href="/compare/scope-vs-bettercampus">Scope vs BetterCampus</Link>.
       </>
@@ -291,26 +296,20 @@ const picks: ExtensionPick[] = [
         from. AI answers try Chrome&apos;s on-device model first, and when it is
         unavailable an optional, clearly marked cloud fallback is used. Send a PDF
         from Canvas to your iPad in one tap with the Scope extension, and finished
-        files can come back into supported upload flows. On {CHECKED_ON} the{" "}
+        files can come back into supported upload flows. On {STORE_FACTS_CHECKED_ON} the{" "}
         <StoreLink store="chrome-web-store" href={CHROME_WEB_STORE_URL}>
           Chrome Web Store listing
         </StoreLink>{" "}
-        showed 94 users, a 5.0 rating from 6 ratings, and version{" "}
-        {SCOPE_EXTENSION_VERSION}, last updated August 30, 2026. Free. Our own
-        count, which adds Lectra Notes accounts, was {LIVE_USERS} on August 27,
-        2026, and{" "}
-        <Link href="/newsroom/how-we-count-people-using-scope">
-          here is how we count
-        </Link>
-        .
+        showed {SCOPE_STORE_USERS} users, {SCOPE_STORE_RATING}, and version{" "}
+        {SCOPE_EXTENSION_VERSION}, last updated {SCOPE_EXTENSION_UPDATED}. Free.
       </>
     ),
     whoFor:
       "Students with several courses and a lot of PDFs, the ones who know the instructor said it somewhere and cannot find where.",
     watchOut: (
       <>
-        It is the newest and smallest extension here, and 94 users and 6 ratings is
-        not a track record. Its store disclosure lists personal information, web
+        It is the newest and smallest extension here, and {SCOPE_STORE_USERS} users and 6 ratings
+        is not a track record. Its store disclosure lists personal information, web
         history, user activity, and website content, because the extension reads
         your course content in order to index it. The{" "}
         <Link href="/privacy">privacy page</Link> spells out what that means in
@@ -536,14 +535,7 @@ export default function BestCanvasChromeExtensionsPage() {
                         "8,000",
                         "3,000",
                         "5,000",
-                        <>
-                          94. Our own count, which adds Lectra Notes accounts, was{" "}
-                          {LIVE_USERS} on August 27, 2026 (
-                          <Link href="/newsroom/how-we-count-people-using-scope">
-                            how we count
-                          </Link>
-                          ).
-                        </>,
+                        `${SCOPE_STORE_USERS} (${STORE_FACTS_CHECKED_ON})`,
                       ],
                     },
                     {
@@ -554,7 +546,7 @@ export default function BestCanvasChromeExtensionsPage() {
                         "4.8 from 12 ratings",
                         "3.4 from 23 ratings",
                         "5.0 from 12 ratings",
-                        "5.0 from 6 ratings",
+                        `${SCOPE_STORE_RATING} (${STORE_FACTS_CHECKED_ON})`,
                       ],
                     },
                     {
@@ -565,7 +557,7 @@ export default function BestCanvasChromeExtensionsPage() {
                         "August 30, 2026 (version 2.10.2)",
                         "September 27, 2025 (version 1.3.0)",
                         "August 28, 2025 (version 7.5.1)",
-                        `August 30, 2026 (version ${SCOPE_EXTENSION_VERSION})`,
+                        `${SCOPE_EXTENSION_UPDATED} (version ${SCOPE_EXTENSION_VERSION})`,
                       ],
                     },
                     {
@@ -615,7 +607,7 @@ export default function BestCanvasChromeExtensionsPage() {
           ...pickSections,
           {
             id: "left-out",
-            title: "What we left out, and why.",
+            title: "What we left out, and why",
             outline: "What we left out",
             content: (
               <>
@@ -648,7 +640,7 @@ export default function BestCanvasChromeExtensionsPage() {
           },
           {
             id: "how-we-picked",
-            title: "How we picked.",
+            title: "How we picked",
             content: (
               <>
                 <ul>
@@ -695,13 +687,13 @@ export default function BestCanvasChromeExtensionsPage() {
           },
           {
             id: "faq",
-            title: "Canvas extensions, answered.",
+            title: "Questions",
             outline: "Questions",
             content: <FaqList items={faqs} />,
           },
         ]}
         related={{
-          title: "Keep comparing.",
+          title: "Keep comparing",
           links: [
             {
               href: "/compare/scope-vs-bettercampus",
@@ -726,11 +718,10 @@ export default function BestCanvasChromeExtensionsPage() {
           ],
         }}
         closing={{
-          title: "If search is the job, try Scope.",
+          title: "If search is the job, try Scope",
           body: (
             <p>
-              Scope for Canvas is free, at version {SCOPE_EXTENSION_VERSION} as of{" "}
-              {CHECKED_ON}. If the job is how Canvas looks or what is due,
+              Scope for Canvas is free. If the job is how Canvas looks or what is due,
               BetterCampus and Tasks for Canvas are the better installs, and we
               said so above.
             </p>

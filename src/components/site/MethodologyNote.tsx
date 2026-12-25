@@ -23,8 +23,8 @@ const defaultConcessions: Record<MethodologyProduct, string[]> = {
     "Maturity: Lectra Notes shipped in 2026, and the apps compared here have had years longer to polish.",
   ],
   scope: [
-    "Install base: Scope for Canvas has about 100 users. BetterCampus reports two million and Tasks for Canvas one million on the Chrome Web Store.",
-    "Customization: Scope does not restyle Canvas, so there is no dark mode, no themes, and no dashboard card editing.",
+    "Install base: Scope for Canvas has about 200 users. BetterCampus reports two million and Tasks for Canvas one million on the Chrome Web Store.",
+    "Customization: Scope has one Paper theme and a few display settings for Canvas. It has no dark mode and no theme library.",
     "Maturity: Scope reached the Chrome Web Store in 2026, and the extensions compared here have had years longer to polish.",
     "AI: answers try Chrome's on-device model first. When it is unavailable, an optional, clearly marked cloud fallback is used.",
   ],

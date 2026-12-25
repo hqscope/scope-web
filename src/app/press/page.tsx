@@ -21,8 +21,11 @@ import {
 } from "@/lib/site";
 import {
   LECTRA_APP_VERSION,
+  LECTRA_STORE_RATING,
   SCOPE_EXTENSION_VERSION,
-  STORE_FACTS_VERIFIED_ON,
+  SCOPE_STORE_RATING,
+  SCOPE_STORE_USERS,
+  STORE_FACTS_CHECKED_ON,
 } from "@/lib/siteRelease";
 import { breadcrumbSchema } from "@/lib/structured-data";
 import { LIVE_USERS, VERIFIED_ON, formatUsers } from "@/lib/usage";
@@ -100,7 +103,6 @@ const mailto = `mailto:${SUPPORT_EMAIL}`;
 export default function PressPage() {
   const peopleCount = formatUsers(LIVE_USERS);
   const countedOn = formatArticleDate(VERIFIED_ON);
-  const storeFactsOn = formatArticleDate(STORE_FACTS_VERIFIED_ON);
 
   return (
     <DeskPage
@@ -164,7 +166,7 @@ export default function PressPage() {
         <DeskSection id="facts-title" title="Fact sheet">
           <dl
             className="divide-y divide-line border-y border-line"
-            aria-label={`Scope fact sheet, checked ${storeFactsOn}`}
+            aria-label={`Scope fact sheet, checked ${STORE_FACTS_CHECKED_ON}`}
           >
             <FactRow term="Operator">
               Noel Jubil Sason, an individual developer. Scope is not incorporated. Formerly
@@ -203,7 +205,7 @@ export default function PressPage() {
                 </li>
               </ul>
               <p className="mt-3 text-[14px] leading-[1.55] text-stone">
-                Versions as listed on the Chrome Web Store and the App Store on {storeFactsOn}.
+                Versions as listed on the Chrome Web Store and the App Store on {STORE_FACTS_CHECKED_ON}.
               </p>
             </FactRow>
             <FactRow term="People using it">
@@ -218,11 +220,11 @@ export default function PressPage() {
               <StoreLink store="chrome-web-store" href={CHROME_WEB_STORE_URL} className="link">
                 Chrome Web Store
               </StoreLink>{" "}
-              showed 94 users and 5.0 from 6 ratings, and the{" "}
+              showed {SCOPE_STORE_USERS} users and {SCOPE_STORE_RATING}, and the{" "}
               <StoreLink store="app-store" href={LECTRA_APP_STORE_URL} className="link">
                 App Store
               </StoreLink>{" "}
-              showed 5.0 from 7 ratings. Both as of {storeFactsOn}.
+              showed {LECTRA_STORE_RATING}. Both as of {STORE_FACTS_CHECKED_ON}.
             </FactRow>
             <FactRow term="Works with">
               Canvas and Brightspace. No app syncs with Canvas automatically.

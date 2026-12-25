@@ -94,7 +94,7 @@ export default function IpadPythonAppsPage() {
         sections={[
           {
             id: "table",
-            title: "All five, side by side.",
+            title: "All five, side by side",
             outline: "Side by side",
             content: (
               <WideTable>
@@ -170,8 +170,8 @@ export default function IpadPythonAppsPage() {
           },
           {
             id: "verdicts",
-            title: "Pick by what the notebook is for.",
-            outline: "Honest verdicts",
+            title: "Pick by what the notebook is for",
+            outline: "Verdicts",
             content: (
               <VerdictGrid>
                 <Verdict title="Carnets">
@@ -219,17 +219,17 @@ export default function IpadPythonAppsPage() {
           },
           {
             id: "faq",
-            title: "Python on iPad, answered.",
+            title: "Questions",
             outline: "Questions",
             content: <FaqList items={faqs} />,
           },
         ]}
         related={{
-          title: "More comparisons.",
+          title: "More comparisons",
           links: lectraRelatedLinks(comparison.slug),
         }}
         closing={{
-          title: "Notebooks that live with the coursework.",
+          title: "Notebooks that live with the coursework",
           body: (
             <p>
               Lectra Notes gives you free .ipynb notebooks with on-device Python,

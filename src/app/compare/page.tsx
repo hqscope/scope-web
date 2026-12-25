@@ -9,7 +9,7 @@ import { publicPageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, itemListSchema } from "@/lib/structured-data";
 
 const description =
-  "Honest comparisons of Scope for Canvas with BetterCampus and Tasks for Canvas, and of Lectra Notes with Goodnotes, Notability, and the iPad Python notebook apps, including where each competitor is stronger.";
+  "Scope for Canvas next to BetterCampus and Tasks for Canvas, and Lectra Notes next to Goodnotes, Notability, and the iPad Python notebook apps, including where each competitor is stronger.";
 
 export const metadata = publicPageMetadata({
   title: "Compare Scope and Lectra Notes",

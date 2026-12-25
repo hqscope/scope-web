@@ -43,12 +43,12 @@ The Tailwind theme in `src/app/globals.css` defines the shared colors.
   On phones it opens above the text. Tables scroll within their own region.
 - Use `buttonClasses` or `ButtonLink` for actions, `StoreLink` for store visits,
   and `.link` in paragraphs. The homepage uses quieter controls so all three
-  apps have equal visual weight.
+  apps have equal visual weight. On touch screens, where Chrome can't add an
+  extension, `SendToLaptop` takes the place of the Chrome Web Store link.
 
 ## Interaction and search
 
-The homepage search button and the magnifier on inner pages open the same
-`SiteSearch` dialog. Command-K or Control-K opens it. Arrow keys move through
+The magnifier in the header opens the `SiteSearch` dialog. Command-K or Control-K opens it. Arrow keys move through
 matches, Enter follows the selected link, and Escape returns to the page.
 Search runs in the browser. See the [search index instructions](../README.md#search-index)
 when content changes.

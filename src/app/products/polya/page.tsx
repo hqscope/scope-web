@@ -19,7 +19,7 @@ import StudyModes from "./StudyModes";
 export const metadata: Metadata = publicPageMetadata({
   title: "Polya, a tutor that knows the course",
   description:
-    "Polya grounds every hint in your actual course materials and cites the page, slide, or lecture moment it came from. It is Socratic by default, with guided help that gets you to the answer and stops there.",
+    "Ask about a slide, get a hint on a problem, or practice for an exam. Polya works from your own course materials and shows the page each answer came from. Free.",
   path: "/products/polya",
   keywords: [
     "Polya",
@@ -40,8 +40,9 @@ const features = [
         Bring in a Canvas course with{" "}
         <Link className="link" href={products.extension.href}>
           Scope for Canvas
-        </Link>
-        , link a class website, or upload slides, photos, and lecture transcripts.
+        </Link>{" "}
+        or a Canvas access token, link a class website, or upload slides, photos, and lecture
+        transcripts.
       </>
     ),
   },

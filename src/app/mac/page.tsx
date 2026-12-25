@@ -1,19 +1,12 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/seo";
 
 import LectraForMac from "./LectraForMac";
 
-const description =
-  "Lectra for Mac is a free menu bar app that puts your Mac within reach of Lectra on your iPad. Open your Mac's screen on your iPad, control it, send it files, and copy text between the two.";
-
-const shareDescription =
-  "Your Mac's screen in Lectra on your iPad. Control it, send it files, and copy text between the two. Free.";
-
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
   title: "Lectra for Mac",
-  description,
-  alternates: {
-    canonical: "/mac",
-  },
+  description:
+    "Open your Mac's screen in Lectra on your iPad. Control it, send it files, and copy text between the two. Free for macOS 13 or later.",
+  path: "/mac",
   keywords: [
     "Lectra for Mac",
     "Lectra Mac app",
@@ -23,27 +16,7 @@ export const metadata: Metadata = {
     "control Mac from iPad",
     "iPad remote desktop",
   ],
-  openGraph: {
-    title: "Lectra for Mac",
-    description: shareDescription,
-    type: "website",
-    url: "/mac",
-    images: [
-      {
-        url: "/brand/lectra-canvascope-lockup.png",
-        width: 1024,
-        height: 1024,
-        alt: "Lectra for Mac",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary",
-    title: "Lectra for Mac",
-    description: shareDescription,
-    images: ["/brand/lectra-canvascope-lockup.png"],
-  },
-};
+});
 
 export default function MacPage() {
   return <LectraForMac />;

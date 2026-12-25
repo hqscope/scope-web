@@ -22,22 +22,29 @@ export default function LectraScreen({
   screens: readonly Screenshot[];
   active?: number;
 }) {
+  const { title, image, alt } = screens[active];
+
   return (
     <figure className="mx-auto w-full max-w-[800px]">
-      <div className="grid grid-cols-1 items-center">
-        {screens.map(({ title, image, alt }, index) => (
-          <a
-            key={title}
-            href={image.src}
-            target="_blank"
-            rel="noopener"
-            aria-label={`Open full-size ${title} screenshot in a new tab`}
-            title="View full size"
-            className={`col-start-1 row-start-1 cursor-zoom-in overflow-hidden rounded-xl shadow-[0_14px_40px_-18px_#241e1838] ring-1 ring-ink/10 sm:rounded-[18px] ${index === active ? "" : "invisible"}`}
-          >
-            <Image src={image} alt={alt} unoptimized loading="eager" className="h-auto w-full" />
-          </a>
-        ))}
+      <div className="flex aspect-[1600/1155] items-center">
+        <a
+          key={title}
+          href={image.src}
+          target="_blank"
+          rel="noopener"
+          aria-label={`Open full-size ${title} screenshot in a new tab`}
+          title="View full size"
+          className="w-full cursor-zoom-in overflow-hidden rounded-xl shadow-[0_14px_40px_-18px_#241e1838] ring-1 ring-ink/10 sm:rounded-[18px]"
+        >
+          <Image
+            src={image}
+            alt={alt}
+            sizes="(max-width: 879px) calc(100vw - 40px), 800px"
+            quality={90}
+            placeholder="blur"
+            className="h-auto w-full"
+          />
+        </a>
       </div>
       <figcaption
         aria-live="polite"

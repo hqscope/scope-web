@@ -46,7 +46,7 @@ export const guides: readonly Guide[] = [
       "Canvas Chrome extension privacy",
     ],
     datePublished: "2026-09-01",
-    dateModified: "2026-09-17",
+    dateModified: "2026-12-25",
   },
   {
     slug: "annotate-lecture-slides-on-ipad",

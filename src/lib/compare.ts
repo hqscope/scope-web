@@ -47,7 +47,7 @@ export const comparisons: readonly Comparison[] = [
       "Tasks for Canvas",
     ],
     datePublished: "2026-09-01",
-    dateModified: "2026-09-01",
+    dateModified: "2026-12-25",
   },
   {
     slug: "scope-vs-bettercampus",
@@ -55,7 +55,7 @@ export const comparisons: readonly Comparison[] = [
     title: "Scope for Canvas vs BetterCampus (Better Canvas)",
     copy: "BetterCampus restyles Canvas and Scope searches it. They do different jobs, which is why most students can run both.",
     description:
-      "BetterCampus restyles Canvas for two million students with dark mode, themes, and GPA on the grades page. Scope searches it. An honest comparison, and why most people should run both.",
+      "BetterCampus restyles Canvas for two million students with dark mode, themes, and GPA on the grades page. Scope searches it. What each one does better, and why most people can run both.",
     keywords: [
       "Scope vs Better Canvas",
       "Better Canvas alternative",
@@ -64,7 +64,7 @@ export const comparisons: readonly Comparison[] = [
       "Canvas extension with search",
     ],
     datePublished: "2026-09-01",
-    dateModified: "2026-09-01",
+    dateModified: "2026-12-25",
   },
   {
     slug: "scope-vs-tasks-for-canvas",
@@ -81,7 +81,7 @@ export const comparisons: readonly Comparison[] = [
       "Scope vs Tasks for Canvas",
     ],
     datePublished: "2026-09-01",
-    dateModified: "2026-09-01",
+    dateModified: "2026-12-25",
   },
 
   // --- Lectra Notes ----------------------------------------------------
@@ -89,9 +89,9 @@ export const comparisons: readonly Comparison[] = [
     slug: "lectra-notes-vs-goodnotes",
     product: "lectra",
     title: "Lectra Notes vs Goodnotes",
-    copy: "Handwriting, PDFs, pricing, and the computing environment, and where each app genuinely wins.",
+    copy: "Handwriting, PDFs, pricing, and the computing environment, and where each app wins.",
     description:
-      "An honest comparison of Lectra Notes and Goodnotes for students: handwriting, PDF markup, audio, AI, pricing, and the computing environment only one of them has.",
+      "Lectra Notes and Goodnotes compared for students: handwriting, PDF markup, audio, AI, pricing, and the computing environment only one of them has.",
     keywords: [
       "Lectra Notes vs Goodnotes",
       "Goodnotes alternative",
@@ -100,15 +100,15 @@ export const comparisons: readonly Comparison[] = [
       "free Goodnotes alternative",
     ],
     datePublished: "2026-08-14",
-    dateModified: "2026-09-01",
+    dateModified: "2026-12-25",
   },
   {
     slug: "lectra-notes-vs-notability",
     product: "lectra",
     title: "Lectra Notes vs Notability",
-    copy: "Notability has years of audio polish. Lectra Notes now records too, and it keeps notes and code in one app. Here is the honest breakdown.",
+    copy: "Notability has years of audio polish. Lectra Notes now records too, and it keeps notes and code in one app. See where each one wins.",
     description:
-      "An honest comparison of Lectra Notes and Notability: lecture recording (new in Lectra Notes 8.0), AI study tools, pricing, platforms, and the coding workspace only one of them has.",
+      "Lectra Notes and Notability compared: lecture recording (new in Lectra Notes 8.0), AI study tools, pricing, platforms, and the coding workspace only one of them has.",
     keywords: [
       "Lectra Notes vs Notability",
       "Notability alternative",
@@ -117,15 +117,15 @@ export const comparisons: readonly Comparison[] = [
       "free Notability alternative",
     ],
     datePublished: "2026-08-14",
-    dateModified: "2026-09-01",
+    dateModified: "2026-12-25",
   },
   {
     slug: "best-note-taking-apps-for-cs-students",
     product: "lectra",
     title: "Best Note-Taking Apps for CS Students (2026)",
-    copy: "Goodnotes, Notability, OneNote, Juno, and Lectra Notes, matched to how CS coursework actually works.",
+    copy: "Goodnotes, Notability, OneNote, Juno, and Lectra Notes, matched to how CS coursework works.",
     description:
-      "The best iPad note-taking apps for computer science students in 2026: Goodnotes, Notability, OneNote, Juno, and Lectra Notes, matched honestly to how CS coursework actually works.",
+      "The best iPad note-taking apps for computer science students in 2026: Goodnotes, Notability, OneNote, Juno, and Lectra Notes, matched to how CS coursework works.",
     keywords: [
       "best note taking app for CS students",
       "best iPad apps for computer science",
@@ -142,7 +142,7 @@ export const comparisons: readonly Comparison[] = [
     title: "Python on iPad: Every Notebook App Compared (2026)",
     copy: "Every real way to run Python on an iPad: Juno, Carnets, Pythonista, a-Shell, and Lectra Notes.",
     description:
-      "Every real way to run Python and Jupyter notebooks on an iPad in 2026, from Juno, Carnets, Pythonista, and a-Shell to Lectra Notes, compared honestly, including where each is the right choice.",
+      "Every real way to run Python and Jupyter notebooks on an iPad in 2026, from Juno, Carnets, Pythonista, and a-Shell to Lectra Notes, including where each is the right choice.",
     keywords: [
       "Python on iPad",
       "iPad Python notebook",
@@ -158,9 +158,9 @@ export const comparisons: readonly Comparison[] = [
     slug: "free-goodnotes-alternatives",
     product: "lectra",
     title: "Free Goodnotes Alternatives for iPad (2026)",
-    copy: "The genuinely free iPad note apps in 2026, and what each one gives up.",
+    copy: "The free iPad note apps in 2026, and what each one gives up.",
     description:
-      "The genuinely free Goodnotes alternatives for iPad in 2026: what each one actually includes without paying, and what it gives up.",
+      "The free Goodnotes alternatives for iPad in 2026: what each one includes without paying, and what it gives up.",
     keywords: [
       "free Goodnotes alternatives",
       "free note taking app iPad",
