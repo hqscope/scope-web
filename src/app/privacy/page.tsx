@@ -22,7 +22,7 @@ export const metadata = publicPageMetadata({
 const highlights = [
   {
     title: "Local-first stays the default",
-    copy: "Scope stores its core LMS search index in browser-local storage. The website reflects synced data only after you explicitly sign in or sync a document through connected product flows.",
+    copy: "Scope stores its core LMS search index in browser-local storage. If you agree when the extension asks, it also saves a copy to your account for the AI assistants you connect. The website reflects synced data only after you explicitly sign in or sync a document through connected product flows.",
   },
   {
     title: "Connected data is product data, not ad-tech data",
@@ -229,6 +229,13 @@ export default function PrivacyPage() {
                 ],
               },
               {
+                label: "Course copy for your AI assistants",
+                cells: [
+                  "From extension version 13.1.0, saving your assignments, due dates, submission status, scores and grades, pages, and the text of your course files to your Scope account, so AI assistants you connect to Scope can search them.",
+                  "Optional. The setting is on by default, but nothing is saved until you sign in and agree in the extension. Turning it off deletes the saved copy.",
+                ],
+              },
+              {
                 label: "Google sign-in (openid, email, profile)",
                 cells: [
                   "Authenticating you and keeping synced documents and student profile facts scoped to your account.",
@@ -291,6 +298,17 @@ export default function PrivacyPage() {
               Anthropic (Claude) solely to generate the requested answer.
               This does not change the local-first search index, and we do
               not use this data to train generalized AI models.
+            </li>
+            <li>
+              <strong>AI assistants you connect:</strong> If you agree to
+              save a copy of your courses and then connect an AI assistant
+              to your Scope account, that assistant can read the copy,
+              including your grades. What it reads goes to the company that
+              runs it, under that company&apos;s terms. Only assistants you
+              connect and sign in to can read it, and turning the setting
+              off in the extension deletes the copy. Some schools restrict
+              using course content with AI tools, so check your
+              school&apos;s rules first.
             </li>
             <li>
               <strong>Legal requirements:</strong> We may disclose data if

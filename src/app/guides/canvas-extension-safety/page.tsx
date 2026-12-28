@@ -58,7 +58,7 @@ const permissionRows: ComparisonRow[] = [
     cells: [
       "Reads the course pages you open to build the search index, and adds the search bar and the Send to iPad button to them. Scope also runs on Gradescope, Pensive, Kaltura lecture-video pages, and Berkeley’s course scheduler. It stays off login, logout, and single-sign-on pages.",
       "Needed for search.",
-      "The index stays in browser-local storage on your device.",
+      "The index is kept in browser-local storage on your device. If you agree when Scope asks, a copy is also saved to your account for the AI assistants you connect.",
     ],
   },
   {
@@ -393,7 +393,10 @@ export default function CanvasExtensionSafetyGuide() {
             For Scope, search runs on the pages you open and keeps its index in
             browser-local storage. If you sign in, some of what
             you keep in Scope, such as notes, to-dos, and GPA scenarios, syncs to
-            your account. The <Link href="/privacy">privacy policy</Link> covers how
+            your account. From version 13.1.0, Scope also asks whether to save a
+            copy of your courses, grades included, to your account so AI assistants
+            you connect can search it. Nothing is saved unless you agree, and turning
+            it off deletes the copy. The <Link href="/privacy">privacy policy</Link> covers how
             account records are handled. Account-linked features need sign-in, and the local index does not.
           </p>
 
