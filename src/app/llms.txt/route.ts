@@ -78,9 +78,10 @@ ${SCOPE_DEFINITION}
   ${SCOPE_STORE_RATING} that day.
 - Store: ${CHROME_WEB_STORE_URL}
 - Data: search and indexing run entirely on your device; the index lives in
-  browser-local storage. From version 13.1.0, a signed-in student can agree to
-  save a copy of their courses, grades included, to their Scope account so AI
-  assistants they connect can search it; turning that off deletes the copy.
+  browser-local storage. From version 13.1.1, a student connecting an
+  AI assistant to Scope can choose to save a copy of their courses, grades and
+  feedback included, to their Scope account so the assistants they connect can
+  search it; turning that off deletes the copy.
   Sign-in is optional; if you sign in, synced records
   (such as notes, to-dos, GPA scenarios, and Student Profile facts) are stored
   under your account. The extension does not read your clipboard.
